@@ -1,6 +1,6 @@
 # ITSMYLIFE
 
-Android application for personal gamification, version 0.47.0 (57), with offline WebView, categories, trackers, objectives, routines, tasks, scores, gems, lists, evolution, campaigns and private Donna exchange.
+Android application for personal gamification, version 0.48.0 (58), with offline WebView, categories, trackers, objectives, routines, tasks, scores, gems, lists, evolution, campaigns and private Donna exchange.
 
 This public source snapshot contains the app's code and runtime resources. Personal Markdown, task catalogue, personal rule configuration, campaign Health, actual records, signing material, private Notion page IDs and private spreadsheet URLs are excluded. The public seed is empty apart from the category catalogue; a synthetic campaign example is supplied in Android/tests/fixtures. Private app data and its original source stay local. The original artwork and included third-party dependencies retain their respective rights and license notices.
 

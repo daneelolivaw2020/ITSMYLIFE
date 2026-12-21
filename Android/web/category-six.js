@@ -129,6 +129,7 @@ window.categorySix=(()=>{
     if(!tasks.some(task=>!task.done))pending.append(n('p','six-muted','Sin tareas pendientes.'));
     panel.append(pending);
     if(tasks.some(task=>task.done))panel.append(completed);
+    window.campaignScreen?.revealStrategic(panel);
   }
   async function evolution(current,panel,refresh){
     const {rows,history,model}=await current.read(),id=current.category.id;

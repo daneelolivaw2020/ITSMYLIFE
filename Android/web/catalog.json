@@ -311,12 +311,12 @@
       "off": "pixelart/10-discipline-off.png"
     },
     "11": {
-      "on": "pixelart/01-health.png",
-      "off": "pixelart/01-health-off.png"
+      "on": "pixelart/11-art.png",
+      "off": "pixelart/11-art-off.png"
     },
     "12": {
-      "on": "pixelart/01-health.png",
-      "off": "pixelart/01-health-off.png"
+      "on": "pixelart/12-learning.png",
+      "off": "pixelart/12-learning-off.png"
     },
     "13": {
       "on": "pixelart/13-fun.png",
@@ -339,8 +339,8 @@
       "off": "pixelart/17-emotion-off.png"
     },
     "18": {
-      "on": "pixelart/01-health.png",
-      "off": "pixelart/01-health-off.png"
+      "on": "pixelart/18-identity.webp",
+      "off": "pixelart/18-identity-off.webp"
     },
     "19": {
       "on": "pixelart/19-clarity.png",

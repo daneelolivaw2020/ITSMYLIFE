@@ -48,6 +48,7 @@ window.appBack = () => {
   if (window.dailyModules?.back()) return true;
   if (window.categoryScreen?.closeOrigin()) return true;
   if (window.periodBoard?.closeTooltip()) return true;
+  if(window.campaignScreen?.sourceBack())return true;
   const r = route();
   if (r.category) { if(periodBoard.backFromFiche())return true;location.hash = '/board/' + r.realm.id + (dayGemRecords.validDay(r.selectedDay)?'?day='+r.selectedDay:''); return true; }
   if (r.realm||r.board) return periodBoard.back();
@@ -159,7 +160,7 @@ async function render() {
   }
 }
 window.addEventListener('hashchange', render);
-window.addEventListener('gamify-records-changed', () => { if (!catalog || route().category || dailyModules.isRoute() || forgeScreen.isRoute() || backupScreen.isRoute() || cutForge.isRoute() || listScreen.isRoute() || bulletJournal.isRoute() || extraTools.isRoute() || challengeScreen.isRoute()) return; if (route().realm||route().board) periodBoard.refresh(); else render(); });
+window.addEventListener('gamify-records-changed', () => { if (!catalog || route().category || dailyModules.isRoute() || forgeScreen.isRoute() || backupScreen.isRoute() || cutForge.isRoute() || listScreen.isRoute() || bulletJournal.isRoute() || extraTools.isRoute() || challengeScreen.isRoute() || campaignScreen.isRoute()) return; if (route().realm||route().board) periodBoard.refresh(); else render(); });
 let rollingDay=false;
 async function refreshDay(){
   if(!catalog||document.hidden||rollingDay)return;
