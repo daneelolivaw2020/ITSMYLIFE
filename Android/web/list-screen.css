@@ -1,0 +1,104 @@
+body[data-screen="lists"]>header{display:none}
+body[data-screen="lists"]>main{max-width:none;margin:0;padding:0}
+.lists-screen{min-height:100dvh;background:var(--color-panel);color:var(--color-white);font:var(--font-size-13)/var(--line-height-normal) var(--font-family);padding-bottom:calc(58px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.lists-screen[data-mode="manager"]{padding-bottom:0}
+.lists-screen *{box-sizing:border-box}
+.lists-header{display:flex;align-items:center;gap:8px;padding:4px 8px;min-height:46px;background:var(--color-header);border-bottom:1px solid var(--color-detail-ffffff33);position:sticky;top:0;z-index:4}
+.lists-header h1{font-size:var(--font-size-17);margin:0;flex:1;min-width:0}
+.lists-screen svg{width:22px;height:22px;vertical-align:middle;flex-shrink:0}
+.lists-screen button,.lists-confirm button{border:1px solid var(--color-detail-ffffff33);border-radius:0;box-shadow:none;background:var(--color-surface);color:var(--color-white);padding:7px;min-height:36px;cursor:pointer;font:inherit}
+.lists-screen button:disabled{opacity:.45;cursor:default}
+.lists-screen button:focus-visible{outline:2px solid var(--color-accent);outline-offset:-2px}
+.lists-header button{border:0;background:transparent}
+.lists-selector{display:flex;overflow-x:auto;scrollbar-width:thin;background:var(--color-panel);border-bottom:1px solid var(--color-detail-ffffff33)}
+.lists-selector button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:7px;flex:0 0 85px;min-height:70px;border:0;border-bottom:3px solid transparent;background:transparent;padding:7px 4px;font-size:var(--font-size-12)}
+.lists-selector button[aria-pressed="true"]{background:var(--color-surface);border-bottom-color:var(--list-color)}
+.lists-intro{padding:8px 10px;border-bottom:1px solid var(--color-detail-ffffff33);color:var(--color-muted-dark)}
+.lists-intro p{margin:0}
+.lists-intro small{display:block;font-size:var(--font-size-10);margin-top:3px}
+.lists-row{display:flex;align-items:center;gap:5px;padding:5px 8px;border-bottom:1px solid var(--color-detail-ffffff33)}
+.lists-screen .lists-manager-edit{display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:0;background:transparent;text-align:left}
+.lists-manager-edit strong{flex:1;min-width:0}
+.lists-manager-edit small{font-size:var(--font-size-10);color:var(--color-muted-dark)}
+.lists-entry{display:flex;align-items:center;gap:2px;min-height:43px;background:var(--color-white);color:var(--color-ink);border-bottom:1px solid var(--color-muted-dark);padding:2px 5px}
+.lists-entry button{background:var(--color-white);color:var(--color-ink);border:0;flex-shrink:0;padding:4px;min-height:36px}
+.lists-entry .lists-entry-text{font-size:var(--font-size-13);text-align:left;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lists-entry-date{font-size:var(--font-size-9);white-space:nowrap;flex-shrink:0}
+.lists-entry .lists-check:disabled{opacity:.45}
+.lists-grip{touch-action:none;cursor:grab!important}
+.lists-screen [data-dragging="true"]{position:relative;z-index:3;cursor:grabbing}
+.lists-screen[data-mode="manager"] [data-dragging="true"]{background:var(--color-panel)}
+.lists-legacy-entries summary{padding:8px}
+.lists-undo:empty{display:none}
+.lists-undo{position:sticky;bottom:58px;background:var(--color-ink);color:var(--color-white);padding:7px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:3}
+.lists-composer{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;gap:0;background:var(--color-white);padding:4px 6px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--color-detail-777)}
+.lists-screen .lists-composer input{flex:1;min-width:0;background:var(--color-white);color:var(--color-ink);border:1px solid var(--color-muted-dark);padding:9px;font:inherit;border-radius:0}
+.lists-screen .lists-composer button{background:var(--color-white);color:var(--color-ink);border:0;width:44px}
+.lists-form{padding:10px 0;border-block:1px solid var(--color-detail-ffffff44)}
+.lists-form h2{font-size:var(--font-size-16);margin:0;padding:0 10px}
+.lists-form label{display:block;padding:7px 10px;color:var(--color-muted-dark)}
+.lists-form input:not([type="checkbox"]),.lists-form select,.lists-form textarea{display:block;width:100%;max-width:100%;border:1px solid var(--color-detail-ffffff44);border-radius:0;background:var(--color-surface);color:var(--color-white);padding:8px;font:inherit}
+.lists-form input[type="checkbox"]{margin-left:10px}
+.lists-form input[type="color"]{height:38px}
+.lists-form textarea{min-height:70px;resize:vertical}
+.lists-form fieldset{border:1px solid var(--color-detail-ffffff33);margin:7px 10px;min-width:0;padding:8px}
+.lists-form .daily-icon-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;max-height:160px;overflow:auto}
+.lists-form .daily-icon-grid button{min-width:0;font-size:var(--font-size-9);overflow-wrap:anywhere}
+.lists-actions{display:flex;gap:4px;flex-wrap:wrap;margin:7px 10px}
+.lists-muted{color:var(--color-muted-dark);padding:8px 10px}
+.lists-error{color:var(--color-error-soft);padding:8px}
+.lists-confirm{background:var(--color-panel);color:var(--color-white);border:1px solid var(--color-detail-666);border-radius:0;box-shadow:none;padding:14px;max-width:430px;width:calc(100% - 24px);font:var(--font-size-13)/var(--line-height-normal) var(--font-family)}
+.lists-confirm::backdrop{background:var(--color-detail-000b)}
+.lists-confirm h2{font-size:var(--font-size-17)}
+.lists-confirm button{margin-right:5px}
+
+.lists-selector .lists-pending{flex:0 0 85px;display:grid;place-items:center;color:var(--color-detail-888);font-size:var(--font-size-11);padding:7px;text-align:center}
+
+body[data-screen="lists"] #visual-demo-label{display:none}
+
+/* Layout exclusive to the 04-List.jpg use view. Manager geometry stays unchanged. */
+.lists-screen[data-mode="use"]{background:var(--color-background);color:var(--color-ink);color-scheme:light;padding-bottom:calc(38px + env(safe-area-inset-bottom))}
+.lists-screen[data-mode="use"] .lists-header{height:38px;min-height:38px;color:var(--color-white);padding:3px 8px}
+.lists-screen[data-mode="use"] .lists-header h1{font-size:var(--font-size-18)}
+.lists-screen[data-mode="use"] .lists-header button{min-height:30px;padding:3px}
+.lists-screen[data-mode="use"] .lists-header svg{width:20px;height:20px}
+.lists-selector{background:var(--color-panel);border-bottom:0;min-height:56px}
+.lists-selector button{background:var(--color-surface);color:var(--color-white);border-right:1px solid var(--color-header);border-bottom:0;min-height:56px;width:var(--size-lists-tab);min-width:var(--size-lists-tab);max-width:var(--size-lists-tab);flex:0 0 var(--size-lists-tab);gap:5px;justify-content:center;padding:6px 7px;font-size:var(--font-size-9)}
+.lists-selector button>span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+.lists-selector button>svg{width:22px;height:22px}
+.lists-selector button[aria-pressed="true"]{background:var(--color-accent);color:var(--color-white);border-bottom:0}
+.lists-selector button[aria-pressed="true"]>span{color:var(--color-white)}
+.lists-selector .lists-pending{flex:0 0 var(--size-lists-tab);width:var(--size-lists-tab)}
+.lists-intro{padding:3px 8px;background:var(--color-neutral);color:var(--color-ink);font-size:var(--font-size-13);border-bottom:1px solid var(--color-border-light)}
+.lists-intro:empty{display:none}
+.lists-intro p{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.lists-intro small{font-size:var(--font-size-9);margin:0}
+.lists-screen[data-mode="use"] .lists-muted{color:var(--color-muted-light)}
+.lists-entry{min-height:39px;padding:2px 6px;background:var(--color-background);color:var(--color-ink);border-bottom:1px solid var(--color-border-light)}
+.lists-entry button{background:transparent;color:var(--color-ink);min-height:30px}
+.lists-entry .lists-check{display:grid;place-items:center;width:23px;height:23px;min-height:23px;border-radius:50%;padding:2px;margin-right:3px}
+.lists-entry .lists-check[aria-pressed="true"]{background:transparent;color:var(--color-neutral)}
+.lists-entry[data-done="true"] .lists-entry-text{text-decoration:line-through;color:var(--color-neutral)}
+.lists-entry svg{width:19px;height:19px}
+.lists-entry .lists-entry-text{font-size:var(--font-size-lists-item)}
+.lists-entry-date{font-size:var(--font-size-10);color:var(--color-neutral)}
+.lists-composer{height:calc(42px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);background:var(--color-field);border-top:1px solid var(--color-ink)}
+.lists-screen .lists-composer input{border:0;border-radius:0;padding:8px 8px;background:var(--color-field);color:var(--color-ink);font-size:var(--font-size-content)}
+.lists-screen .lists-composer button{width:41px;height:41px;min-height:41px;border-radius:0;padding:6px;background:var(--color-accent);color:var(--color-white)}
+.lists-screen[data-mode="use"]{padding-bottom:calc(42px + env(safe-area-inset-bottom))}
+.lists-undo{bottom:42px}
+.lists-undo>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lists-undo>button{flex-shrink:0}
+.lists-inline-editor{background:var(--color-background);color:var(--color-ink)}
+.lists-inline-editor label{color:var(--color-ink)}
+.lists-form.lists-inline-editor input:not([type="checkbox"]),.lists-form.lists-inline-editor textarea{font-size:var(--font-size-lists-item)}
+.lists-inline-editor .lists-actions button{background:var(--color-accent-strong);color:var(--color-on-accent-strong)}
+
+.lists-selector button[aria-pressed="true"]>svg{color:var(--color-white)}
+.lists-screen[data-mode="manager"] .lists-form{background:var(--color-surface-soft)}
+.lists-screen[data-mode="manager"] .lists-row button[aria-label^="Eliminar lista"]{color:var(--color-neutral)}
+.lists-icon-search{display:flex;align-items:flex-end;gap:8px;padding:0 10px}
+.lists-icon-search>label{flex:1;min-width:0;padding-inline:0}
+.lists-icon-preview{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;margin-bottom:7px;background:var(--color-background);color:var(--color-panel)}
+.lists-icon-preview svg{width:24px;height:24px}
+

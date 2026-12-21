@@ -1,0 +1,118 @@
+{
+  "revision": "Public starter",
+  "source": "",
+  "categories": [
+    {
+      "id": "01",
+      "threshold": 5
+    },
+    {
+      "id": "02",
+      "threshold": 5
+    },
+    {
+      "id": "03",
+      "threshold": 5
+    },
+    {
+      "id": "04",
+      "threshold": 5
+    },
+    {
+      "id": "05",
+      "threshold": 5
+    },
+    {
+      "id": "06",
+      "threshold": 5
+    },
+    {
+      "id": "07",
+      "threshold": 5
+    },
+    {
+      "id": "08",
+      "threshold": 5
+    },
+    {
+      "id": "09",
+      "threshold": 5
+    },
+    {
+      "id": "10",
+      "threshold": 5
+    },
+    {
+      "id": "11",
+      "threshold": 5
+    },
+    {
+      "id": "12",
+      "threshold": 5
+    },
+    {
+      "id": "13",
+      "threshold": 5
+    },
+    {
+      "id": "14",
+      "threshold": 5
+    },
+    {
+      "id": "15",
+      "threshold": 5
+    },
+    {
+      "id": "16",
+      "threshold": 5
+    },
+    {
+      "id": "17",
+      "threshold": 5
+    },
+    {
+      "id": "18",
+      "threshold": 5
+    },
+    {
+      "id": "19",
+      "threshold": 5
+    },
+    {
+      "id": "20",
+      "threshold": 5
+    },
+    {
+      "id": "21",
+      "threshold": 5
+    },
+    {
+      "id": "22",
+      "threshold": 5
+    },
+    {
+      "id": "23",
+      "threshold": 5
+    },
+    {
+      "id": "24",
+      "threshold": 5
+    },
+    {
+      "id": "25",
+      "threshold": 5
+    },
+    {
+      "id": "26",
+      "threshold": 5
+    },
+    {
+      "id": "27",
+      "threshold": 5
+    }
+  ],
+  "blocks": [],
+  "actions": [],
+  "trackers": [],
+  "rules": []
+}

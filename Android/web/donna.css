@@ -1,0 +1,45 @@
+body[data-screen=donna]>header{display:none}
+body[data-screen=donna]>main{max-width:none;margin:0;padding:0}
+button.hud-donna{border:0;padding:0;color:var(--color-white)}
+.hud-donna .hud-badge[hidden]{display:none}
+.donna-page{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.donna-page>.forge-header{flex:none}
+.donna-page .donna-content{display:flex;flex:1;flex-direction:column;min-height:0;gap:0;padding:0;overflow:hidden}
+.donna-controls,.donna-navigation,.donna-actions{flex:none;display:flex;align-items:center}
+.donna-controls{align-items:center;padding:6px 10px;gap:8px;background:var(--color-background)}
+.donna-operation{display:grid;grid-template-columns:auto 1fr;align-items:center;flex:1;gap:2px 5px;min-width:0}
+.donna-stamp,.donna-feedback{font:var(--ui-text);line-height:1.1;overflow-wrap:anywhere}
+.donna-stamp{color:var(--color-muted-light);white-space:nowrap}
+.donna-feedback{grid-column:1/-1}
+.donna-navigation{justify-content:space-between;min-height:52px;padding-inline:5px;background:var(--color-panel);color:var(--color-white)}
+.donna-navigation>.cut-icon{color:inherit}
+.donna-controls>.cut-icon,.donna-navigation>.cut-icon,.donna-actions>.cut-icon{min-width:40px;min-height:40px}
+.donna-navigation button:disabled,.donna-actions button:disabled{opacity:.42}
+.donna-position{display:grid;text-align:center;line-height:1.15}
+.donna-position span{font:var(--ui-text)}
+.donna-actions{padding:0 5px;background:var(--color-white);border-bottom:1px solid var(--color-muted-light)}
+.donna-actions button:first-child{display:inline-flex;align-items:center;gap:5px;width:auto;padding:0 6px;margin-right:auto}
+.donna-reading{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 14px;background:var(--color-background)}
+.donna-message h2{margin:0 0 6px;font-size:var(--font-size-20);overflow-wrap:anywhere}
+.donna-message .donna-meta{margin:0 0 5px;color:var(--color-muted-light);font:var(--ui-text)}
+.donna-message{overflow-wrap:anywhere;line-height:1.45}
+.donna-message pre{overflow:auto}
+.donna-intelligence{margin-top:12px;border-top:1px solid var(--color-border-light);padding-top:8px}
+.donna-intelligence h3{margin:0 0 6px;color:var(--color-ink);font-size:var(--font-size-16)}
+.donna-contribution{padding:8px 0;border-bottom:1px solid var(--color-border-light)}
+.donna-contribution h4{margin:0 0 4px;font-size:var(--font-size-15)}
+.donna-item-feedback{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;margin:6px 0 0;padding:3px 0 4px;background:transparent}
+.donna-rating-buttons{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.donna-rating-buttons button{--chip:var(--color-muted-light);--chip-bg:var(--color-surface-soft);min-height:27px;padding:3px 8px;border:1px solid transparent;border-radius:var(--radius-ui);font:600 12px/1.2 var(--font-family);color:var(--chip);background:var(--chip-bg);cursor:pointer}
+.donna-rating-buttons [data-tone=positive]{--chip:var(--color-complete-ink);--chip-bg:var(--color-complete)}
+.donna-rating-buttons [data-tone=middle]{--chip:var(--color-gold-surface);--chip-bg:color-mix(in srgb,var(--color-pending) 30%,var(--color-white))}
+.donna-rating-buttons [data-tone=negative]{--chip:var(--color-danger);--chip-bg:var(--color-error-soft)}
+.donna-rating-buttons button[aria-pressed=true]{background:var(--chip);color:var(--color-white);border-color:var(--chip);box-shadow:0 0 0 1px var(--chip)}
+.donna-item-feedback .cut-field{margin:0;gap:3px;font-size:var(--font-size-13);grid-column:1/-1}
+.donna-item-feedback textarea{grid-column:1/-1;min-height:34px;resize:vertical;width:100%;padding:6px;border:1px solid var(--color-border-light);font:var(--ui-text)}
+.donna-item-feedback .donna-save{justify-self:end;min-height:28px;padding:3px 12px;font-size:var(--font-size-13);color:var(--color-white);background:var(--color-accent-strong)}
+.donna-feedback-state{color:var(--color-muted-light);font:var(--ui-text);overflow-wrap:anywhere;align-self:center;grid-column:1}
+.donna-item-feedback>.ui-action{grid-column:2}
+.donna-index .ui-nav-row{width:100%;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.help-content .ui-reading-copy :is(h2,h3,h4){margin:7px 0 4px;font-size:var(--font-size-16)}
+.help-content .ui-reading-copy ul{margin:3px 0 8px;padding-inline-start:22px}

@@ -1,0 +1,31 @@
+.tools-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(88vw, 360px);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--color-detail-ffffff25);
+  color: var(--color-white);
+  background: var(--color-panel);
+  box-shadow: -16px 0 48px var(--color-detail-0005);
+  overscroll-behavior: contain;
+}
+.tools-drawer[open] { display: flex; flex-direction: column; animation: tools-drawer-enter 180ms ease-out; }
+.tools-drawer::backdrop { background: var(--color-detail-0009); }
+.tools-drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 16px 22px; border-bottom: 1px solid var(--color-detail-ffffff22); }
+.tools-drawer-header h2 { font-size:var(--font-size-20); line-height:var(--line-height-1_3); margin: 0; font-weight:var(--font-weight-semibold); }
+.tools-drawer-close { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: 1px solid var(--color-detail-ffffff33); border-radius: 10px; background: transparent; color: var(--color-white); }
+.tools-drawer-close svg { width: 22px; height: 22px; }
+.tools-drawer-content { flex:1;min-height:0;overflow: auto; padding: 14px 16px; }
+.tools-drawer-footer{flex:none;display:flex;gap:4px;align-items:center;border-top:1px solid var(--color-detail-ffffff33);padding:4px}
+.tools-drawer-footer>:is(a,button){display:grid;place-items:center;flex:0 0 44px;width:44px;min-height:48px;background:transparent;color:inherit;border:0;padding:3px;text-decoration:none}
+.tools-drawer-spacer{flex:1 1 auto;min-width:0}
+.tools-drawer-footer svg{width:20px;height:20px}
+.tools-drawer-version{flex:none;text-align:center;color:var(--color-detail-ffffffaa);font:400 11px/1.4 var(--font-family);padding:4px 8px}
+.tools-drawer-content p { color: var(--color-detail-ffffffaa); font-size:var(--font-size-15); line-height:var(--line-height-1_6); margin: 0; }
+@keyframes tools-drawer-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .tools-drawer[open] { animation: none; } }

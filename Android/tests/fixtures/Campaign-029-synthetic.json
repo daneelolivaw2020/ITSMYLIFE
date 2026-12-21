@@ -1,0 +1,115 @@
+{
+  "schema": "itsmylife.campaign.v1",
+  "metadata": {
+    "id": "campaign-example",
+    "name": "Campaña de ejemplo",
+    "start": "2026-12-21",
+    "end": "2026-12-31",
+    "timezone": "America/Mexico_City",
+    "principal": "01",
+    "categories": [
+      "01"
+    ],
+    "fields": [],
+    "milestones": [
+      "N3"
+    ]
+  },
+  "paths": [
+    {
+      "id": "P1",
+      "name": "Camino de prueba",
+      "categories": "01"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "pathId": "P1",
+      "name": "Preparar",
+      "engine": "CHECKLIST"
+    },
+    {
+      "id": "N2",
+      "pathId": "P1",
+      "name": "Confirmar",
+      "engine": "MANUAL_CONFIRM"
+    },
+    {
+      "id": "N3",
+      "pathId": "P1",
+      "name": "Convergencia",
+      "engine": "MILESTONE"
+    }
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "nodeId": "N1",
+      "order": 1,
+      "text": "Paso de prueba",
+      "required": "Sí"
+    },
+    {
+      "id": "S2",
+      "nodeId": "N3",
+      "order": 1,
+      "text": "Confirmar hito",
+      "required": "Sí"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E1",
+      "from": "N1",
+      "to": "N3",
+      "type": "prerequisite",
+      "mode": "AND"
+    },
+    {
+      "id": "E2",
+      "from": "N2",
+      "to": "N3",
+      "type": "prerequisite",
+      "mode": "AND"
+    }
+  ],
+  "bindings": [],
+  "standards": [],
+  "canvasSpec": [],
+  "levels": [],
+  "rewards": [
+    {
+      "id": "R1",
+      "nodeId": "N3",
+      "levelId": "",
+      "type": "gold",
+      "amount": 1,
+      "categoryId": "01",
+      "description": "Ejemplo"
+    }
+  ],
+  "cards": [],
+  "layout": [],
+  "rules": [
+    {
+      "nodeId": "N1",
+      "engine": "CHECKLIST",
+      "expression": "",
+      "target": 1
+    },
+    {
+      "nodeId": "N2",
+      "engine": "MANUAL_CONFIRM",
+      "expression": "",
+      "target": 1
+    },
+    {
+      "nodeId": "N3",
+      "engine": "MILESTONE",
+      "expression": "",
+      "target": 1
+    }
+  ],
+  "sha256": "e9eb00e265256a89b142ec702f1705bc694a2443e5fe4ae4969dd4ef0f151878"
+}

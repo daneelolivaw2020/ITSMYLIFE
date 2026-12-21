@@ -1,0 +1,8 @@
+Android/build/
+Android/artifacts/
+Android/Development/
+*.keystore
+*.jks
+*.apk
+.env
+node_modules/

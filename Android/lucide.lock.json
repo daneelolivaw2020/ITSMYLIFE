@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "name": "lucide",
+  "version": "1.8.0",
+  "distribution": "Official UMD, browser global lucide",
+  "packageManager": "none; vendored distribution, not a second npm installation",
+  "documentation": "https://lucide.dev/guide/lucide",
+  "registry": "https://registry.npmjs.org/lucide/1.8.0",
+  "repository": {
+    "url": "git+https://github.com/lucide-icons/lucide.git",
+    "type": "git",
+    "directory": "packages/lucide"
+  },
+  "tarball": "https://registry.npmjs.org/lucide/-/lucide-1.8.0.tgz",
+  "integrity": "sha512-JjV/QnadgFLj1Pyu9IKl0lknrolFEzo04B64QcYLLeRzZl/iEHpdbSrRRKbyXcv45SZNv+WGjIUCT33e7xHO6Q==",
+  "integrityVerified": true,
+  "license": "ISC with retained third-party Feather MIT notices",
+  "files": [
+    {
+      "file": "Android/web/lucide-1.8.0.min.js",
+      "upstreamPath": "package/dist/umd/lucide.min.js",
+      "sha256": "AB85225ECC1DAA2033607856F03DD2DABCBC08E2D260A5B97E17C690AA929766",
+      "bytes": 397450
+    },
+    {
+      "file": "Android/web/lucide-1.8.0-LICENSE.txt",
+      "upstreamPath": "package/LICENSE",
+      "sha256": "B495047BD93A9B06913511076F504DABA17D5BBEB3E0650F3BB53A4220329C57",
+      "bytes": 3208
+    }
+  ],
+  "runtime": {
+    "cdn": false,
+    "networkPermissionRequired": false,
+    "initialization": "Only load global API; do not call createIcons in the application"
+  }
+}

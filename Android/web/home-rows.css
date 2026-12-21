@@ -1,0 +1,35 @@
+/* Geometry follows Design refs/first 2 rows; only this home section is restyled. */
+body[data-screen="marcador"] > header { display: none; }
+body[data-screen="marcador"] > main { max-width: 960px; padding: 3px 2px 40px; container-type:inline-size; }
+.home-rows { display:contents; color: var(--color-white); font-family: var(--font-family);       }
+.home-rows button { font-family: inherit; border: 0; padding: 0; color: var(--color-white); }
+.hud-controls { display: grid; grid-template-columns: 694fr 723fr 216fr 220fr 218fr; gap: .85%; aspect-ratio: 2146 / 232; }
+.hud-donna, .hud-action { background: var(--color-header); border-radius: .1cqw; position: relative; min-width: 0; }
+.hud-portrait { position: absolute; left: 5.6%; top: 0; height: 100%; aspect-ratio: 1; }
+.hud-avatar { width: 100%; height: 100%; object-fit: cover; border: .35cqw solid var(--color-white); border-radius: 50%; display: block; }
+.hud-badge { position: absolute; bottom: -1%; right: -4%; width: 40%; aspect-ratio: 1; background: var(--color-notification); color: var(--color-white); border-radius: 50%; display: grid; place-items: center; font-size:var(--font-hud-3_2); line-height:var(--line-height-solid); }
+.hud-total-score { position: absolute; right: 9%; top: 50%; transform: translateY(-50%); font-size:var(--font-hud-4_25); font-weight:var(--font-weight-regular); line-height:var(--line-height-solid); }
+.hud-day-selector { display: grid; grid-template-columns: 22.3% 55.4% 22.3%; border-radius: .85cqw; overflow: hidden; }
+.home-rows .hud-date-arrow { background: var(--color-accent-deep); display: grid; place-items: center; }
+.hud-date-arrow svg { width: 77%; height: 61%; stroke-width: 2.8; }
+.hud-day-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4cqw; background: var(--color-accent-strong); line-height:var(--line-height-solid); }
+.hud-date { font-size:var(--font-hud-3_35); font-weight:var(--font-weight-bold); }
+.hud-day-score { font-size:var(--font-hud-4_8); font-weight:var(--font-weight-bold); }
+.home-rows .hud-action { display: grid; place-items: center; }
+.hud-action svg { width: 65%; height: 65%; stroke-width: 2.5; }
+.home-rows button:disabled { opacity: 1; cursor: default; }
+.hud-marker { display: grid; grid-template-columns: repeat(5, minmax(0, 1.46fr)) minmax(0, 1.05fr) minmax(0, 1fr); aspect-ratio: 2156 / 424; margin-top: 1.4cqw; }
+.home-rows .hud-realm { position: relative; min-width: 0; background: var(--realm-fill); border-radius: 0; }
+.hud-realm-label { position: absolute; z-index: 1; left: 1%; right: 1%; top: calc(5.5% + 3px); font-size:var(--font-hud-2_35); line-height:var(--line-height-tight); font-weight:var(--font-weight-bold); text-align: center; white-space: nowrap; }
+.hud-realm-icon { position: absolute; left: 4%; top: 10%; width: 92%; height: 67%; object-fit: contain; }
+.hud-points { position: absolute; display: flex; justify-content: space-between; align-items: center; left: 10%; right: 10%; bottom: 18.2%; }
+.hud-point { width: 15%; aspect-ratio: 1; flex-shrink: 0; border: .32cqw solid var(--color-detail-d3d4d5); border-radius: 50%; background: transparent; }
+.hud-point[data-state="earned"] { border-color: var(--color-gem-normal); background: var(--color-gem-normal); }
+.hud-counter { position: relative; min-width: 0; }
+.hud-normal { background: var(--color-surface); }
+.hud-gold { background: var(--color-gold-surface); margin-left: .35cqw; }
+.hud-counter-icon { position: absolute; left: 50%; top: 41.5%; width: 8.4564cqw; height: 8.4564cqw; transform: translate(-50%, -50%) scale(.8); stroke-width: 1.9; }
+.hud-gold .hud-counter-icon { color: var(--color-gem-gold); }
+.hud-counter-value { position: absolute; bottom: 16%; left: 0; right: 0; text-align: center; font-size:var(--font-hud-3_05); line-height:var(--line-height-solid); font-weight:var(--font-weight-bold); white-space: nowrap; }
+.hud-gold .hud-counter-value { font-size:var(--font-hud-3_6); }
+.home-rows .avatar-missing { border: .35cqw solid var(--color-white); border-radius: 50%; }

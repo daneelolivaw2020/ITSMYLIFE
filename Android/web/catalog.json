@@ -1,0 +1,418 @@
+{
+  "version": "0.3",
+  "background": "#0D141E",
+  "realms": [
+    {
+      "id": "R01",
+      "name": "Body & Energy",
+      "color": "#395AFF",
+      "icon": "icons/R01.svg"
+    },
+    {
+      "id": "R02",
+      "name": "Order & Environment",
+      "color": "#AA0041",
+      "icon": "icons/R02.svg"
+    },
+    {
+      "id": "R03",
+      "name": "Expression & Expansion",
+      "color": "#E2881E",
+      "icon": "icons/R03.svg"
+    },
+    {
+      "id": "R04",
+      "name": "Inner World",
+      "color": "#8F1799",
+      "icon": "icons/R04.svg"
+    },
+    {
+      "id": "R05",
+      "name": "Personal Power",
+      "color": "#54209E",
+      "icon": "icons/R05.svg"
+    }
+  ],
+  "categories": [
+    {
+      "id": "01",
+      "realm": "R01",
+      "name": "Health",
+      "character": "Wolverine",
+      "file": "01-Health.md",
+      "documentation": "01-documentation.json",
+      "avatar": "icons/01-Health.jpg",
+      "sha256": "011CCD9B2B148F91A17D1CD6AC022F1F085F77A4EB3302A85E99E004DBCD3489"
+    },
+    {
+      "id": "02",
+      "realm": "R01",
+      "name": "Diet",
+      "character": "Galactus",
+      "file": "02-Diet.md",
+      "documentation": "02-documentation.json",
+      "avatar": "icons/02-Diet.jpg",
+      "sha256": "E9D9862C9641B0F773B259883B7C4E94B1D74350E248262420D11C267E33D2B2"
+    },
+    {
+      "id": "03",
+      "realm": "R01",
+      "name": "Fitness",
+      "character": "Hulk",
+      "file": "03-Fitness.md",
+      "documentation": "03-documentation.json",
+      "avatar": "icons/03-Fitness.jpg",
+      "sha256": "9B96EE50B1B20B8BCDE694F9A82F1D116E4DBF9C33CE5D1735A51EB60AF48B60"
+    },
+    {
+      "id": "04",
+      "realm": "R01",
+      "name": "Hygiene & Appearance",
+      "character": "Emma Frost",
+      "file": "04-Hygiene-&-Appearance.md",
+      "documentation": "04-documentation.json",
+      "avatar": "icons/04-Hygiene-&-Appearance.jpg",
+      "sha256": "99CB426BA71DC8CB9F0254146C8F8C162E2F375123FDF7C160AD75E1D72C178C"
+    },
+    {
+      "id": "05",
+      "realm": "R01",
+      "name": "Physical Vices",
+      "character": "Venom",
+      "file": "05-Physical-Vices.md",
+      "documentation": "05-documentation.json",
+      "avatar": "icons/05-Physical-Vices.jpg",
+      "sha256": "FD695DF938F1E593A3FE7D0F53FBC2C9D3F479756F499D41391D6858D39CBF30"
+    },
+    {
+      "id": "06",
+      "realm": "R02",
+      "name": "Spaces",
+      "character": "White Vision",
+      "file": "06-Spaces.md",
+      "documentation": "06-documentation.json",
+      "avatar": "icons/06-Spaces.jpg",
+      "sha256": "DB3FC5F24AEF58F22019B00CA2B6BD99484224B47ACA6ED33D9FC0AA63203CD1"
+    },
+    {
+      "id": "07",
+      "realm": "R02",
+      "name": "Chaos & Organization",
+      "character": "Scarlet Witch",
+      "file": "07-Chaos-&-Organization.md",
+      "documentation": "07-documentation.json",
+      "avatar": "icons/07-Chaos-&-Organization.jpg",
+      "sha256": "B7CBB58D18F7AF6E4692BA8D88E7EABD1297DE1EFEC3995ED79CD7C6DA3DFDD8"
+    },
+    {
+      "id": "08",
+      "realm": "R02",
+      "name": "Tasks",
+      "character": "The Flash",
+      "file": "08-Tasks.md",
+      "documentation": "08-documentation.json",
+      "avatar": "icons/08-Tasks.jpg",
+      "sha256": "3CD6B49153961B41047124392D52CB17F4FEF690F8A59018EC6AC39795AA6D08"
+    },
+    {
+      "id": "09",
+      "realm": "R02",
+      "name": "Tracking",
+      "character": "Batman",
+      "file": "09-Tracking.md",
+      "documentation": "09-documentation.json",
+      "avatar": "icons/09-Tracking.jpg",
+      "sha256": "03DCEC2051449BE4964C7E8A8968629B2493A1FBA7C5FCBA50183FDF53928C84"
+    },
+    {
+      "id": "10",
+      "realm": "R02",
+      "name": "Discipline & Routines",
+      "character": "John Wick",
+      "file": "10-Discipline-&-Routines.md",
+      "documentation": "10-documentation.json",
+      "avatar": "icons/10-Discipline-&-Routines.jpg",
+      "sha256": "17A722317E987ED12EA2759016C58DD899F637F0D417EC8BA8914D8215D06C44"
+    },
+    {
+      "id": "11",
+      "realm": "R03",
+      "name": "Art",
+      "character": "Morpheus",
+      "file": "11-Art.md",
+      "documentation": "11-documentation.json",
+      "avatar": "icons/11-Art.jpg",
+      "sha256": "D19FBD29BD9C41B9C07566E749340CF02D8637B130125F7FFD160E5685216158"
+    },
+    {
+      "id": "12",
+      "realm": "R03",
+      "name": "Learning & Intelligence",
+      "character": "Leonardo da Vinci",
+      "file": "12-Learning-&-Intelligence.md",
+      "documentation": "12-documentation.json",
+      "avatar": "icons/12-Learning-&-Intelligence.jpg",
+      "sha256": "30657132D09F5D9C5ED00A12C839BC6804319C1F6647B5C1E4192017207C07FD"
+    },
+    {
+      "id": "13",
+      "realm": "R03",
+      "name": "Fun",
+      "character": "R2-D2",
+      "file": "13-Fun.md",
+      "documentation": "13-documentation.json",
+      "avatar": "icons/13-Fun.jpg",
+      "sha256": "3EEF904CE5CCEA884E8503779D9737FCF4315FCDC5BC15E47253B721D0FB7619"
+    },
+    {
+      "id": "14",
+      "realm": "R03",
+      "name": "Happiness",
+      "character": "Bob Esponja",
+      "file": "14-Happiness.md",
+      "documentation": "14-documentation.json",
+      "avatar": "icons/14-Happiness.jpg",
+      "sha256": "E4F23BBC75A9C72CD02B91E77B5835C9B04E78EAA9576CAEE12680C81090997A"
+    },
+    {
+      "id": "15",
+      "realm": "R03",
+      "name": "Social",
+      "character": "Spiderman",
+      "file": "15-Social.md",
+      "documentation": "15-documentation.json",
+      "avatar": "icons/15-Social.jpg",
+      "sha256": "5079CF16E6B3AF96291B39F48395F958D12D73A83A9BF40F838709272F4278FB"
+    },
+    {
+      "id": "16",
+      "realm": "R04",
+      "name": "Awareness",
+      "character": "Daredevil",
+      "file": "16-Awareness.md",
+      "documentation": "16-documentation.json",
+      "avatar": "icons/16-Awareness.jpg",
+      "sha256": "F2EA1F3F0F74DDACAEB221914075E11BEB0DF4B1088689FBA47E20FEF2AD0AEE"
+    },
+    {
+      "id": "17",
+      "realm": "R04",
+      "name": "Emotional Regulation",
+      "character": "Jean Grey (Phoenix)",
+      "file": "17-Emotional-Regulation.md",
+      "documentation": "17-documentation.json",
+      "avatar": "icons/17-Emotional-Regulation.jpg",
+      "sha256": "F1983E26D3977E81B085B0B9E94721643298486C29BB52748332AD208B76A94A"
+    },
+    {
+      "id": "18",
+      "realm": "R04",
+      "name": "Identity",
+      "character": "Neo",
+      "file": "18-Identity.md",
+      "documentation": "18-documentation.json",
+      "avatar": "icons/18-Identity.jpg",
+      "sha256": "1F490A99887D414CC6288BD11C92DC28B3DE6CE7446C4C09B421AD48E55938F3"
+    },
+    {
+      "id": "19",
+      "realm": "R04",
+      "name": "Clarity",
+      "character": "Dr. Strange",
+      "file": "19-Clarity.md",
+      "documentation": "19-documentation.json",
+      "avatar": "icons/19-Clarity.jpg",
+      "sha256": "1503047CBC6E354CB64D18FEA99BDB1A0FED05B8D9DE46D7C8CCA1C465F25A2B"
+    },
+    {
+      "id": "20",
+      "realm": "R04",
+      "name": "Mindset",
+      "character": "Harvey Specter",
+      "file": "20-Mindset.md",
+      "documentation": "20-documentation.json",
+      "avatar": "icons/20-Mindset.jpg",
+      "sha256": "7F49C6E5A0CCD875EC3F34EE5DEEFE46A98D213E67520D5788CE739C724C1101"
+    },
+    {
+      "id": "21",
+      "realm": "R04",
+      "name": "Mental Vices",
+      "character": "Shadow King",
+      "file": "21-Mental-Vices.md",
+      "documentation": "21-documentation.json",
+      "avatar": "icons/21-Mental-Vices.jpg",
+      "sha256": "67D04D419A8846D9CEC43BBCBE467A8C627103BACC2130D322B0D422C532FA9F"
+    },
+    {
+      "id": "22",
+      "realm": "R05",
+      "name": "Body Language",
+      "character": "Black Panther",
+      "file": "22-Body-Language.md",
+      "documentation": "22-documentation.json",
+      "avatar": "icons/22-Body-Language.jpg",
+      "sha256": "159951BC352CD29AECDE8236E47B222AFEB8D90DCD5696A7525986C233C20020"
+    },
+    {
+      "id": "23",
+      "realm": "R05",
+      "name": "Personality",
+      "character": "Tony Stark",
+      "file": "23-Personality.md",
+      "documentation": "23-documentation.json",
+      "avatar": "icons/23-Personality.jpg",
+      "sha256": "7916F11B72F396F3AB41E75B64086D7BC11DA8CDE4F7EA33E0E630130EC82B7E"
+    },
+    {
+      "id": "24",
+      "realm": "R05",
+      "name": "Attraction & Sexuality",
+      "character": "Scarlett Johansson",
+      "file": "24-Attraction-&-Sexuality.md",
+      "documentation": "24-documentation.json",
+      "avatar": "icons/24-Attraction-&-Sexuality.jpg",
+      "sha256": "D3E73B451068899A78AB85F431816E703A9506C406102361EE5F4649B3FFA8DB"
+    },
+    {
+      "id": "25",
+      "realm": "R05",
+      "name": "Manhood & Maturity",
+      "character": "David DeAngelo",
+      "file": "25-Manhood-&-Maturity.md",
+      "documentation": "25-documentation.json",
+      "avatar": "icons/25-Manhood-&-Maturity.jpg",
+      "sha256": "6DE2085C012D162E98D477C88C37926B6815DB1B7205E510015A451CC5B84698"
+    },
+    {
+      "id": "26",
+      "realm": "R05",
+      "name": "Worth & Self-Respect",
+      "character": "Thor",
+      "file": "26-Worth-&-Self-Respect.md",
+      "documentation": "26-documentation.json",
+      "avatar": "icons/26-Worth-&-Self-Respect.jpg",
+      "sha256": "C7C2DFB9F751007B6021802E8BDA3B8503B884E1004B70134CEE771454700CEE"
+    },
+    {
+      "id": "27",
+      "realm": "R05",
+      "name": "Prosperity",
+      "character": "Raymond Reddington",
+      "file": "27-Prosperity.md",
+      "documentation": "27-documentation.json",
+      "avatar": "icons/27-Prosperity.jpg",
+      "sha256": "98A3B2C01BDB06D715A564C45DBE83D33221FC7E71EF229F9DDAE78AC3CFE026"
+    }
+  ],
+  "sprites": {
+    "10": {
+      "on": "pixelart/10-discipline.png",
+      "off": "pixelart/10-discipline-off.png"
+    },
+    "11": {
+      "on": "pixelart/01-health.png",
+      "off": "pixelart/01-health-off.png"
+    },
+    "12": {
+      "on": "pixelart/01-health.png",
+      "off": "pixelart/01-health-off.png"
+    },
+    "13": {
+      "on": "pixelart/13-fun.png",
+      "off": "pixelart/13-fun-off.png"
+    },
+    "14": {
+      "on": "pixelart/14-happiness.png",
+      "off": "pixelart/14-happiness-off.png"
+    },
+    "15": {
+      "on": "pixelart/15-social.png",
+      "off": "pixelart/15-social-off.png"
+    },
+    "16": {
+      "on": "pixelart/16-awareness.png",
+      "off": "pixelart/16-awareness-off.png"
+    },
+    "17": {
+      "on": "pixelart/17-emotion.png",
+      "off": "pixelart/17-emotion-off.png"
+    },
+    "18": {
+      "on": "pixelart/01-health.png",
+      "off": "pixelart/01-health-off.png"
+    },
+    "19": {
+      "on": "pixelart/19-clarity.png",
+      "off": "pixelart/19-clarity-off.png"
+    },
+    "20": {
+      "on": "pixelart/20-mindset.png",
+      "off": "pixelart/20-mindset-off.png"
+    },
+    "21": {
+      "on": "pixelart/21-mental.png",
+      "off": "pixelart/21-mental-off.png"
+    },
+    "22": {
+      "on": "pixelart/22-black-panther.png",
+      "off": "pixelart/22-black-panther-off.png"
+    },
+    "23": {
+      "on": "pixelart/23-personality.png",
+      "off": "pixelart/23-personality-off.png"
+    },
+    "24": {
+      "on": "pixelart/24-attraction.png",
+      "off": "pixelart/24-attraction-off.png"
+    },
+    "25": {
+      "on": "pixelart/25-manhood.png",
+      "off": "pixelart/25-manhood-off.png"
+    },
+    "26": {
+      "on": "pixelart/26-worth.png",
+      "off": "pixelart/26-worth-off.png"
+    },
+    "27": {
+      "on": "pixelart/27-prosperity.png",
+      "off": "pixelart/27-prosperity-off.png"
+    },
+    "01": {
+      "on": "pixelart/01-health.png",
+      "off": "pixelart/01-health-off.png"
+    },
+    "02": {
+      "on": "pixelart/02-diet.png",
+      "off": "pixelart/02-diet-off.png"
+    },
+    "03": {
+      "on": "pixelart/03-fitness.png",
+      "off": "pixelart/03-fitness-off.png"
+    },
+    "04": {
+      "on": "pixelart/04-hygiene.png",
+      "off": "pixelart/04-hygiene-off.png"
+    },
+    "05": {
+      "on": "pixelart/05-physical-vices.png",
+      "off": "pixelart/05-physical-vices-off.png"
+    },
+    "06": {
+      "on": "pixelart/06-spaces.png",
+      "off": "pixelart/06-spaces-off.png"
+    },
+    "07": {
+      "on": "pixelart/07-chaos.png",
+      "off": "pixelart/07-chaos-off.png"
+    },
+    "08": {
+      "on": "pixelart/08-tasks.png",
+      "off": "pixelart/08-tasks-off.png"
+    },
+    "09": {
+      "on": "pixelart/09-tracking.png",
+      "off": "pixelart/09-tracking-off.png"
+    }
+  }
+}
