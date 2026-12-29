@@ -183,7 +183,7 @@ async function refreshDay(){
 window.addEventListener('focus', refreshDay);
 document.addEventListener('visibilitychange', refreshDay);
 setInterval(refreshDay, 1000);
-fetch('catalog.json').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(async data => { catalog = data;await scoreEngine.ensure(catalog);dayGemRecords.connect(scoreEngine.gemRecords,{notify:false});await render();donna.start(); }).catch(() => { main.replaceChildren(el('p', 'No se pudo abrir el catálogo. Cierra y vuelve a abrir la app.', 'error')); });
+fetch('catalog.json').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(async data => { await window.loadHomeHudTemplate();catalog = data;await scoreEngine.ensure(catalog);dayGemRecords.connect(scoreEngine.gemRecords,{notify:false});await render();donna.start(); }).catch(error => { console.error(error);main.replaceChildren(el('p', 'No se pudo abrir la app. Cierra y vuelve a abrirla.', 'error')); });
 
 window.addEventListener('gamify-data-restored',()=>{if(catalog&&!backupScreen.isRoute())render();});
 
