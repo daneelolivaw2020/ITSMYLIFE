@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ITSMYLIFE · Componentes</title>
+    <link rel="stylesheet" href="../design-system/colors.css">
+  <link rel="stylesheet" href="../design-system/design-system.css">
+  <link rel="stylesheet" href="../design-system/app.css">
+  <link rel="stylesheet" href="../modules/home/home-rows.css">
+  <link rel="stylesheet" href="../components/navigation/tools-drawer.css">
+  <link rel="stylesheet" href="../modules/realms/period-board.css">
+  <link rel="stylesheet" href="../modules/realms/category-screen.css">
+  <link rel="stylesheet" href="../modules/home/daily-modules.css">
+  <link rel="stylesheet" href="../modules/forge/forge-screen.css">
+  <link rel="stylesheet" href="../modules/backup/backup-screen.css">
+  <link rel="stylesheet" href="../modules/home/routine-modules.css">
+  <link rel="stylesheet" href="../modules/lists/list-screen.css">
+  <link rel="stylesheet" href="../design-system/light-surfaces.css">
+  <link rel="stylesheet" href="../modules/display/display-screen.css">
+  <link rel="stylesheet" href="../modules/objectives/daily-plan.css">
+  <link rel="stylesheet" href="../modules/home/score-system.css">
+  <link rel="stylesheet" href="../modules/home/hud-layout.css">
+  <link rel="stylesheet" href="../components/ui-components.css">
+  <link rel="stylesheet" href="../components/disclosure-and-forms.css">
+  <link rel="stylesheet" href="../modules/journal/bullet-journal.css">
+  <link rel="stylesheet" href="../components/category-and-workflow.css">
+  <link rel="stylesheet" href="../components/components.css">
+  <link rel="stylesheet" href="../modules/trackers/trackers.css">
+  <link rel="stylesheet" href="../modules/campaigns/campaign.css">
+  <link rel="stylesheet" href="../modules/realms/development.css">
+  <link rel="stylesheet" href="../modules/health/sleep.css">
+  <link rel="stylesheet" href="../modules/donna/donna.css">
+  <link rel="stylesheet" href="../modules/challenges/challenge.css">
+  <link rel="stylesheet" href="laboratory.css">
+    <meta name="view-template" content="../components/avatar/avatar.html">
+  <meta name="view-template" content="../components/button/button.html">
+  <meta name="view-template" content="../components/date/date.html">
+  <meta name="view-template" content="../components/dialog/dialog.html">
+  <meta name="view-template" content="../components/disclosure/disclosure.html">
+  <meta name="view-template" content="../components/feedback/feedback.html">
+  <meta name="view-template" content="../components/field/field.html">
+  <meta name="view-template" content="../components/gem/gem.html">
+  <meta name="view-template" content="../components/header/header.html">
+  <meta name="view-template" content="../components/icon-picker/icon-picker.html">
+  <meta name="view-template" content="../components/navigation/navigation.html">
+  <meta name="view-template" content="../components/reward/reward.html">
+  <meta name="view-template" content="../components/search/search.html">
+  <meta name="view-template" content="../components/segments/segments.html">
+  <meta name="view-template" content="../components/selection/selection.html">
+  <meta name="view-template" content="../components/sort/sort.html">
+  <meta name="view-template" content="../components/table/table.html">
+  <meta name="view-template" content="../components/navigation/view-tools-drawer.html">
+  <script src="../core/view-templates.js" defer></script>
+  <script src="../assets/vendor/lucide-1.8.0.min.js" defer></script>
+  <script src="../components/cut-ui.js" defer></script>
+  <script src="../components/components.js" defer></script>
+  <script src="../components/gem/gem-ui.js" defer></script>
+  <script src="laboratory.js" defer></script>
+  <script src="/__design/live-css.js" defer></script>
+</head>
+<body class="design-lab">
+  <main id="main">
+    <h1>Laboratorio de componentes</h1>
+    <p><a href="../">Volver a la app</a> · Datos de ejemplo, sin guardar.</p>
+    <nav class="lab-links"><a href="#relief">Relieve</a><a href="#controls">Controles</a><a href="#structure">Estructura</a><a href="#palette">Colores</a></nav>
+    <section id="relief">
+      <h2>Inset / Outset</h2>
+      <div class="lab-relief">
+        <div class="lab-relief-row">
+          <div class="neu-outset lab-relief-sample">Outset</div>
+          <div class="neu-inset lab-relief-sample">Inset</div>
+        </div>
+        <label class="lab-relief-field">Campo <input class="neu-inset" value="Actividad"></label>
+        <div class="lab-relief-row">
+          <label class="lab-relief-check"><input type="checkbox" class="neu-check-inset"> Pendiente</label>
+          <label class="lab-relief-check"><input type="checkbox" class="neu-check-inset" checked> Completado</label>
+        </div>
+        <div class="lab-relief-row">
+          <button type="button" class="neu-btn">Neutral</button>
+          <button type="button" class="neu-btn neu-btn--graphite">Graphite</button>
+          <button type="button" class="neu-btn neu-btn--blue">Blue</button>
+          <button type="button" class="neu-btn neu-btn--pink">Pink</button>
+        </div>
+        <button type="button" class="neu-btn neu-btn--reward-pill">+5 Momentum</button>
+      </div>
+    </section>
+    <section id="controls"><h2>Controles</h2><div data-sample="buttons"></div><div data-sample="fields"></div><div data-sample="dialog"></div><div data-sample="segments"></div><div data-sample="search"></div></section>
+    <section id="structure"><h2>Estructura</h2><div data-sample="heading"></div><div data-sample="navigation"></div><div data-sample="disclosure"></div><div data-sample="table"></div><div data-sample="gems"></div><div data-sample="icon"></div></section>
+    <section id="palette"><h2>Colores</h2><p><code>design-system/colors.css</code></p><div id="palette-list"></div></section>
+    <section><h2>Plantillas HTML</h2><div id="template-list"></div></section>
+    <p id="lab-status" role="status"></p>
+  </main>
+</body>
+</html>

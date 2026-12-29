@@ -12,7 +12,7 @@ Se comprobó el SHA-512 del tarball contra `dist.integrity` del registro npm. El
 
 ## Integración
 
-`web/index.html` carga `assets/vendor/lucide-1.8.0.min.js` como recurso local antes de `scripts/core/app.js`. Esto ofrece `window.lucide`, pero la app **no llama a `createIcons`**. `prepare.mjs` comprueba y empaqueta los archivos fijados en el lock, incluida la licencia, y registra la versión en `build/dependencies.json`.
+`web/index.html` carga `assets/vendor/lucide-1.8.0.min.js` como recurso local antes de `core/app.js`. Esto ofrece `window.lucide`, pero la app **no llama a `createIcons`**. `prepare.mjs` comprueba y empaqueta los archivos fijados en el lock, incluida la licencia, y registra la versión en `build/dependencies.json`.
 
 No hay CDN, descarga en ejecución ni permiso adicional. La biblioteca funciona con la carga local de JavaScript en la WebView y sus rutas organizadas. Los APK existentes y la app instalada no se han modificado.
 
@@ -23,4 +23,4 @@ node Android/prepare.mjs
 node Android/tests/css-system.mjs
 ```
 
-La preparación comprueba los SHA-256 y la prueba de Chrome verifica la navegación y el menú con el recurso local. La WebView física y un APK nuevo deben comprobarse cuando se realice la compilación local.
+La preparación comprueba los SHA-256 y la prueba de Chrome verifica la navegación y el menú con el recurso local. La WebView física y un APK nuevo deben comprobarse cuando Luis realice su compilación local.

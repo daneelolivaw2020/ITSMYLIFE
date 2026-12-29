@@ -7,9 +7,12 @@ const web = path.resolve('Android/web');
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(dir,entry.name)):[path.join(dir,entry.name)]);
 const webFiles=walk(web).map(file=>path.relative(web,file).split(path.sep).join('/'));
 const files = webFiles.filter(f => f.endsWith('.css'));
+const palette = fs.readFileSync(path.join(web,'design-system/colors.css'),'utf8');
+const names = [...palette.matchAll(/^\s*(--color-[\w-]+):/gm)].map(m=>m[1]);
+assert.equal(names.length,new Set(names).size,'Color duplicado');
 const source = files.map(f => fs.readFileSync(path.join(web, f), 'utf8')).join('\n');
-const design = fs.readFileSync(path.join(web,'styles/system/design-system.css'), 'utf8');
-const modules = files.filter(f => f !== 'styles/system/design-system.css').map(f => fs.readFileSync(path.join(web,f),'utf8'));
+const design = fs.readFileSync(path.join(web,'design-system/design-system.css'), 'utf8');
+const modules = files.filter(f => !['design-system/design-system.css','design-system/colors.css'].includes(f)).map(f => fs.readFileSync(path.join(web,f),'utf8'));
 assert.equal([...design.matchAll(/^\s*--text-[\w-]+:\s*[\d.]+rem;/gm)].length, 8);
 assert.equal([...design.matchAll(/^\s*--leading-[\w-]+:\s*[\d.]+;/gm)].length, 4);
 assert(!/var\(--(?:font-size-|font-hud-|line-height-|color-detail-)/.test(source), 'Token histórico no migrado');
@@ -68,16 +71,74 @@ try {
         }
         return {files,nodes,groups};
       });
-      assert.deepEqual(map.files.sort(),webFiles.filter(file=>/^views\/[\w-]+\/view-[\w-]+\.html$/.test(file)).sort());
+      assert.deepEqual(map.files.sort(),webFiles.filter(file=>/^(?:core|components|modules)\/.*\.html$/.test(file)).sort());
       assert.equal(map.nodes.length,new Set(map.nodes).size,'data-view duplicado');
-      const scripts=webFiles.filter(file=>file.startsWith('scripts/')&&file.endsWith('.js')).map(file=>fs.readFileSync(path.join(web,file),'utf8')).join('\n');
+      const scripts=webFiles.filter(file=>/^(core|components|modules)\//.test(file)&&file.endsWith('.js')).map(file=>fs.readFileSync(path.join(web,file),'utf8')).join('\n');
       for(const [,id] of scripts.matchAll(/viewTemplates\.node\("([^"]+)"/g))assert(map.nodes.includes(id),'No existe data-view '+id);
       for(const [,id] of scripts.matchAll(/viewTemplates\.place\([^\n]*?, "([^"]+)", "(?:append|prepend|replaceChildren)"/g))assert(map.groups[id],'No existe data-place '+id);
       for(const [id,slots] of Object.entries(map.groups))assert.deepEqual(slots.sort((a,b)=>a-b),Array.from({length:slots.length},(_,i)=>i),'Grupo incompleto '+id);
       assert.equal(await page.locator('.hud-realm').count(),5);
       assert.equal(await page.locator('.hud-sprite').count(),27);
+      const hud=await page.evaluate(async()=>{
+        const root=document.querySelector(".home-rows"),catalog=scoreEngine.catalog();
+        const actual=await scoreEngine.homeModel(new Date(root.dataset.day+"T00:00:00Z"),catalog);
+        const cells=[...root.querySelectorAll(".hud-sprite")];
+        const matches=cells.every(cell=>cell.querySelector(".hud-category-value").textContent===scoreUI.formatAmount(actual.balance.categories[cell.dataset.todaySlot].net));
+        const groups=[...root.querySelectorAll(".hud-realm")].map(group=>group.querySelectorAll(".hud-sprite").length);
+        const lines=root.querySelectorAll(".hud-realm-line").length;
+        const oldModel=scoreEngine.homeModel;
+        const scenarios=[{net:0,normal:0,gold:0},{net:3,normal:0,gold:0},{net:5,normal:1,gold:0},{net:12,normal:1,gold:2},{net:-3,normal:0,gold:1},{net:2.5,normal:1,gold:0}];
+        const synthetic={...actual,balance:{...actual.balance,categories:{...actual.balance.categories}}};
+        for(let i=0;i<scenarios.length;i++)synthetic.balance.categories[cells[i].dataset.todaySlot]=scenarios[i];
+        try {
+          scoreEngine.homeModel=async()=>synthetic;
+          await scoreUI.refreshHome();
+          const cases=cells.slice(0,scenarios.length).map(cell=>({value:cell.querySelector(".hud-category-value").textContent,fill:cell.querySelector(".hud-category-meter").style.getPropertyValue("--category-progress"),state:cell.dataset.state,normal:!cell.querySelector(".hud-sprite-normal").hasAttribute("hidden"),gold:!cell.querySelector(".hud-sprite-gold").hasAttribute("hidden"),active:getComputedStyle(cell.querySelector(".hud-sprite-avatar")).backgroundColor===getComputedStyle(root.querySelector(".hud-net-cell")).backgroundColor}));
+          const aligned=cells.every(cell=>{const bar=cell.querySelector(".hud-category-meter").getBoundingClientRect(),sprite=cell.querySelector(".hud-sprite-avatar").getBoundingClientRect();return Math.abs(bar.x-sprite.x)<0.5&&Math.abs(bar.width-sprite.width)<0.5;});
+          return {matches,groups,lines,cases,aligned};
+        } finally {scoreEngine.homeModel=oldModel;await scoreUI.refreshHome();}
+      });
+      assert(hud.matches&&hud.aligned);assert.deepEqual(hud.groups,[5,5,5,6,6]);assert.equal(hud.lines,5);
+      assert.deepEqual(hud.cases.map(c=>[c.value,c.fill,c.state,c.normal,c.gold,c.active]),[
+        ["0","0%","unrecorded",false,false,false],["3","60%","unrecorded",false,false,false],
+        ["5","100%","earned",true,false,true],["12","100%","both",true,true,true],
+        ["-3","0%","gold",false,true,false],["2.5","50%","earned",true,false,true]
+      ]);
+      console.log("HUD: neto canónico, alturas 0–5, gemas arriba, fondo rosa, alineación y actualización en vivo.");
+      const surfaces=await page.evaluate(()=>{
+        const probe=document.createElement('div');document.body.append(probe);
+        const color=token=>{probe.style.backgroundColor='var('+token+')';return getComputedStyle(probe).backgroundColor;};
+        const light=color('--color-panel-light'),dark=color('--color-panel-dark'),block=color('--color-block-background'),message=color('--color-home-messages');
+        const root=getComputedStyle(document.documentElement),padding=root.getPropertyValue('--space-block-padding').trim();
+        probe.style.borderRadius='var(--radius-panel)';const radius=getComputedStyle(probe).borderRadius;
+        probe.style.boxShadow='var(--shadow-outset)';const shadow=getComputedStyle(probe).boxShadow;
+        probe.remove();
+        const css=el=>getComputedStyle(el);
+        const headers=[...document.querySelectorAll('.cut-section>summary')];
+        const bodies=[...document.querySelectorAll('.cut-section>.cut-body,.cut-section>.daily-plan-rows')];
+        const actualCards=[...document.querySelectorAll(".daily-plan-row,.cut-tracker,.cut-tile,.cut-task,.ui-quick-record")];
+        const neutral=[...document.querySelectorAll('.cut-tracker:not([data-intense=true]),.cut-task:not([data-done=true])')];
+        return {cards:actualCards.length>0&&actualCards.every(el=>css(el).boxShadow===shadow),headerRelief:headers.every(el=>css(el).boxShadow===shadow),headers:headers.length>0&&headers.every(el=>css(el).backgroundColor===light&&css(el).borderLeftWidth==='0px'),bodies:bodies.length>0&&bodies.every(el=>css(el).backgroundColor===block&&css(el).padding===padding),neutral:neutral.length>0&&neutral.every(el=>css(el).backgroundColor===light&&css(el).borderRadius===radius&&css(el).boxShadow===shadow),hud:css(document.querySelector('.hud-controls')).backgroundColor===dark,message:css(document.querySelector('.hud-messages')).backgroundColor===message&&css(document.querySelector('.hud-messages')).borderTopWidth==='0px',removed:!root.getPropertyValue('--color-home-messages-edge').trim()};
+      });
+      for(const [role,ok] of Object.entries(surfaces))assert(ok,'Superficie incorrecta: '+role);
       assert.equal(await page.locator('.hud-score-segment').count(),3);
       assert(await page.locator('.hud-date').textContent());
+      const headersFlat=await page.locator('.cut-section > summary button').evaluateAll(els=>els.length>0&&els.every(el=>getComputedStyle(el).boxShadow==='none'));
+      assert(headersFlat,'Iconos de cabecera con relieve');
+      const objectives=page.locator('[data-module=objectives]');
+      if(!await objectives.evaluate(el=>el.open))await objectives.locator('summary').click();
+      await objectives.locator('.plan-edit').first().click();
+      await page.waitForSelector('dialog[open] .ui-action-pair');
+      assert.equal(await page.locator('dialog[open] .ui-action-pair button').count(),2);
+      assert(await page.locator('dialog[open] .ui-award').first().evaluate(el=>getComputedStyle(el).boxShadow!=='none'));
+      await page.keyboard.press('Escape');
+      const trackerBlock=page.locator('[data-module=trackers]');
+      if(!await trackerBlock.evaluate(el=>el.open))await trackerBlock.locator('summary').click();
+      await trackerBlock.locator('.ui-quick-record button').first().click();
+      await page.waitForSelector('dialog[open] .cut-next');
+      const footerStyles=await page.locator('dialog[open] .cut-footer button').evaluateAll(els=>els.map(el=>({label:el.textContent,gradient:getComputedStyle(el).backgroundImage,shadow:getComputedStyle(el).boxShadow})));
+      assert.equal(footerStyles.length,3);assert(footerStyles.every(el=>el.gradient.includes('linear-gradient')&&el.shadow.includes('inset')));assert.equal(new Set(footerStyles.map(el=>el.gradient)).size,3);
+      await page.keyboard.press('Escape');
       await page.locator('.hud-action').click();
       assert(await page.locator('#tools-drawer').evaluate(el=>el.open));
       await page.keyboard.press('Escape');
@@ -94,6 +155,28 @@ try {
       assert(titles.every(t=>t.text.trim()&&t.size>=10), 'Títulos de reino invisibles tras migrar a rem');
     }
   }
+  await page.goto(origin+'laboratory/index.html');
+  await page.waitForFunction(count=>document.querySelectorAll('.lab-swatch').length===count,names.length);
+  assert.equal(await page.locator('#lab-status').textContent(),'');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const relief = await page.evaluate(()=>{
+    const style=selector=>getComputedStyle(document.querySelector(selector));
+    const buttons=[...document.querySelectorAll("#relief .neu-btn--graphite,#relief .neu-btn--blue,#relief .neu-btn--pink")];
+    return {outset:style("#relief .neu-outset").boxShadow!=="none"&&style("#relief .neu-outset").boxShadow.includes("inset"),inset:style("#relief .neu-inset").boxShadow.includes("inset"),variants:buttons.length===3&&buttons.every(b=>getComputedStyle(b).backgroundImage.includes("linear-gradient")&&getComputedStyle(b).boxShadow.includes("inset")),pill:parseFloat(style("#relief .neu-btn--reward-pill").borderRadius)>100,field:style("[data-sample=fields] input").boxShadow.includes("inset")};
+  });
+  for(const [kind,ok] of Object.entries(relief))assert(ok,"Relieve incorrecto: "+kind);
+  const check=page.locator("#relief input[type=checkbox]").first();
+  await check.check();assert(await check.isChecked());await check.uncheck();assert(!await check.isChecked());
+  const raised=page.locator("#relief .neu-btn--blue");await raised.scrollIntoViewIfNeeded();const beforePress=await raised.evaluate(el=>getComputedStyle(el).boxShadow);
+  await raised.hover();await page.mouse.down();await page.waitForTimeout(200);
+  const pressed=await raised.evaluate(el=>getComputedStyle(el).boxShadow);await page.mouse.up();
+  assert(pressed!==beforePress&&pressed.includes("inset"),"Boton no cambia al pulsar");
+  await page.getByRole("button",{name:"Abrir diálogo"}).click();
+  const modalStyles=await page.locator("dialog[open] .cut-footer button").evaluateAll(els=>els.length>0&&els.every(el=>getComputedStyle(el).backgroundImage.includes("linear-gradient")&&getComputedStyle(el).boxShadow.includes("inset")));
+  assert(modalStyles,"Botones del dialogo sin bisel");
+  assert.equal(await page.locator('dialog[open]').count(),1);
+  await page.getByRole('button',{name:'Cancelar'}).click();
+  console.log('Laboratorio: '+names.length+' colores, plantillas compartidas y diálogo funcional.');
   assert.deepEqual(errors,[]);
   console.log('Chrome: '+Object.keys(routes).length+' rutas, 411 px, edición de texto y orden en HTML, cinco títulos de reino legibles, sin errores JS ni desbordamiento horizontal.');
 } finally { await browser.close(); }

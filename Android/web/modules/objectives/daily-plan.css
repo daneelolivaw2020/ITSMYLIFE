@@ -1,0 +1,222 @@
+.daily-plan-block>summary {
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border-left: 0;
+}
+
+.daily-plan-block>summary .daily-progress {
+  background: var(--color-surface-soft);
+}
+
+.daily-plan-block>summary>strong {
+  flex: 1;
+}
+
+.daily-plan-block>summary>.daily-progress {
+  flex: 0 1 29%;
+}
+
+.daily-plan-block>summary .daily-progress>span {
+  background: var(--color-momentum);
+}
+
+.daily-plan-block>summary>button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.daily-plan-block>summary>button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.daily-plan-block>summary>svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.daily-plan-block>summary::after {
+  content: none;
+}
+
+.daily-plan-block[open]>summary::after {
+  content: none;
+}
+
+.daily-plan-block[open]>summary>.plan-chevron {
+  transform: rotate(180deg);
+}
+
+.daily-modules .daily-block:not(.daily-plan-block)>summary {
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border-left: 0;
+}
+
+.daily-modules .daily-block:not(.daily-plan-block)>summary>svg {
+  width: 20px;
+  height: 20px;
+  color: var(--color-accent-strong);
+  flex-shrink: 0;
+}
+
+.daily-plan-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.daily-plan-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0,1fr) 28px;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  border-left: 5px solid var(--color-neutral);
+  border-bottom: 1px solid var(--color-surface-soft);
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+}
+
+.daily-plan-row[data-done="true"] {
+  background: var(--color-complete);
+}
+
+.plan-avatar img,.plan-avatar>svg {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: var(--radius-circle);
+}
+
+.plan-content {
+  min-width: 0;
+}
+
+.plan-help {
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  color: var(--color-muted-light);
+  margin: 0;
+}
+
+.daily-plan-row .plan-edit {
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  display: block;
+  width: 100%;
+  padding: var(--space-2xs) 0;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.plan-next {
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  margin: var(--space-pixel) 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.plan-category {
+  display: block;
+  font-size: var(--text-micro);
+  line-height: var(--leading-tight);
+  color: var(--color-muted-light);
+}
+
+.plan-complete {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.plan-complete svg {
+  width: 23px;
+  height: 23px;
+  color: var(--color-neutral);
+}
+
+.daily-plan-row[data-done="true"] .plan-complete svg,.cut-todo .cut-task[data-done="true"] .plan-complete svg {
+  color: var(--color-momentum);
+}
+
+.plan-dialog {
+  width: calc(100% - 24px);
+  max-width: 440px;
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid var(--color-border-light);
+  border-radius: 0;
+  background: var(--color-background);
+  color: var(--color-ink);
+  padding: var(--space-lg);
+  font: var(--text-sm)/var(--leading-normal) var(--font-family);
+}
+
+.plan-dialog::backdrop {
+  background: var(--color-overlay-dark-strong);
+}
+
+.plan-dialog h2 {
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-md);
+}
+
+.plan-dialog label,.plan-config label {
+  display: grid;
+  gap: var(--space-xs);
+  margin: var(--space-md) 0;
+}
+
+.plan-dialog textarea,.plan-dialog select {
+  width: 100%;
+  min-height: 40px;
+  font: inherit;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border-light);
+  border-radius: 0;
+}
+
+.plan-dialog textarea {
+  min-height: 72px;
+}
+
+.plan-dialog button {
+  background: var(--color-surface);
+  color: var(--color-white);
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  padding: var(--space-md);
+  margin: var(--space-xs) var(--space-xs) 0 0;
+}
+
+.plan-status {
+  color: var(--color-resistance);
+  font-size: var(--text-xs);
+}
+
+.plan-config fieldset {
+  min-width: 0;
+  border: 1px solid var(--color-border-light);
+}
+
+.hud-messages {
+  grid-template-columns: 30px minmax(0,1fr) 24px 24px 30px;
+}
+
+.hud-messages .hud-message-edit {
+  display: block;
+  min-width: 0;
+  text-align: left;
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0;
+}

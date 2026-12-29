@@ -1,0 +1,26 @@
+/* Diseño exclusivo del laboratorio; no modifica los componentes. */
+body.design-lab { background: var(--color-background); color: var(--color-ink); max-width: 411px; margin-inline: auto; }
+.design-lab main { display: block; padding: var(--space-xl); width: 100%; overflow: visible; }
+.design-lab h1 { font-size: var(--text-xl); }
+.design-lab h2 { font-size: var(--text-lg); margin-block: var(--space-xl) var(--space-md); }
+.design-lab h3 { font-size: var(--text-sm); }
+.design-lab a { color: var(--color-accent-deep-blue); }
+.lab-links { display: flex; gap: var(--space-xl); flex-wrap: wrap; }
+[data-sample] { margin-block: var(--space-md); padding: var(--space-md); border: 1px solid var(--color-border-light); background: var(--color-white); border-radius: var(--radius-panel); }
+.lab-source { display: block; font-size: var(--text-xs); color: var(--color-muted-light); margin-bottom: var(--space-md); overflow-wrap: anywhere; }
+.lab-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.lab-color-row { display: grid; grid-template-columns: 40px minmax(0,1fr); align-items: center; gap: var(--space-md); margin-bottom: var(--space-xs); }
+.lab-swatch { height: 32px; border: 1px solid var(--color-border-light); border-radius: var(--radius-small); }
+.lab-color-row code, .lab-color-row small { display: block; overflow-wrap: anywhere; font-size: var(--text-xs); }
+#template-list details { margin-block: var(--space-sm); }
+#template-list pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-xs); }
+
+.lab-relief { display: grid; gap: var(--space-lg); padding: var(--space-md); background: var(--color-panel-light); }
+.lab-relief-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); }
+.lab-relief-sample { flex: 1; padding: var(--space-md); text-align: center; }
+.lab-relief-field { display: grid; gap: var(--space-xs); }
+.lab-relief-field input { width: 100%; padding: var(--space-sm); }
+.lab-relief-check { display: flex; align-items: center; gap: var(--space-xs); }
+.lab-relief button { min-height: 40px; padding: var(--space-sm) var(--space-md); }
+
+.lab-relief > .neu-btn--reward-pill { justify-self: start; }

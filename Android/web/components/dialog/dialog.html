@@ -1,0 +1,23 @@
+<!-- Plantillas compartidas: dialog. Conserva id, data-hook, data-view y data-place. -->
+
+<template id="ui-dialog">
+  <dialog class="plan-dialog cut-dialog" data-component="dialog">
+    <header class="cut-dialog-header">
+      <template data-hook="icon"></template>
+      <h2 data-hook="title"></h2>
+      <template data-hook="help"></template>
+      <template data-hook="close"></template>
+    </header>
+    <form class="plan-reward-form" data-hook="form"></form>
+  </dialog>
+</template>
+
+<template id="ui-submit-status"><p class="plan-status" role="alert"></p></template>
+
+<template id="ui-submit-footer">
+  <div class="cut-footer" data-component="form-actions">
+    <template data-hook="cancel"></template>
+    <template data-hook="accept"></template>
+    <template data-hook="next"></template>
+  </div>
+</template>

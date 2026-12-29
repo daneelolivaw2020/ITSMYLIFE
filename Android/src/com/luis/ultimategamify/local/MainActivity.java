@@ -6,30 +6,52 @@ import android.content.ClipboardManager;
 import android.content.ClipData;
 import android.webkit.JavascriptInterface;
 import android.os.Bundle;
+import android.os.Build;
 import android.graphics.Color;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.widget.LinearLayout;
+import android.view.View;
+import android.view.WindowInsetsController;
 import java.io.ByteArrayInputStream;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.regex.Pattern;
 
 /** Local-only shell; restricted backup document picker, no general file/network access. */
 public final class MainActivity extends Activity {
     private WebView web;
     private LocalBackupFiles backupFiles;
+    // The native status/navigation bars use the same packaged CSS palette as the HUD.
+    private int panelDark() {
+        Pattern token = Pattern.compile("^\\s*--color-panel-dark:\\s*(#[0-9a-fA-F]{6})\\s*;");
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(getAssets().open("design-system/colors.css"), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                java.util.regex.Matcher match = token.matcher(line);
+                if (match.find()) return Color.parseColor(match.group(1));
+            }
+        } catch (Exception ignored) { /* Safe fallback for a missing or invalid palette. */ }
+        return Color.rgb(35,39,48);
+    }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(13,20,30));
-        getWindow().setNavigationBarColor(Color.rgb(13,20,30));
+        int dark = panelDark();
+        getWindow().setStatusBarColor(dark);
+        getWindow().setNavigationBarColor(dark);
         LinearLayout root = new LinearLayout(this);
         root.setFitsSystemWindows(true);
-        root.setBackgroundColor(Color.rgb(13,20,30));
+        root.setBackgroundColor(dark);
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(13,20,30));
+        web.setBackgroundColor(dark);
         root.addView(web, new LinearLayout.LayoutParams(-1,-1));
         setContentView(root);
+        // DecorView exists only after the window content is installed.
+        applySystemBarAppearance();
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         backupFiles = new LocalBackupFiles(this, web);
@@ -60,7 +82,7 @@ public final class MainActivity extends Activity {
                 String file = req.getUrl().getPath();
                 if (!"https".equals(req.getUrl().getScheme()) || !"gamify.invalid".equals(req.getUrl().getHost()) || file == null || file.contains("..")) return denied();
                 if (file.equals("/")) file = "/index.html";
-                if (!(file.matches("/[a-zA-Z0-9_.-]+") || file.matches("/(views|scripts|styles|assets|data)/([a-zA-Z0-9_.-]+/)*[a-zA-Z0-9_.-]+") || file.matches("/(icons|fichas)/[^/]+") || file.matches("/pixelart/[0-9]{2}-[a-z0-9-]+[.](png|webp)"))) return denied();
+                if (!(file.matches("/[a-zA-Z0-9_.-]+") || file.matches("/(core|design-system|components|modules|assets|data)/([a-zA-Z0-9_.-]+/)*[a-zA-Z0-9_.-]+") || file.matches("/(icons|fichas)/[^/]+") || file.matches("/pixelart/[0-9]{2}-[a-z0-9-]+[.](png|webp)"))) return denied();
                 String mime = file.endsWith(".html") ? "text/html" : file.endsWith(".css") ? "text/css" : file.endsWith(".js") ? "application/javascript" : file.endsWith(".json") ? "application/json" : file.endsWith(".svg") ? "image/svg+xml" : file.endsWith(".jpg") ? "image/jpeg" : file.endsWith(".png") ? "image/png" : file.endsWith(".webp") ? "image/webp" : file.endsWith(".ttf") ? "font/ttf" : file.endsWith(".wav") ? "audio/wav" : "text/plain";
                 try {
                     return new WebResourceResponse(mime, "UTF-8", 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), getAssets().open(file.substring(1)));
@@ -68,6 +90,22 @@ public final class MainActivity extends Activity {
             }
         });
         if (state == null || web.restoreState(state) == null) web.loadUrl("https://gamify.invalid/index.html");
+    }
+    private void applySystemBarAppearance() {
+        View decor = getWindow().getDecorView();
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = decor.getWindowInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                return;
+            }
+        }
+        // Fallback while the window is not attached, and on Android 9/10.
+        decor.setSystemUiVisibility(decor.getSystemUiVisibility() & ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR));
+    }
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applySystemBarAppearance();
     }
     @Override protected void onResume() {
         super.onResume();

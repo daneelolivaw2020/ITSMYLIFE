@@ -1,0 +1,13 @@
+<!-- Expenses, Food Log y eventos comparten la misma ventana y los mismos controles.
+     Edita este HTML para cambiar el orden y la distribución de los campos. -->
+<template id="record-editor-content">
+  <div class="ui-record-summary">
+    <strong class="ui-expense-total" data-hook="total"></strong>
+    <template data-hook="quick"></template>
+  </div>
+  <label class="cut-field" data-hook="clock">Hora<input data-hook="control" type="time"></label>
+  <label class="cut-field" data-hook="description" data-label-expense="Concepto" data-label-food="Alimento y cantidad" data-label-event="Nota del evento"><template data-hook="label"></template><textarea data-hook="control" rows="1"></textarea></label>
+  <label class="cut-field" data-hook="amount" data-label-expense="Importe MXN" data-label-event="Cantidad"><template data-hook="label"></template><input data-hook="control" type="number"></label>
+  <label class="cut-field cut-check" data-hook="necessary">Necessary<input data-hook="control" type="checkbox"></label>
+  <span class="cut-context" role="status" data-hook="saved"></span>
+</template>

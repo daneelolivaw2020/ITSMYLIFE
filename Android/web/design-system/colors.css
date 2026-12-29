@@ -1,0 +1,129 @@
+/* ITSMYLIFE — Paleta global. Edita aquí; los demás CSS consumen estos roles. */
+:root {
+
+  /* Identidad y acentos */
+  --color-accent: #1E90FF;
+  --color-accent-pink: #FF005A;
+  --color-accent-strong: color-mix(in srgb,var(--color-accent) 65%,var(--color-header));
+  --color-accent-deep: color-mix(in srgb,var(--color-accent) 45%,var(--color-header));
+  --color-accent-soft: color-mix(in srgb,var(--color-accent) 15%,var(--color-background));
+  --color-accent-light: #5cafff;
+  --color-accent-deep-blue: #0063C4;
+  --color-on-accent-strong: var(--color-white);
+
+  /* Superficies y contraste */
+  --color-panel-light: #eaeff5;
+  --color-panel-dark: #232730;
+  --color-block-background: #e2e7ee;
+  --color-relief-highlight: color-mix(in srgb,var(--color-white) 95%,transparent);
+  --color-relief-shadow: color-mix(in srgb,var(--color-muted-light) 24%,transparent);
+  --color-relief-border: color-mix(in srgb,var(--color-white) 55%,transparent);
+  --color-relief-focus: color-mix(in srgb,var(--color-accent) 14%,transparent);
+  --color-header: var(--color-panel-dark);
+  --color-panel: var(--color-panel-dark);
+  --color-surface: #212E42;
+  --color-surface-soft: #D6D6D6;
+  --color-surface-deep: #17212b;
+  --color-surface-raised: #e5e5e5;
+  --color-surface-interactive: #263d60;
+  --color-background:var(--color-panel-light);
+  --color-white: #FFF;
+  --color-field: var(--color-white);
+  --color-ink: var(--color-panel);
+  --color-muted-light: #506078;
+  --color-muted-dark: #CED5E0;
+  --color-text-on-dark-muted: #a9c3e7;
+  --color-neutral: #748EB5;
+  --color-gray-dark: #555;
+  --color-gray: #777;
+  --color-gray-light: #888;
+  --color-border-light: #C8CFD8;
+  --color-border-dark: #415774;
+  --color-divider: #c7c7c7;
+  --color-progress-track: #B2B2B2;
+
+  /* Estados y mensajes */
+  --color-info-soft: #e2efff;
+  --color-momentum: #168653;
+  --color-success-soft: #cbecc4;
+  --color-warning: #ffb84d;
+  --color-warning-ink: #a34b00;
+  --color-resistance: #AA0041;
+  --color-danger-soft: var(--color-resistance);
+  --color-error-soft: var(--color-resistance);
+  /*--color-danger-soft: #fff4f4;*/
+  /*--color-error-soft: #FFB8BC;*/
+  --color-disabled: #b1bab6;
+  --color-disabled-ink: #303e37;
+  --color-notification: var(--color-accent-pink);
+  --color-complete: #C1F4C4;
+  --color-complete-ink: var(--color-momentum);
+  --color-pending: #F4CB48;
+  --color-date: var(--color-resistance);
+  --color-messages: #C4D8A2;
+  --color-due-tasks: #C56A28;
+  --color-future-tasks: #607D8B;
+
+  /* Transparencias */
+  --color-header-translucent: color-mix(in srgb,var(--color-panel-dark) 78%,transparent);
+  --color-overlay-light-faint: rgb(255 255 255 / .04);
+  --color-overlay-light-soft: rgb(255 255 255 / .14);
+  --color-overlay-light-border: rgb(255 255 255 / .25);
+  --color-overlay-light-mid: rgb(255 255 255 / .48);
+  --color-overlay-light-muted: rgb(255 255 255 / .65);
+  --color-overlay-light-strong: rgb(255 255 255 / .80);
+  --color-overlay-dark-faint: rgb(0 0 0 / .07);
+  --color-overlay-dark-soft: rgb(0 0 0 / .33);
+  --color-overlay-dark-mid: rgb(0 0 0 / .55);
+  --color-overlay-dark-strong: rgb(0 0 0 / .73);
+
+  /* Gemas y recompensas */
+  --color-gem-normal: #24B9FF;
+  --color-gem-empty: #808080;
+  --color-gem-gold: #E9B72E;
+  --color-gold-surface: #8B5C02;
+  --color-gold-selected: #92701c;
+  --color-ally: #4E8BB5;
+  --color-enemy: #74628D;
+  --color-event: #a46bd5;
+
+  /* Marcador y bloques diarios */
+  --color-home-header: var(--color-panel-dark);
+  --color-home-score-momentum: var(--color-accent-pink);
+  --color-home-score-pending: var(--color-accent-deep-blue);
+  --color-home-score-resistance: var(--color-accent);
+  --color-home-realm-panel: #1D314F;
+  --color-home-badge: var(--color-resistance);
+  /*--color-home-badge: #C92139;*/
+  --color-home-objectives: var(--color-accent);
+  --color-home-trackers: #5D24DD;
+  --color-home-routine: #00CB9F;
+  --color-home-messages: #AEDBA4;
+
+
+  /* Campañas y gráficas */
+  --color-campaign-path-overlay: color-mix(in srgb, var(--color-home-realm-panel) 20%, transparent);
+  --color-chart: var(--color-accent);
+
+  /* Sueño */
+  --color-sleep-deep: #24345e;
+  --color-sleep-light: #3693df;
+  --color-sleep-rem: #5a42a8;
+  --color-sleep-low: #244879;
+  --color-sleep-medium: #926017;
+
+  /* Trackers */
+  --color-tracker-positive-dark: #1a6647;
+  --color-tracker-negative-dark: var(--color-resistance);
+
+  --color-tracker-positive-neutral: var(--color-panel-light);
+  --color-tracker-positive-ring: #40e38d;
+  --color-tracker-positive-muted: #647c73;
+
+  --color-tracker-negative-neutral: var(--color-panel-light);
+  --color-tracker-negative-ring: #ff5a69;
+  --color-tracker-negative-muted: #886367;
+  
+  --color-tracker-surface: #263640;
+  --color-tracker-unrecorded: #75828c;
+}

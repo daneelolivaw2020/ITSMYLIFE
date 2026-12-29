@@ -1,0 +1,61 @@
+<!-- daily-plan-ui — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- button -->
+<template id="daily-plan-ui-button-b" data-view-template>
+  <button data-view="daily-plan-ui-button-b" type="button">
+    <template data-slot="content" data-place="daily-plan-ui-button-b-append:0" data-order="1"></template>
+  </button>
+</template>
+
+<!-- edit -->
+<template id="daily-plan-ui-edit-content-append" data-view-template>
+  <p data-view="daily-plan-ui-edit-plan-config-hint" data-place="daily-plan-ui-edit-content-append:0" data-order="2" class="plan-config-hint">Recompensas predeterminadas. Las excepciones guardadas por fecha y las jornadas cerradas conservan sus valores.</p>
+</template>
+<template id="daily-plan-ui-edit-content-append-2" data-view-template>
+  <p data-view="daily-plan-ui-edit-plan-config-hint-2" data-place="daily-plan-ui-edit-content-append-2:0" data-order="3" class="plan-config-hint">Desmarca para cambiar las recompensas.</p>
+</template>
+<template id="daily-plan-ui-edit-content-append-3" data-view-template>
+  <p data-view="daily-plan-ui-edit-plan-config-hint-3" data-place="daily-plan-ui-edit-content-append-3:0" data-order="4" class="plan-config-hint">Recompensas del Challenge vinculado.</p>
+</template>
+
+<template id="objective-discovery-actions">
+  <div class="ui-action-pair">
+    <template data-hook="discovery"></template>
+    <template data-hook="ignition"></template>
+  </div>
+</template>
+
+<!-- reward-display -->
+<template id="daily-plan-ui-reward-display-content-append" data-view-template>
+  <small data-view="daily-plan-ui-reward-display-line" data-place="daily-plan-ui-reward-display-content-append:0" data-order="5" class="plan-reward">
+    <span data-view="daily-plan-ui-reward-display-plan-positive" data-place="daily-plan-ui-reward-display-line-append:0" data-order="6" class="plan-positive"></span>
+    <span data-view="daily-plan-ui-reward-display-plan-negative" data-place="daily-plan-ui-reward-display-line-append-2:0" data-order="7" class="plan-negative"></span>
+    <template data-slot="gem" data-place="daily-plan-ui-reward-display-line-append-3:0" data-order="8"></template>
+  </small>
+</template>
+
+<!-- render-rows -->
+<template id="daily-plan-ui-render-rows-content-append" data-view-template>
+  <ul data-view="daily-plan-ui-render-rows-list" data-place="daily-plan-ui-render-rows-content-append:0" data-order="9" class="daily-plan-rows">
+    <li data-view="daily-plan-ui-render-rows-li" data-place="daily-plan-ui-render-rows-list-append:0" data-order="10" class="daily-plan-row">
+      <div data-view="daily-plan-ui-render-rows-avatar" data-place="daily-plan-ui-render-rows-li-append:0" data-order="11" class="plan-avatar">
+        <img data-view="daily-plan-ui-render-rows-image" data-place="daily-plan-ui-render-rows-avatar-append:0" data-order="12" alt="">
+        <template data-slot="icon-target" data-place="daily-plan-ui-render-rows-avatar-append-2:0" data-order="13"></template>
+      </div>
+      <div data-view="daily-plan-ui-render-rows-content" data-place="daily-plan-ui-render-rows-li-append:1" data-order="14" class="plan-content">
+        <template data-slot="edit-button" data-place="daily-plan-ui-render-rows-content-append-2:0" data-order="15"></template>
+        <p data-view="daily-plan-ui-render-rows-plan-next" data-place="daily-plan-ui-render-rows-content-append-3:0" data-order="16" class="plan-next"></p>
+        <p data-view="daily-plan-ui-render-rows-callback-plan-status" data-place="daily-plan-ui-render-rows-content-append-4:0" data-order="17" class="plan-status"></p>
+      </div>
+      <span data-view="daily-plan-ui-render-rows-extras" data-place="daily-plan-ui-render-rows-li-append:2" data-order="18" class="plan-extras">
+        <span data-view="daily-plan-ui-render-rows-item" data-place="daily-plan-ui-render-rows-extras-append:0" data-order="19">
+          <img data-view="daily-plan-ui-render-rows-image-2" data-place="daily-plan-ui-render-rows-item-append:0" data-order="20">
+          <template data-slot="image" data-place="daily-plan-ui-render-rows-item-append-2:0" data-order="21"></template>
+        </span>
+      </span>
+      <template data-slot="toggle" data-place="daily-plan-ui-render-rows-li-append:3" data-order="22"></template>
+    </li>
+  </ul>
+</template>

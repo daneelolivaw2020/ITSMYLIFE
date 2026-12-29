@@ -1,0 +1,24 @@
+<!-- Plantillas compartidas: date. Conserva id, data-hook, data-view y data-place. -->
+
+<template id="components-date-navigator-bar" data-view-template>
+  <div data-view="components-date-navigator-bar" class="ui-date-bar">
+    <template data-slot="button-d-a-anterior" data-place="components-date-navigator-bar-append:0" data-order="13"></template>
+    <template data-slot="date-button" data-place="components-date-navigator-bar-append:1" data-order="14"></template>
+    <template data-slot="next" data-place="components-date-navigator-bar-append:2" data-order="15"></template>
+  </div>
+</template>
+
+<template id="components-choose-content-append" data-view-template>
+  <div data-view="components-choose-bar" data-place="components-choose-content-append:0" data-order="38" class="ui-calendar-nav">
+    <template data-slot="earlier" data-place="components-choose-bar-append:0" data-order="39"></template>
+    <template data-slot="previous" data-place="components-choose-bar-append:1" data-order="40"></template>
+    <p data-view="components-choose-caption" data-place="components-choose-bar-append:2" data-order="41"></p>
+    <template data-slot="next" data-place="components-choose-bar-append:3" data-order="42"></template>
+    <template data-slot="later" data-place="components-choose-bar-append:4" data-order="43"></template>
+  </div>
+  <div data-view="components-choose-grid" data-place="components-choose-content-append:1" data-order="44" class="ui-calendar-grid">
+    <span data-view="components-draw-span" data-place="components-choose-grid-append:0" data-order="45"></span>
+    <span data-view="components-draw-span-2" data-place="components-choose-grid-append-2:0" data-order="46"></span>
+    <template data-slot="key" data-place="components-choose-grid-append-3:0" data-order="47"></template>
+  </div>
+</template>

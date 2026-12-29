@@ -1,0 +1,228 @@
+/* Surface roles only; realm, tracker and gem semantics remain independent. */
+
+body,main,.category-screen,.period-board,.period-category,.forge-screen,.backup-screen,.rules-screen,.gem-preview,.daily-modules,.daily-page,.routine-home,.lists-screen[data-mode="manager"] {
+  background: var(--color-background);
+  color: var(--color-ink);
+}
+
+.category-toolbar,.period-toolbar,.forge-header,.backup-header,.rules-header,.gem-preview-header,.daily-page-header,.lists-header,.category-tabs,.forge-intro {
+  color: var(--color-white);
+}
+
+.daily-tracker {
+  color: var(--color-white);
+}
+
+.daily-empty,.daily-explanation,.daily-page .daily-muted,.daily-admin-row p,.rules-muted,.rules-screen>label,.rules-form label,.gem-preview-note,.gem-preview label,.backup-muted,.forge-section p,.forge-state,.forge-source,.rule-draft-references a {
+  color: var(--color-muted-light);
+}
+
+.daily-objectives .is-done .daily-objective-title,.routine-actions button {
+  color: var(--color-ink);
+}
+
+.forge-section-content,.forge-section a {
+  color: var(--color-ink);
+}
+
+.gem-preview-realm h2 {
+  color: var(--color-white);
+}
+
+.forge-section,.lists-row,.period-category,.gem-preview-category {
+  border-bottom-color: var(--color-border-light);
+}
+
+.forge-intro p {
+  color: var(--color-muted-dark);
+}
+
+.backup-screen button {
+  color: var(--color-white);
+}
+
+.lists-screen[data-mode="manager"] .lists-row button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.lists-screen[data-mode="manager"] [data-dragging="true"] {
+  background: var(--color-background);
+}
+
+.lists-manager-edit small {
+  color: var(--color-muted-light);
+}
+
+.lists-screen[data-mode="manager"] .lists-muted,.lists-form label {
+  color: var(--color-muted-light);
+}
+
+.period-toolbar,.period-board .period-realm-toggle {
+  color: var(--color-white);
+}
+
+.period-category .period-total:not(.period-gold) svg,.period-cell[data-state="normal"] svg,.category-calendar-day[data-state="normal"] svg,.gem-preview-cell[data-match="true"] svg {
+  fill: var(--color-gem-normal);
+  stroke: var(--color-ink);
+}
+
+.period-category .period-gold,.category-calendar-day[data-state="gold"] {
+  color: var(--color-gold-surface);
+}
+
+.period-cell[data-state="gold"] svg,.category-calendar-day[data-state="gold"] svg {
+  fill: var(--color-gem-gold);
+  stroke: var(--color-gold-surface);
+}
+
+.period-category .period-gold svg {
+  fill: var(--color-gem-gold);
+  stroke: var(--color-gold-surface);
+}
+
+.category-toolbar-total {
+  color: var(--color-white);
+}
+
+.category-screen button {
+  color: var(--color-white);
+}
+
+.category-toolbar-total.category-gold {
+  color: var(--color-gem-gold);
+}
+
+.category-hero {
+  background: var(--color-background);
+}
+
+.category-hero p,.category-panel .category-muted,.category-calendar-day span,.category-weekday {
+  color: var(--color-muted-light);
+}
+
+.category-panel .category-section {
+  margin: 0;
+  border-left: 0;
+  background: var(--color-panel);
+  color: var(--color-white);
+  border-color: var(--color-border-light);
+}
+
+.category-panel[aria-labelledby="category-tab-ficha"] {
+  padding-top: 0;
+}
+
+.category-section>summary {
+  list-style: none;
+  background: var(--color-panel);
+  color: var(--color-white);
+}
+
+.category-section>summary::-webkit-details-marker {
+  display: none;
+}
+
+.category-panel .category-section>summary::after,.category-panel .category-section[open]>summary::after {
+  content: none;
+}
+
+.category-section>summary .category-section-chevron {
+  margin-left: auto;
+}
+
+.category-section[open]>summary .category-section-chevron {
+  transform: rotate(180deg);
+}
+
+.category-section-body {
+  background: var(--color-background);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  padding-top: var(--space-md);
+}
+
+.category-panel .category-list p {
+  font-size: var(--text-md);
+}
+
+.category-section-body a {
+  color: var(--color-accent-strong);
+}
+
+.category-section-body .category-edit,.category-panel .category-add,.category-list button {
+  color: var(--color-white);
+}
+
+.category-section-body[data-section-id="identity"] :is(ul,ol),.category-section-body[data-section-id="desired"] :is(ul,ol) {
+  margin-inline-start: 0;
+  padding-inline-start: 1em;
+}
+
+.category-introduction {
+  margin: 0;
+}
+
+.category-section-body>.category-section {
+  margin: 0;
+}
+
+.category-screen .category-selector select {
+  min-width: 0;
+  width: 100%;
+  height: 38px;
+  padding: 0 var(--space-2xs);
+  background: var(--color-accent-strong);
+  color: var(--color-white);
+  border: 0;
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.category-origin {
+  color: var(--color-white);
+}
+
+.category-error,.rules-error {
+  color: var(--color-resistance);
+}
+
+.lists-screen[data-mode="manager"] .lists-row button[aria-label^="Eliminar lista"] {
+  color: var(--color-neutral);
+}
+
+.lists-header h1,.forge-header h1,.journal-header h1,.backup-header h1,.rules-header h1,.gem-preview-header h1,.daily-page-header h1,.tools-drawer-header h2 {
+  text-transform: uppercase;
+}
+
+.hud-controls {
+  background: var(--color-header);
+}
+
+.hud-total-score {
+  font-size: var(--text-md);
+}
+
+.hud-date {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-regular);
+}
+
+.hud-day-score {
+  font-size: var(--text-lg);
+}
+
+.home-rows .hud-date-arrow,.hud-day-center,.hud-day-selector {
+  background: var(--color-date);
+}
+
+.hud-gem-indicator svg {
+  width: 4.2cqw;
+  height: 4.2cqw;
+  stroke-width: 1.9;
+}
+
+.hud-gem-indicator[data-gem-type="gold"] {
+  color: var(--color-gem-gold);
+}

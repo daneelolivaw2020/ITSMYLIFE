@@ -63,6 +63,7 @@ function send(res, status, type, data, method) {
   res.end(method === 'HEAD' ? undefined : data);
 }
 const server = http.createServer((req, res) => {
+  //console.log('HOST:', req.headers.host);
   const reply = (status, type, data) => send(res, status, type, data, req.method);
   try {
     if (req.method !== 'GET' && req.method !== 'HEAD') return reply(405, 'text/plain', 'Solo lectura');

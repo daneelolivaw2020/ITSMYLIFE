@@ -1,0 +1,164 @@
+.score-strip {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  font: var(--text-xs)/var(--leading-tight) var(--font-family);
+}
+
+.score-strip>div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs);
+  padding: var(--space-xs) var(--space-xs);
+  min-width: 0;
+}
+
+.score-strip strong {
+  font-size: var(--text-sm);
+}
+
+.score-strip [data-score-type="momentum"] {
+  background: var(--color-complete);
+  color: var(--color-ink);
+}
+
+.score-strip [data-score-type="pending"] {
+  background: var(--color-pending);
+  color: var(--color-ink);
+}
+
+.score-strip [data-score-type="resistance"] {
+  background: var(--color-resistance);
+  color: var(--color-white);
+}
+
+.score-strip [data-score-type="net"] {
+  background: var(--color-surface);
+  color: var(--color-white);
+}
+
+.daily-plan-row .plan-edit {
+  font-weight: var(--font-weight-bold);
+}
+
+.daily-plan-row {
+  grid-template-columns: 34px minmax(0,1fr) auto 28px;
+}
+
+.plan-reward {
+  display: block;
+  font-size: var(--text-micro);
+  line-height: var(--leading-tight);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 34px;
+  color: var(--color-muted-light);
+}
+
+.plan-extras {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2xs);
+}
+
+.plan-extras>span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.plan-extras img {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-circle);
+  object-fit: cover;
+}
+
+.plan-extras small {
+  font-size: var(--text-micro);
+}
+
+.score-configuration,.score-additional {
+  min-width: 0;
+}
+
+.score-configuration fieldset,.score-additional-row,.score-rule {
+  border: 1px solid var(--color-border-light);
+  padding: var(--space-sm);
+  margin: var(--space-xs) 0;
+  min-width: 0;
+}
+
+.score-configuration input,.score-configuration select {
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+}
+
+.score-configuration label {
+  display: grid;
+  font-size: var(--text-xs);
+  gap: var(--space-2xs);
+}
+
+.score-configuration input[type="checkbox"] {
+  width: auto;
+}
+
+.score-configuration button,.score-additional button {
+  font: inherit;
+  padding: var(--space-sm);
+  background: var(--color-surface);
+  color: var(--color-white);
+  border: 0;
+  border-radius: 0;
+}
+
+.category-score-history {
+  padding: var(--space-md) var(--space-lg);
+  overflow: auto;
+}
+
+.category-score-history table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.category-score-history td,.category-score-history th {
+  font-size: var(--text-xs);
+  padding: var(--space-xs);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+/* Configuration sits on the approved light canvas. */
+
+.score-configuration label,.score-configuration legend {
+  color: var(--color-ink);
+}
+
+.daily-plan-row {
+  grid-template-columns: 34px minmax(0,1fr) minmax(0,44px) 28px;
+}
+
+.plan-config-hint {
+  margin: 0 0 var(--space-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.plan-reward-form fieldset {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-border-light);
+  min-width: 0;
+}
+
+.plan-reward-form input[type=number] {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-md);
+  font: inherit;
+  border: 1px solid var(--color-border-light);
+  background: var(--color-field);
+  color: var(--color-ink);
+}

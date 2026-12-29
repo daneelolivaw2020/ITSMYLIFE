@@ -1,0 +1,140 @@
+/* Geometry follows Design refs/first 2 rows; only this home section is restyled. */
+
+body[data-screen="marcador"] > header {
+  display: none;
+}
+
+body[data-screen="marcador"] > main {
+  max-width: 960px;
+  padding: var(--space-2xs) var(--space-2xs) var(--space-3xl);
+  container-type: inline-size;
+}
+
+.home-rows {
+  display: contents;
+  color: var(--color-white);
+  font-family: var(--font-family);
+}
+
+.home-rows button {
+  font-family: inherit;
+  border: 0;
+  padding: 0;
+  color: var(--color-white);
+}
+
+.hud-controls {
+  display: grid;
+  grid-template-columns: 694fr 723fr 216fr 220fr 218fr;
+  gap: .85%;
+  aspect-ratio: 2146 / 232;
+}
+
+.hud-donna, .hud-action {
+  background: var(--color-header);
+  border-radius: 0;
+  position: relative;
+  min-width: 0;
+}
+
+.hud-portrait {
+  position: absolute;
+  left: 5.6%;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 1;
+}
+
+.hud-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: .35cqw solid var(--color-white);
+  border-radius: var(--radius-circle);
+  display: block;
+}
+
+.hud-badge {
+  position: absolute;
+  bottom: -1%;
+  right: -4%;
+  width: 40%;
+  aspect-ratio: 1;
+  background: var(--color-notification);
+  color: var(--color-white);
+  border-radius: var(--radius-circle);
+  display: grid;
+  place-items: center;
+  font-size: var(--text-sm);
+  line-height: var(--leading-solid);
+}
+
+.hud-total-score {
+  position: absolute;
+  right: 9%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--leading-solid);
+}
+
+.hud-day-selector {
+  display: grid;
+  grid-template-columns: 22.3% 55.4% 22.3%;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.home-rows .hud-date-arrow {
+  background: var(--color-accent-deep);
+  display: grid;
+  place-items: center;
+}
+
+.hud-date-arrow svg {
+  width: 77%;
+  height: 61%;
+  stroke-width: 2.8;
+}
+
+.hud-day-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .4cqw;
+  background: var(--color-accent-strong);
+  line-height: var(--leading-solid);
+}
+
+.hud-date {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.hud-day-score {
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.home-rows .hud-action {
+  display: grid;
+  place-items: center;
+}
+
+.hud-action svg {
+  width: 65%;
+  height: 65%;
+  stroke-width: 2.5;
+}
+
+.home-rows button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.home-rows .avatar-missing {
+  border: .35cqw solid var(--color-white);
+  border-radius: var(--radius-circle);
+}
