@@ -1,33 +1,170 @@
-body[data-screen=challenges]>header{display:none}
-body[data-screen=challenges]>main{max-width:none;margin:0;padding:0}
-.challenge-form,.challenge-detail,.challenge-queue,.challenge-result{margin-block:4px 10px}
-.challenge-form{display:grid;gap:8px;padding:8px;background:var(--color-field);border:1px solid var(--color-border-light)}
-.challenge-form > .ui-action{justify-self:start}
-.challenge-form .cut-field[hidden],.challenge-form .ui-picker[hidden]{display:none}
-.challenge-categories{padding:3px 6px;border-block-end:1px solid var(--color-border-light)}
-.challenge-categories > summary{min-height:32px;padding:6px 0}
-.challenge-categories[open]{max-height:39dvh;overflow:auto}
-.challenge-card-copy{min-width:0;overflow-wrap:anywhere}
-.challenge-card-copy :is(strong,small){display:block}
-.challenge-card-copy small,.challenge-queue-row small{color:var(--color-muted-light)}
-.challenge-card-copy p{margin:2px 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-body button.challenge-card{grid-template-columns:minmax(24px,40px) minmax(0,1fr) 16px;align-items:start}
-body button.challenge-card{border-inline-start:4px solid var(--challenge-realm,var(--color-accent))}
-.challenge-avatars{display:flex;align-items:center;flex-wrap:wrap}
-body .challenge-card .challenge-avatars img,.challenge-category-line img{width:23px;height:23px;border-radius:50%;object-fit:cover}
-.challenge-detail{padding:10px;overflow-wrap:anywhere}
-.challenge-detail h2{margin:3px 0;font-size:var(--font-size-18)}
-.challenge-detail h3{margin:8px 0 1px;font-size:var(--font-size-15)}
-.challenge-detail p{margin:0 0 4px;white-space:pre-wrap}
-.challenge-category-line,.challenge-prizes{display:flex;gap:4px 8px;flex-wrap:wrap}
-.challenge-category-line span{display:flex;align-items:center;gap:4px}
-.challenges-tools{gap:4px;align-items:center;margin-block:4px}
-.challenge-home{padding:0 6px 6px}
-body .cut-section[data-module=challenges]>.ui-disclosure-head{grid-template-columns:19px minmax(0,1fr) minmax(18px,13%) 34px repeat(5,27px);gap:3px}
-.challenge-queue-row{padding:6px 8px;background:var(--color-field);border-block-end:1px solid var(--color-border-light)}
-.challenge-queue-row small,.challenge-queue-row > strong{display:block;overflow-wrap:anywhere}
-.challenge-pager{justify-content:space-between}
-.challenge-alternatives{margin-block:7px;border-block:1px solid var(--color-border-light)}
-.challenge-batch-title{font:600 var(--font-size-13)/1.2 var(--font-family);margin:4px 6px;color:var(--color-surface)}
-.challenge-alternatives>.ui-muted-text{margin:3px 6px}
-.challenge-timer{font-weight:700;min-width:4em;text-align:center}
+body[data-screen=challenges]>header {
+  display: none;
+}
+
+body[data-screen=challenges]>main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.challenge-form,.challenge-detail,.challenge-queue,.challenge-result {
+  margin-block: var(--space-xs) var(--space-md);
+}
+
+.challenge-form {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--color-field);
+  border: 1px solid var(--color-border-light);
+}
+
+.challenge-form > .ui-action {
+  justify-self: start;
+}
+
+.challenge-form .cut-field[hidden],.challenge-form .ui-picker[hidden] {
+  display: none;
+}
+
+.challenge-categories {
+  padding: var(--space-2xs) var(--space-sm);
+  border-block-end: 1px solid var(--color-border-light);
+}
+
+.challenge-categories > summary {
+  min-height: 32px;
+  padding: var(--space-sm) 0;
+}
+
+.challenge-categories[open] {
+  max-height: 39dvh;
+  overflow: auto;
+}
+
+.challenge-card-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.challenge-card-copy :is(strong,small) {
+  display: block;
+}
+
+.challenge-card-copy small,.challenge-queue-row small {
+  color: var(--color-muted-light);
+}
+
+.challenge-card-copy p {
+  margin: var(--space-2xs) 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+body button.challenge-card {
+  grid-template-columns: minmax(24px,40px) minmax(0,1fr) 16px;
+  align-items: start;
+}
+
+body button.challenge-card {
+  border-inline-start: 4px solid var(--challenge-realm,var(--color-accent));
+}
+
+.challenge-avatars {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+body .challenge-card .challenge-avatars img,.challenge-category-line img {
+  width: 23px;
+  height: 23px;
+  border-radius: var(--radius-circle);
+  object-fit: cover;
+}
+
+.challenge-detail {
+  padding: var(--space-md);
+  overflow-wrap: anywhere;
+}
+
+.challenge-detail h2 {
+  margin: var(--space-2xs) 0;
+  font-size: var(--text-lg);
+}
+
+.challenge-detail h3 {
+  margin: var(--space-md) 0 var(--space-pixel);
+  font-size: var(--text-md);
+}
+
+.challenge-detail p {
+  margin: 0 0 var(--space-xs);
+  white-space: pre-wrap;
+}
+
+.challenge-category-line,.challenge-prizes {
+  display: flex;
+  gap: var(--space-xs) var(--space-md);
+  flex-wrap: wrap;
+}
+
+.challenge-category-line span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.challenges-tools {
+  gap: var(--space-xs);
+  align-items: center;
+  margin-block: var(--space-xs);
+}
+
+.challenge-home {
+  padding: 0 var(--space-sm) var(--space-sm);
+}
+
+body .cut-section[data-module=challenges]>.ui-disclosure-head {
+  grid-template-columns: 19px minmax(0,1fr) minmax(18px,13%) 34px repeat(5,27px);
+  gap: var(--space-2xs);
+}
+
+.challenge-queue-row {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-field);
+  border-block-end: 1px solid var(--color-border-light);
+}
+
+.challenge-queue-row small,.challenge-queue-row > strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.challenge-pager {
+  justify-content: space-between;
+}
+
+.challenge-alternatives {
+  margin-block: var(--space-sm);
+  border-block: 1px solid var(--color-border-light);
+}
+
+.challenge-batch-title {
+  font: var(--font-weight-semibold) var(--text-sm)/var(--leading-tight) var(--font-family);
+  margin: var(--space-xs) var(--space-sm);
+  color: var(--color-surface);
+}
+
+.challenge-alternatives>.ui-muted-text {
+  margin: var(--space-2xs) var(--space-sm);
+}
+
+.challenge-timer {
+  font-weight: var(--font-weight-bold);
+  min-width: 4em;
+  text-align: center;
+}

@@ -8,8 +8,10 @@ window.periodBoard = (() => {
   // Fit the complete title to its remaining flex width, leaving both totals intact.
   function fitRealmTitles(root) {
     for (const title of root.querySelectorAll('.period-realm-title')) {
-      const target = parseFloat(getComputedStyle(title).getPropertyValue('--realm-font-target'));
-      title.style.fontSize = target + 'px';
+      // Resolve the relative design token to CSS pixels before measuring.
+      title.style.removeProperty('font-size');
+      const target = parseFloat(getComputedStyle(title).fontSize);
+      if (!Number.isFinite(target) || target <= 0) continue;
       const range = document.createRange(); range.selectNodeContents(title);
       const textWidth = range.getBoundingClientRect().width;
       const available = title.getBoundingClientRect().width;

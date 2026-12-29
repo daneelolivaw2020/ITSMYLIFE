@@ -28,7 +28,7 @@ window.dailyModules=(()=>{
    const element=(tag,attrs)=>{const e=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e);return e;};
    if(goal!==null)element('line',{x1:20,x2:370,y1:y(Number(goal)),y2:y(Number(goal)),stroke:'var(--color-muted-dark)','stroke-dasharray':'4 3','stroke-width':1});
    for(let i=0;i<result.rows.length;i++){const row=result.rows[i];if(!row.recorded||!Number.isFinite(Number(row.value)))continue;const value=Number(row.value);if(i>0&&result.rows[i-1].recorded&&Number.isFinite(Number(result.rows[i-1].value)))element('line',{x1:x(i-1),x2:x(i),y1:y(Number(result.rows[i-1].value)),y2:y(value),stroke:'var(--color-chart)','stroke-width':2});const point=element('circle',{cx:x(i),cy:y(value),r:3,fill:'var(--color-chart)'}),title=document.createElementNS(ns,'title');title.textContent=row.day+': '+String(row.value);point.append(title);}
-   for(const value of [min,max]){const t=element('text',{x:2,y:y(value),fill:'var(--color-muted-dark)','font-size':'var(--font-size-10)'});t.textContent=String(value);}host.append(svg);
+   for(const value of [min,max]){const t=element('text',{x:2,y:y(value),fill:'var(--color-muted-dark)','font-size':'var(--text-micro)'});t.textContent=String(value);}host.append(svg);
  }
  function analysisOrigin(){const query=new URLSearchParams(location.hash.split('?')[1]||''),from=query.get('from')||'',path=from.split('?')[0];if(/^#\/log\/(expenses|food-log)$/.test(path))return from;const match=path.match(/^#\/board\/(R0[1-5])\/(\d{2})$/);return match&&catalog.categories.some(c=>c.id===match[2]&&c.realm===match[1])?from:null;}
  async function history(host,id){

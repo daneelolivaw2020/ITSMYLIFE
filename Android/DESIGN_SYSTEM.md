@@ -1,5 +1,7 @@
 # Sistema visual global
 
+> **Convención vigente:** [Guía CSS](CSS_STYLE_GUIDE.md). La escala en rem y los tokens semánticos sustituyen las convenciones tipográficas de los cortes anteriores descritos abajo.
+
 Actualización 0.13.0: gris neutro `--color-neutral` (748EB5), gris claro 2 `--color-surface-soft` (D6D6D6) y rojo de fecha `--color-date`, alias del rojo existente. El rol local `--font-size-lists-item` vuelve ítem/editor inline a 14 px; Registrar y Ficha conservan el rol de contenido de 15 px. Títulos estáticos de pantalla en mayúsculas mediante una regla compartida en `light-surfaces.css`, sin transformar datos dinámicos. Drawer explícitamente oscuro; HUD con dos indicadores separados dentro de su reserva existente. Estado y evidencia vigentes: `artifacts/release-0.13.0/REPORT.md`; las notas de cortes anteriores de este documento son históricas.
 
 Actualización 0.12.0: `web/light-surfaces.css`, cargada después de las hojas de módulo, aplica superficies claras y tinta oscura conservando encabezados/paneles y colores semánticos. El único rol de contenido `--font-size-content` equivale a 15 CSS px y lo comparten Listas (entrada/editor/captura) y el cuerpo/editor documental de Ficha. No se aplica a títulos, iconos o fechas. El tab seleccionado de Listas permanece blanco sobre `--color-accent` por decisión explícita de Luis (excepción de contraste documentada). Véase `artifacts/release-0.12.0/REPORT.md` para el estado vigente instalado; las secciones de pruebas anteriores de este documento son evidencia histórica.
