@@ -1,6 +1,6 @@
 # Sistema de diseño CSS — guía vigente
 
-La única fuente de tokens globales es `Android/web/design-system.css`. Las hojas de pantalla mantienen la composición y consumen esos tokens. Esta guía sustituye las convenciones de tamaños en píxeles y los tokens `--font-size-N` de los cortes anteriores.
+La única fuente de tokens globales es `Android/web/styles/system/design-system.css`. Las hojas de pantalla mantienen la composición y consumen esos tokens. Esta guía sustituye las convenciones de tamaños en píxeles y los tokens `--font-size-N` de los cortes anteriores.
 
 ## Tipografía
 
@@ -34,10 +34,20 @@ No definir hexadecimal, RGB ni HSL nuevos dentro de una hoja de módulo. Las tra
 ## Convenciones de edición
 
 - Una propiedad por línea, sin minificación de los archivos fuente.
-- `components.css` y `ui-components.css` definen los controles compartidos; la hoja de cada pantalla define su composición.
+- `styles/components/components.css` y `styles/components/ui-components.css` definen los controles compartidos; la hoja de cada pantalla define su composición.
 - Los tokens globales se agregan solo cuando representan una función o escala reutilizable, no un valor aislado.
 - No duplicar reglas de fuentes, botones, campos o estados sin una necesidad de especificidad demostrada.
 - Preservar la cascada existente mientras se añaden nuevos componentes. Revisar en vivo a 411 px.
 - No incluir perfiles del navegador, respaldos personales, datos de prueba privados ni APK en el repositorio.
 
 Verificación: ejecutar `node Android/tests/css-system.mjs` desde la raíz con el servidor de diseño local en ejecución. La prueba no modifica la base de datos del perfil de diseño.
+
+## Contrato de componentes HTML
+
+1. **Primitivas:** botones de texto e icono, campos, estado, grupos y cabeceras de sección tienen plantillas en `views/components/view-ui.html`. Usar `cutUI.button`, `cutUI.field` y `cutUI.bindField` antes de crear variantes aisladas.
+2. **Patrones:** diálogos, encabezados de página, filas navegables, selectores, recompensas, tablas y controles de orden deben reutilizar `view-ui.html` y `view-components.html`, con lógica en `scripts/components/`.
+3. **Vistas:** ensamblar componentes en `views/<área>/`; el JS enlaza datos, repeticiones, condiciones y acciones, no introduce nuevos diseños por pantalla. Para formularios de estructura fija, definir los campos completos en una plantilla y enlazarlos mediante `bindField` (ejemplo `views/home/view-record-editor.html`).
+4. **Identidad:** los estados, tamaños y variantes visuales consumen tokens de `styles/system/design-system.css`; una variante nueva debe representar una función repetible, no una apariencia inventada para una pantalla.
+5. **Siguiente consolidación:** revisar progresivamente los encabezados particulares, tarjetas, tablas, filas y ventanas existentes contra los patrones compartidos. Conservar la cascada y el funcionamiento antes de reducir hojas históricas activas; no eliminar CSS por nombre sin comprobar sus usos.
+
+Las conexiones `data-hook`, `data-view`, `data-place` y `data-order` se conservan al editar HTML. Un grupo `data-place` reserva componentes o datos dinámicos. El atributo `data-order` registra el orden original: mover el elemento completo en HTML modifica el orden sin tocar el valor del atributo. Los formularios generados a partir de configuraciones siguen teniendo campos dinámicos enlazados desde JS y usan la plantilla de campo común.

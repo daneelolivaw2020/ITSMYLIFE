@@ -60,8 +60,8 @@ public final class MainActivity extends Activity {
                 String file = req.getUrl().getPath();
                 if (!"https".equals(req.getUrl().getScheme()) || !"gamify.invalid".equals(req.getUrl().getHost()) || file == null || file.contains("..")) return denied();
                 if (file.equals("/")) file = "/index.html";
-                if (!(file.matches("/[a-zA-Z0-9_.-]+") || file.matches("/(icons|fichas)/[^/]+") || file.matches("/pixelart/[0-9]{2}-[a-z0-9-]+[.]png"))) return denied();
-                String mime = file.endsWith(".html") ? "text/html" : file.endsWith(".css") ? "text/css" : file.endsWith(".js") ? "application/javascript" : file.endsWith(".json") ? "application/json" : file.endsWith(".svg") ? "image/svg+xml" : file.endsWith(".jpg") ? "image/jpeg" : file.endsWith(".png") ? "image/png" : file.endsWith(".ttf") ? "font/ttf" : file.endsWith(".wav") ? "audio/wav" : "text/plain";
+                if (!(file.matches("/[a-zA-Z0-9_.-]+") || file.matches("/(views|scripts|styles|assets|data)/([a-zA-Z0-9_.-]+/)*[a-zA-Z0-9_.-]+") || file.matches("/(icons|fichas)/[^/]+") || file.matches("/pixelart/[0-9]{2}-[a-z0-9-]+[.](png|webp)"))) return denied();
+                String mime = file.endsWith(".html") ? "text/html" : file.endsWith(".css") ? "text/css" : file.endsWith(".js") ? "application/javascript" : file.endsWith(".json") ? "application/json" : file.endsWith(".svg") ? "image/svg+xml" : file.endsWith(".jpg") ? "image/jpeg" : file.endsWith(".png") ? "image/png" : file.endsWith(".webp") ? "image/webp" : file.endsWith(".ttf") ? "font/ttf" : file.endsWith(".wav") ? "audio/wav" : "text/plain";
                 try {
                     return new WebResourceResponse(mime, "UTF-8", 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), getAssets().open(file.substring(1)));
                 } catch (Exception ignored) { return denied(); }

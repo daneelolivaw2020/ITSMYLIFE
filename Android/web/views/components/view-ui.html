@@ -1,0 +1,72 @@
+<!-- Componentes compartidos. Conserva data-hook; el JS solo conecta datos y acciones. -->
+<template id="ui-button-text"><button type="button" data-component="button"></button></template>
+<template id="ui-button-icon"><button type="button" class="cut-icon" data-component="button"><template data-hook="icon"></template></button></template>
+
+<!-- Los controles conservan su propio valor, foco, validación y eventos nativos. -->
+<template id="ui-field-input"><label class="cut-field" data-component="field"><template data-hook="label"></template><input data-hook="control"></label></template>
+<template id="ui-field-check"><label class="cut-field cut-check" data-component="field"><template data-hook="label"></template><input type="checkbox" data-hook="control"></label></template>
+<template id="ui-field-select"><label class="cut-field" data-component="field"><template data-hook="label"></template><select data-hook="control"></select></label></template>
+<template id="ui-field-textarea"><label class="cut-field" data-component="field"><template data-hook="label"></template><textarea rows="1" data-hook="control"></textarea></label></template>
+<template id="ui-field-option"><option></option></template>
+
+<template id="ui-dialog">
+  <dialog class="plan-dialog cut-dialog" data-component="dialog">
+    <header class="cut-dialog-header">
+      <template data-hook="icon"></template>
+      <h2 data-hook="title"></h2>
+      <template data-hook="help"></template>
+      <template data-hook="close"></template>
+    </header>
+    <form class="plan-reward-form" data-hook="form"></form>
+  </dialog>
+</template>
+
+<template id="ui-submit-status"><p class="plan-status" role="alert"></p></template>
+<template id="ui-submit-footer">
+  <div class="cut-footer" data-component="form-actions">
+    <template data-hook="cancel"></template>
+    <template data-hook="accept"></template>
+    <template data-hook="next"></template>
+  </div>
+</template>
+
+<template id="ui-field-group"><fieldset class="cut-fields" data-component="field-group"><legend data-hook="title"></legend></fieldset></template>
+
+<template id="ui-section-heading">
+  <div class="cut-section-title" data-component="section-heading">
+    <template data-hook="icon"></template>
+    <h2 data-hook="title"></h2>
+    <template data-hook="action"></template>
+  </div>
+</template>
+
+<template id="ui-page-header">
+  <header class="forge-header" data-component="page-header">
+    <template data-hook="back"></template>
+    <template data-hook="icon"></template>
+    <h1 data-hook="title"></h1>
+    <template data-hook="extras"></template>
+    <template data-hook="menu"></template>
+  </header>
+</template>
+
+<template id="ui-icon-picker">
+  <fieldset class="lists-icon-picker cut-icon-picker">
+    <legend>Icono</legend>
+    <div class="lists-icon-search" data-hook="row">
+      <span class="lists-icon-preview" role="img" aria-label="Icono seleccionado" data-hook="preview"></span>
+    </div>
+    <div class="daily-icon-grid" data-hook="grid"></div>
+  </fieldset>
+</template>
+
+<template id="ui-error"><p class="cut-error" role="alert"></p></template>
+<template id="ui-tooltip"><div class="cut-action-tip" id="cut-action-tip" role="tooltip"></div></template>
+<template id="ui-reward"><span class="cut-reward"><span data-hook="points"></span></span></template>
+<template id="ui-reward-count"><span></span></template>
+<template id="ui-reward-avatar"><img alt=""></template>
+<template id="ui-note"><p></p></template>
+<template id="ui-context-note"><p class="cut-context"></p></template>
+<template id="ui-sort-handle"><button type="button" data-component="sort-handle"><template data-hook="icon"></template></button></template>
+<template id="ui-gem-lanes"><span class="six-gem-lanes"></span></template>
+<template id="ui-gem-lane"><span class="six-gem-lane"></span></template>

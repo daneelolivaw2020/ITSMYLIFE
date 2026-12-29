@@ -1,0 +1,180 @@
+<!-- category-screen — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- button -->
+<template id="category-screen-button-b" data-view-template>
+  <button data-view="category-screen-button-b" type="button">
+    <template data-slot="icon" data-place="category-screen-button-b-append:0" data-order="1"></template>
+  </button>
+</template>
+
+<!-- total -->
+<template id="category-screen-total-n" data-view-template>
+  <span data-view="category-screen-total-n">
+    <template data-slot="icon-gem" data-place="category-screen-total-n-append:0" data-order="2"></template>
+    <span data-view="category-screen-total-span" data-place="category-screen-total-n-append:1" data-order="3"></span>
+  </span>
+</template>
+
+<!-- paint-document -->
+<template id="category-screen-paint-document-category-introduction" data-view-template>
+  <section data-view="category-screen-paint-document-category-introduction" class="category-introduction"></section>
+</template>
+
+<!-- show-origin -->
+<template id="category-screen-show-origin-origin" data-view-template>
+  <div data-view="category-screen-show-origin-origin" class="category-origin"></div>
+</template>
+
+<!-- render-panel -->
+<template id="category-screen-render-panel-panel" data-view-template>
+  <section data-view="category-screen-render-panel-panel" class="category-panel" id="category-panel" role="tabpanel"></section>
+</template>
+
+<!-- mount -->
+<template id="category-screen-mount-category-panel" data-view-template>
+  <section data-view="category-screen-mount-category-panel" class="category-panel"></section>
+</template>
+
+<!-- error -->
+<template id="category-screen-error-content-append" data-view-template>
+  <p data-view="category-screen-error-category-error" data-place="category-screen-error-content-append:0" data-order="4" class="category-error"></p>
+</template>
+
+<!-- detail -->
+<template id="category-screen-detail-content-append" data-view-template>
+  <details data-view="category-screen-detail-d" data-place="category-screen-detail-content-append:0" data-order="5" class="category-section">
+    <summary data-view="category-screen-detail-s" data-place="category-screen-detail-d-append:0" data-order="6">
+      <template data-slot="icon" data-place="category-screen-detail-s-append:0" data-order="7"></template>
+      <span data-view="category-screen-detail-span" data-place="category-screen-detail-s-append:1" data-order="8"></span>
+      <template data-slot="icon-chevron-down" data-place="category-screen-detail-s-append:2" data-order="9"></template>
+    </summary>
+  </details>
+</template>
+
+<!-- paint-document -->
+<template id="category-screen-paint-document-content-append" data-view-template>
+  <div data-view="category-screen-paint-document-body" data-place="category-screen-paint-document-content-append:0" data-order="10" class="category-section-body">
+    <template data-slot="markdown-fragment" data-place="category-screen-paint-document-body-append:0" data-order="11"></template>
+    <template data-slot="markdown-fragment" data-place="category-screen-paint-document-body-append-2:0" data-order="12"></template>
+    <template data-slot="markdown-fragment" data-place="category-screen-paint-document-body-append-3:0" data-order="13"></template>
+    <p data-view="category-screen-paint-category-muted" data-place="category-screen-paint-document-body-append-4:0" data-order="14" class="category-muted"></p>
+    <template data-slot="button" data-place="category-screen-paint-document-body-append-5:0" data-order="15"></template>
+  </div>
+</template>
+
+<!-- paint-callback -->
+<template id="category-screen-paint-callback-content-append-2" data-view-template>
+  <div data-view="category-screen-paint-callback-content" data-place="category-screen-paint-callback-content-append-2:0" data-order="16" class="category-section-body">
+    <template data-slot="markdown-fragment" data-place="category-screen-paint-callback-content-append:0" data-order="17"></template>
+  </div>
+</template>
+
+<!-- show-origin -->
+<template id="category-screen-show-origin-content-append" data-view-template>
+  <template data-slot="button-cerrar-origen" data-place="category-screen-show-origin-content-append:0" data-order="18"></template>
+  <strong data-view="category-screen-show-origin-strong" data-place="category-screen-show-origin-content-append:1" data-order="19"></strong>
+</template>
+<template id="category-screen-show-origin-content-append-2" data-view-template>
+  <p data-view="category-screen-show-origin-p" data-place="category-screen-show-origin-content-append-2:0" data-order="20"></p>
+</template>
+<template id="category-screen-show-origin-content-append-3" data-view-template>
+  <p data-view="category-screen-show-origin-p-2" data-place="category-screen-show-origin-content-append-3:0" data-order="21"></p>
+</template>
+
+<!-- calendar-tab -->
+<template id="category-screen-calendar-tab-content-append" data-view-template>
+  <div data-view="category-screen-calendar-tab-nav" data-place="category-screen-calendar-tab-content-append:0" data-order="22" class="category-month-nav">
+    <template data-slot="button-mes-anterior" data-place="category-screen-calendar-tab-nav-append:0" data-order="23"></template>
+    <strong data-view="category-screen-calendar-tab-strong" data-place="category-screen-calendar-tab-nav-append:1" data-order="24"></strong>
+    <template data-slot="button-mes-siguiente" data-place="category-screen-calendar-tab-nav-append:2" data-order="25"></template>
+  </div>
+</template>
+<template id="category-screen-calendar-tab-content-append-2" data-view-template>
+  <span data-view="category-screen-calendar-tab-span-2" data-place="category-screen-calendar-tab-content-append-2:0" data-order="26"></span>
+  <template data-slot="lanes" data-place="category-screen-calendar-tab-content-append-2:1" data-order="27"></template>
+</template>
+<template id="category-screen-calendar-tab-content-append-3" data-view-template>
+  <div data-view="category-screen-calendar-tab-grid" data-place="category-screen-calendar-tab-content-append-3:0" data-order="28" class="category-calendar" aria-label="Calendario mensual de gemas">
+    <span data-view="category-screen-calendar-tab-category-weekday" data-place="category-screen-calendar-tab-grid-append:0" data-order="29" class="category-weekday"></span>
+    <span data-view="category-screen-calendar-tab-span" data-place="category-screen-calendar-tab-grid-append-2:0" data-order="30"></span>
+    <template data-slot="tile" data-place="category-screen-calendar-tab-grid-append-3:0" data-order="31"></template>
+  </div>
+</template>
+
+<!-- notes-tab -->
+<template id="category-screen-notes-tab-content-append" data-view-template>
+  <p data-view="category-screen-notes-tab-category-muted" data-place="category-screen-notes-tab-content-append:0" data-order="32" class="category-muted">Sin notas.</p>
+</template>
+<template id="category-screen-notes-tab-content-append-2" data-view-template>
+  <ul data-view="category-screen-notes-tab-list" data-place="category-screen-notes-tab-content-append-2:0" data-order="33" class="category-list">
+    <li data-view="category-screen-notes-tab-row" data-place="category-screen-notes-tab-list-append:0" data-order="34">
+      <div data-view="category-screen-notes-tab-head" data-place="category-screen-notes-tab-row-append:0" data-order="35" class="cut-section-title">
+        <div data-view="category-screen-notes-tab-title" data-place="category-screen-notes-tab-head-append:0" data-order="36" class="cut-row-copy">
+          <h3 data-view="category-screen-notes-tab-h3" data-place="category-screen-notes-tab-title-append:0" data-order="37"></h3>
+          <small data-view="category-screen-notes-tab-small" data-place="category-screen-notes-tab-title-append:1" data-order="38"></small>
+        </div>
+        <template data-slot="button-editar" data-place="category-screen-notes-tab-head-append:1" data-order="39"></template>
+        <template data-slot="button-eliminar" data-place="category-screen-notes-tab-head-append:2" data-order="40"></template>
+      </div>
+      <p data-view="category-screen-notes-tab-p" data-place="category-screen-notes-tab-row-append-2:0" data-order="41"></p>
+      <p data-view="category-screen-notes-tab-p-2" data-place="category-screen-notes-tab-row-append-3:0" data-order="42"></p>
+      <a data-view="category-screen-notes-tab-open" data-place="category-screen-notes-tab-row-append-4:0" data-order="43">Abrir</a>
+      <p data-view="category-screen-notes-tab-category-muted-2" data-place="category-screen-notes-tab-row-append-5:0" data-order="44" class="category-muted">Sin URL válida para abrir. El contenido original se conserva.</p>
+    </li>
+  </ul>
+</template>
+
+<!-- mount -->
+<template id="category-screen-mount-content-replace-children" data-view-template>
+  <div data-view="category-screen-mount-root" data-place="category-screen-mount-content-replace-children:0" data-order="45" class="category-screen">
+    <div data-view="category-screen-mount-toolbar" data-place="category-screen-mount-root-append:0" data-order="46" class="category-toolbar">
+      <template data-slot="button-volver-al-tablero" data-place="category-screen-mount-toolbar-append:0" data-order="47"></template>
+      <div data-view="category-screen-mount-selector" data-place="category-screen-mount-toolbar-append:1" data-order="48" class="category-selector">
+        <template data-slot="previous" data-place="category-screen-mount-selector-append:0" data-order="49"></template>
+        <select data-view="category-screen-mount-chooser" data-place="category-screen-mount-selector-append:1" data-order="50" class="category-selected-name" aria-label="Elegir ficha">
+          <option data-view="category-screen-mount-option" data-place="category-screen-mount-chooser-append:0" data-order="51"></option>
+        </select>
+        <template data-slot="next" data-place="category-screen-mount-selector-append:2" data-order="52"></template>
+      </div>
+      <template data-slot="normal" data-place="category-screen-mount-toolbar-append:2" data-order="53"></template>
+      <template data-slot="gold" data-place="category-screen-mount-toolbar-append:3" data-order="54"></template>
+      <template data-slot="menu" data-place="category-screen-mount-toolbar-append:4" data-order="55"></template>
+    </div>
+    <section data-view="category-screen-mount-hero" data-place="category-screen-mount-root-append-2:0" data-order="56" class="category-hero">
+      <img data-view="category-screen-mount-avatar" data-place="category-screen-mount-hero-append:0" data-order="57" alt="">
+      <div data-view="category-screen-mount-info" data-place="category-screen-mount-hero-append:1" data-order="58" class="category-identity">
+        <p data-view="category-screen-mount-category-realm" data-place="category-screen-mount-info-append:0" data-order="59" class="category-realm"></p>
+        <h1 data-view="category-screen-mount-h1" data-place="category-screen-mount-info-append:1" data-order="60"></h1>
+        <p data-view="category-screen-mount-category-character" data-place="category-screen-mount-info-append:2" data-order="61" class="category-character"></p>
+        <p data-view="category-screen-mount-score" data-place="category-screen-mount-info-append:3" data-order="62" class="six-category-score">
+          <span data-view="category-screen-mount-callback-span-2" data-place="category-screen-mount-score-replace-children:0" data-order="63"></span>
+          <span data-view="category-screen-mount-callback-category-level" data-place="category-screen-mount-score-replace-children:1" data-order="64" class="category-level"></span>
+        </p>
+        <div data-view="category-screen-mount-next-score" data-place="category-screen-mount-info-append:4" data-order="65" class="category-next-score">
+          <progress data-view="category-screen-mount-callback-meter" data-place="category-screen-mount-next-score-append:0" data-order="66"></progress>
+          <small data-view="category-screen-mount-callback-small" data-place="category-screen-mount-next-score-append:1" data-order="67"></small>
+        </div>
+      </div>
+      <div data-view="category-screen-mount-progress" data-place="category-screen-mount-hero-append-2:0" data-order="68" class="category-progress">
+        <div data-view="category-screen-mount-days" data-place="category-screen-mount-progress-append:0" data-order="69" class="category-progress-days">
+          <template data-slot="lanes" data-place="category-screen-mount-days-append:0" data-order="70"></template>
+        </div>
+        <template data-slot="calendar" data-place="category-screen-mount-progress-append:1" data-order="71"></template>
+      </div>
+    </section>
+    <nav data-view="category-screen-mount-nav" data-place="category-screen-mount-root-append-3:0" data-order="72" class="category-tabs" role="tablist" aria-label="Secciones de categoría">
+      <template data-slot="b" data-place="category-screen-mount-nav-append:0" data-order="73"></template>
+    </nav>
+    <template data-slot="content" data-place="category-screen-mount-root-append-4:0" data-order="74"></template>
+  </div>
+</template>
+<template id="category-screen-mount-content-append" data-view-template>
+  <span data-view="category-screen-mount-span" data-place="category-screen-mount-content-append:0" data-order="75">14 días</span>
+</template>
+
+<!-- mount-callback -->
+<template id="category-screen-mount-callback-content-append" data-view-template>
+  <span data-view="category-screen-mount-callback-span" data-place="category-screen-mount-callback-content-append:0" data-order="76"></span>
+</template>

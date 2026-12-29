@@ -1,0 +1,76 @@
+<!-- huawei-screen — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- draw -->
+<template id="huawei-screen-draw-status" data-view-template>
+  <p data-view="huawei-screen-draw-status" class="ui-muted-text" role="status"></p>
+</template>
+
+<!-- edit -->
+<template id="huawei-screen-edit-content-append" data-view-template>
+  <p data-view="huawei-screen-edit-date-label" data-place="huawei-screen-edit-content-append:0" data-order="1" class="cut-context"></p>
+</template>
+<template id="huawei-screen-edit-content-append-2" data-view-template>
+  <p data-view="huawei-screen-edit-cut-context" data-place="huawei-screen-edit-content-append-2:0" data-order="2" class="cut-context">Completa los campos disponibles. Un campo vacío se guarda sin valor.</p>
+</template>
+
+<!-- goal-editor -->
+<template id="huawei-screen-goal-editor-content-append" data-view-template>
+  <p data-view="huawei-screen-goal-editor-cut-context" data-place="huawei-screen-goal-editor-content-append:0" data-order="3" class="cut-context">Deja vacío para quitar la meta.</p>
+</template>
+
+<!-- metrics -->
+<template id="huawei-screen-metrics-content-append" data-view-template>
+  <dl data-view="huawei-screen-metrics-list" data-place="huawei-screen-metrics-content-append:0" data-order="4" class="ui-metrics">
+    <div data-view="huawei-screen-metrics-item" data-place="huawei-screen-metrics-list-append:0" data-order="5">
+      <dt data-view="huawei-screen-metrics-dt" data-place="huawei-screen-metrics-item-append:0" data-order="6"></dt>
+      <dd data-view="huawei-screen-metrics-dd" data-place="huawei-screen-metrics-item-append:1" data-order="7"></dd>
+    </div>
+  </dl>
+</template>
+
+<!-- stats -->
+<template id="huawei-screen-stats-content-append" data-view-template>
+  <p data-view="huawei-screen-stats-ui-reading-copy" data-place="huawei-screen-stats-content-append:0" data-order="8" class="ui-reading-copy">Sin mediciones en este periodo.</p>
+</template>
+<template id="huawei-screen-stats-content-append-2" data-view-template>
+  <p data-view="huawei-screen-stats-ui-reading-copy-2" data-place="huawei-screen-stats-content-append-2:0" data-order="9" class="ui-reading-copy">Sin distribución de estrés registrada en este periodo.</p>
+</template>
+
+<!-- table -->
+<template id="huawei-screen-table-content-append" data-view-template>
+  <p data-view="huawei-screen-table-ui-muted-text" data-place="huawei-screen-table-content-append:0" data-order="10" class="ui-muted-text"></p>
+  <template data-slot="data-table" data-place="huawei-screen-table-content-append:1" data-order="11"></template>
+</template>
+
+<!-- reading -->
+<template id="huawei-screen-reading-content-append" data-view-template>
+  <section data-view="huawei-screen-reading-panel" data-place="huawei-screen-reading-content-append:0" data-order="12" class="health-reading">
+    <template data-slot="section-title" data-place="huawei-screen-reading-panel-append:0" data-order="13"></template>
+    <div data-view="huawei-screen-reading-footer" data-place="huawei-screen-reading-panel-append-2:0" data-order="14" class="ui-toolbar health-reading-actions"></div>
+  </section>
+</template>
+
+<!-- mount -->
+<template id="huawei-screen-mount-content-replace-children" data-view-template>
+  <section data-view="huawei-screen-mount-root" data-place="huawei-screen-mount-content-replace-children:0" data-order="15" class="ui-page">
+    <template data-slot="head" data-place="huawei-screen-mount-root-append:0" data-order="16"></template>
+    <div data-view="huawei-screen-mount-body" data-place="huawei-screen-mount-root-append:1" data-order="17" class="ui-page-body health-content">
+      <template data-slot="dates" data-place="huawei-screen-mount-body-append:0" data-order="18"></template>
+      <div data-view="huawei-screen-draw-filters" data-place="huawei-screen-mount-body-append:1" data-order="19" class="ui-toolbar health-filters">
+        <template data-slot="action-registrar" data-place="huawei-screen-draw-filters-append:0" data-order="20"></template>
+        <template data-slot="action-meta" data-place="huawei-screen-draw-filters-append-2:0" data-order="21"></template>
+      </div>
+      <template data-slot="segments" data-place="huawei-screen-mount-body-append:2" data-order="22"></template>
+      <div data-view="huawei-screen-draw-intro" data-place="huawei-screen-mount-body-append-2:0" data-order="23" class="ui-toolbar health-overview">
+        <template data-slot="section-title-resumen-de-hoy" data-place="huawei-screen-draw-intro-append:0" data-order="24"></template>
+        <time data-view="huawei-screen-draw-date" data-place="huawei-screen-draw-intro-append:1" data-order="25"></time>
+      </div>
+      <div data-view="huawei-screen-draw-tools" data-place="huawei-screen-mount-body-append-2:1" data-order="26" class="ui-toolbar health-tools">
+        <template data-slot="action-registro-diario" data-place="huawei-screen-draw-tools-append:0" data-order="27"></template>
+        <template data-slot="action-exportar-datos" data-place="huawei-screen-draw-tools-append:1" data-order="28"></template>
+      </div>
+    </div>
+  </section>
+</template>

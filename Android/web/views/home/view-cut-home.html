@@ -1,0 +1,223 @@
+<!-- cut-home — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- subsection -->
+<template id="cut-home-subsection-section" data-view-template>
+  <details data-view="cut-home-subsection-section" class="cut-section">
+    <div data-view="cut-home-subsection-body" data-place="cut-home-subsection-section-append:0" data-order="1" class="cut-body">
+      <p data-view="cut-home-subsection-cut-purpose" data-place="cut-home-subsection-body-append:0" data-order="2" class="cut-purpose"></p>
+    </div>
+  </details>
+</template>
+
+<!-- quick-records -->
+<template id="cut-home-quick-records-bar" data-view-template>
+  <div data-view="cut-home-quick-records-bar" class="ui-quick-records">
+    <div data-view="cut-home-quick-records-group" data-place="cut-home-quick-records-bar-append:0" data-order="3" class="ui-quick-record">
+      <template data-slot="add" data-place="cut-home-quick-records-group-append:0" data-order="4"></template>
+      <template data-slot="button" data-place="cut-home-quick-records-group-append:1" data-order="5"></template>
+    </div>
+  </div>
+</template>
+
+<!-- tracker-tile -->
+<template id="cut-home-tracker-tile-tile" data-view-template>
+  <div data-view="cut-home-tracker-tile-tile" class="cut-tracker">
+    <template data-slot="label" data-place="cut-home-tracker-tile-tile-append:0" data-order="6"></template>
+    <template data-slot="decrement" data-place="cut-home-tracker-tile-tile-append:1" data-order="7"></template>
+    <template data-slot="center" data-place="cut-home-tracker-tile-tile-append:2" data-order="8"></template>
+    <span data-view="cut-home-tracker-tile-amount" data-place="cut-home-tracker-tile-tile-append:3" data-order="9" class="tracker-value">
+      <span data-view="cut-home-tracker-tile-span" data-place="cut-home-tracker-tile-amount-append:0" data-order="10"></span>
+      <span data-view="cut-home-tracker-tile-tracker-target" data-place="cut-home-tracker-tile-amount-append-2:0" data-order="11" class="tracker-target"></span>
+    </span>
+  </div>
+</template>
+
+<!-- todo -->
+<template id="cut-home-todo-span" data-view-template>
+  <span data-view="cut-home-todo-span"></span>
+</template>
+
+<!-- reserve-section -->
+<template id="cut-home-reserve-section-section" data-view-template>
+  <details data-view="cut-home-reserve-section-section" class="cut-section task-reserve">
+    <div data-view="cut-home-reserve-section-body" data-place="cut-home-reserve-section-section-append:0" data-order="12" class="cut-body cut-todo-body">
+      <div data-view="cut-home-reserve-section-row" data-place="cut-home-reserve-section-body-append:0" data-order="13" class="cut-task lists-entry">
+        <template data-slot="done" data-place="cut-home-reserve-section-row-append:0" data-order="14"></template>
+        <template data-slot="title" data-place="cut-home-reserve-section-row-append:1" data-order="15"></template>
+        <div data-view="cut-home-reserve-section-awards" data-place="cut-home-reserve-section-row-append:2" data-order="16" class="cut-task-rewards"></div>
+        <template data-slot="button-restablecer-en-today" data-place="cut-home-reserve-section-row-append:3" data-order="17"></template>
+        <template data-slot="button-descartar" data-place="cut-home-reserve-section-row-append:4" data-order="18"></template>
+      </div>
+      <div data-view="cut-home-reserve-section-actions" data-place="cut-home-reserve-section-body-append-2:0" data-order="19" class="cut-section-title cut-todo-tools">
+        <template data-slot="add-task-button" data-place="cut-home-reserve-section-actions-append:0" data-order="20"></template>
+      </div>
+    </div>
+  </details>
+</template>
+
+<!-- help -->
+<template id="cut-home-help-content-append" data-view-template>
+  <p data-view="cut-home-help-p" data-place="cut-home-help-content-append:0" data-order="21"></p>
+</template>
+
+<!-- block-section -->
+<template id="cut-home-block-section-content-replace-children" data-view-template>
+  <span data-view="cut-home-block-section-cut-action-label" data-place="cut-home-block-section-content-replace-children:0" data-order="22" class="cut-action-label"></span>
+</template>
+<template id="cut-home-block-section-content-append" data-view-template>
+  <small data-view="cut-home-block-section-small" data-place="cut-home-block-section-content-append:0" data-order="23">Por verificar</small>
+</template>
+<template id="cut-home-block-section-content-append-2" data-view-template>
+  <div data-view="cut-home-block-section-tiles" data-place="cut-home-block-section-content-append-2:0" data-order="24" class="cut-wall">
+    <template data-slot="tile" data-place="cut-home-block-section-tiles-append:0" data-order="25"></template>
+    <p data-view="cut-home-block-section-p" data-place="cut-home-block-section-tiles-append-2:0" data-order="26">Sin acciones. Añade una acción desde The Forge.</p>
+  </div>
+</template>
+<template id="cut-home-block-section-content-append-3" data-view-template>
+  <div data-view="cut-home-block-section-row" data-place="cut-home-block-section-content-append-3:0" data-order="27" class="cut-conditions"></div>
+</template>
+<template id="cut-home-block-section-content-append-4" data-view-template>
+  <div data-view="cut-home-block-section-footer" data-place="cut-home-block-section-content-append-4:0" data-order="28" class="cut-resolution">
+    <div data-view="cut-home-block-section-label" data-place="cut-home-block-section-footer-append:0" data-order="29" class="cut-reward-group">
+      <span data-view="cut-home-block-section-span" data-place="cut-home-block-section-label-append:0" data-order="30">Block Reward</span>
+    </div>
+    <div data-view="cut-home-block-section-controls" data-place="cut-home-block-section-footer-append-2:0" data-order="31" class="cut-resolution-controls">
+      <small data-view="cut-home-block-section-small-2" data-place="cut-home-block-section-controls-append:0" data-order="32"></small>
+      <template data-slot="apply" data-place="cut-home-block-section-controls-append-2:0" data-order="33"></template>
+      <template data-slot="deny" data-place="cut-home-block-section-controls-append-2:1" data-order="34"></template>
+      <strong data-view="cut-home-block-section-strong" data-place="cut-home-block-section-controls-append-3:0" data-order="35"></strong>
+      <template data-slot="button-undo" data-place="cut-home-block-section-controls-append-3:1" data-order="36"></template>
+    </div>
+  </div>
+</template>
+
+<!-- tracker-edit -->
+<template id="cut-home-tracker-edit-content-append" data-view-template>
+  <div data-view="cut-home-tracker-edit-actions" data-place="cut-home-tracker-edit-content-append:0" data-order="37" class="ui-record-actions">
+    <template data-slot="button-consultar-registro" data-place="cut-home-tracker-edit-actions-append:0" data-order="38"></template>
+    <template data-slot="button-configurar-en-the-forge" data-place="cut-home-tracker-edit-actions-append:1" data-order="39"></template>
+    <template data-slot="button-borrar-registro" data-place="cut-home-tracker-edit-actions-append-2:0" data-order="40"></template>
+  </div>
+</template>
+<template id="cut-home-tracker-edit-content-append-2" data-view-template>
+  <ul data-view="cut-home-tracker-edit-list" data-place="cut-home-tracker-edit-content-append-2:0" data-order="41" class="tracker-editor-rules">
+    <li data-view="cut-home-tracker-edit-line" data-place="cut-home-tracker-edit-list-append:0" data-order="42">
+      <span data-view="cut-home-tracker-edit-span" data-place="cut-home-tracker-edit-line-append:0" data-order="43"></span>
+    </li>
+  </ul>
+</template>
+
+<!-- event-tracker -->
+<template id="cut-home-event-tracker-content-append" data-view-template>
+  <section data-view="cut-home-event-tracker-box" data-place="cut-home-event-tracker-content-append:0" data-order="46" class="cut-events">
+    <div data-view="cut-home-event-tracker-heading" data-place="cut-home-event-tracker-box-append:0" data-order="47" class="cut-event-heading">
+      <template data-slot="icon" data-place="cut-home-event-tracker-heading-append:0" data-order="48"></template>
+      <strong data-view="cut-home-event-tracker-strong" data-place="cut-home-event-tracker-heading-append:1" data-order="49"></strong>
+      <span data-view="cut-home-event-tracker-span" data-place="cut-home-event-tracker-heading-append:2" data-order="50"></span>
+    </div>
+    <div data-view="cut-home-event-tracker-tools" data-place="cut-home-event-tracker-box-append-2:0" data-order="51" class="ui-toolbar">
+      <template data-slot="action" data-place="cut-home-event-tracker-tools-append:0" data-order="52"></template>
+      <template data-slot="action-ver-historial" data-place="cut-home-event-tracker-tools-append:1" data-order="53"></template>
+      <template data-slot="copy" data-place="cut-home-event-tracker-tools-append:2" data-order="54"></template>
+      <template data-slot="export-data" data-place="cut-home-event-tracker-tools-append:3" data-order="55"></template>
+      <span data-view="cut-home-event-tracker-feedback" data-place="cut-home-event-tracker-tools-append:4" data-order="56" class="cut-context" role="status"></span>
+    </div>
+    <div data-view="cut-home-event-tracker-row" data-place="cut-home-event-tracker-box-append-3:0" data-order="57" class="cut-event-row">
+      <template data-slot="edit" data-place="cut-home-event-tracker-row-append:0" data-order="58"></template>
+      <span data-view="cut-home-event-tracker-span-2" data-place="cut-home-event-tracker-row-append-2:0" data-order="59"></span>
+      <template data-slot="button-eliminar-evento" data-place="cut-home-event-tracker-row-append-3:0" data-order="60"></template>
+    </div>
+    <template data-slot="row" data-place="cut-home-event-tracker-box-append-4:0" data-order="61"></template>
+    <p data-view="cut-home-event-tracker-cut-context" data-place="cut-home-event-tracker-box-append-5:0" data-order="62" class="cut-context"></p>
+    <p data-view="cut-home-event-tracker-cut-context-2" data-place="cut-home-event-tracker-box-append-6:0" data-order="63" class="cut-context"></p>
+    <template data-slot="button-editar-total" data-place="cut-home-event-tracker-box-append-7:0" data-order="64"></template>
+    <template data-slot="button-ver-historial" data-place="cut-home-event-tracker-box-append-8:0" data-order="65"></template>
+    <template data-slot="button" data-place="cut-home-event-tracker-box-append-9:0" data-order="66"></template>
+  </section>
+</template>
+
+<!-- mount-log -->
+<template id="cut-home-mount-log-content-replace-children" data-view-template>
+  <section data-view="cut-home-mount-log-page" data-place="cut-home-mount-log-content-replace-children:0" data-order="67" class="ui-page tracker-log-page">
+    <template data-slot="page-header" data-place="cut-home-mount-log-page-append:0" data-order="68"></template>
+    <div data-view="cut-home-mount-log-body" data-place="cut-home-mount-log-page-append:1" data-order="69" class="ui-page-body tracker-log-content"></div>
+  </section>
+</template>
+
+<!-- render-tracker-log -->
+<template id="cut-home-render-tracker-log-content-append" data-view-template>
+  <div data-view="cut-home-render-tracker-log-bar" data-place="cut-home-render-tracker-log-content-append:0" data-order="70">
+    <template data-slot="date-navigator-fecha" data-place="cut-home-render-tracker-log-bar-replace-children:0" data-order="71"></template>
+  </div>
+  <div data-view="cut-home-render-tracker-log-body" data-place="cut-home-render-tracker-log-content-append:1" data-order="72" class="ui-tracker-record">
+    <p data-view="cut-home-draw-cut-context" data-place="cut-home-render-tracker-log-body-append:0" data-order="73" class="cut-context">Este tracker no estaba configurado en esa fecha.</p>
+    <p data-view="cut-home-draw-cut-context-2" data-place="cut-home-render-tracker-log-body-append-2:0" data-order="74" class="cut-context">No hay eventos registrados.</p>
+    <p data-view="cut-home-draw-p" data-place="cut-home-render-tracker-log-body-append-3:0" data-order="75"></p>
+    <small data-view="cut-home-draw-cut-context-3" data-place="cut-home-render-tracker-log-body-append-4:0" data-order="76" class="cut-context"></small>
+    <p data-view="cut-home-draw-p-2" data-place="cut-home-render-tracker-log-body-append-5:0" data-order="77"></p>
+    <div data-view="cut-home-draw-tools" data-place="cut-home-render-tracker-log-body-append-6:0" data-order="78" class="ui-record-actions">
+      <template data-slot="button-editar-registro" data-place="cut-home-draw-tools-append:0" data-order="79"></template>
+      <template data-slot="button-ver-historial" data-place="cut-home-draw-tools-append:1" data-order="80"></template>
+      <template data-slot="button-quitar-registro" data-place="cut-home-draw-tools-append-2:0" data-order="81"></template>
+    </div>
+  </div>
+</template>
+
+<!-- quick-records -->
+<template id="cut-home-quick-records-content-append" data-view-template>
+  <span data-view="cut-home-quick-records-span" data-place="cut-home-quick-records-content-append:0" data-order="82"></span>
+</template>
+
+<!-- tracker-tile -->
+<template id="cut-home-tracker-tile-content-replace-children" data-view-template>
+  <span data-view="cut-home-tracker-tile-emblem" data-place="cut-home-tracker-tile-content-replace-children:0" data-order="83" class="tracker-emblem">
+    <template data-slot="icon" data-place="cut-home-tracker-tile-emblem-append:0" data-order="84"></template>
+  </span>
+</template>
+
+<!-- trackers-section -->
+<template id="cut-home-trackers-section-content-append" data-view-template>
+  <div data-view="cut-home-trackers-section-grid" data-place="cut-home-trackers-section-content-append:0" data-order="85" class="cut-tracker-grid">
+    <template data-slot="tracker-tile" data-place="cut-home-trackers-section-grid-append:0" data-order="86"></template>
+  </div>
+</template>
+
+<!-- todo-edit -->
+<template id="cut-home-todo-edit-content-append" data-view-template>
+  <div data-view="cut-home-todo-edit-tools" data-place="cut-home-todo-edit-content-append:0" data-order="87" class="ui-toolbar">
+    <template data-slot="action-move-to-future-tasks" data-place="cut-home-todo-edit-tools-append:0" data-order="88"></template>
+    <template data-slot="action-eliminar-tarea" data-place="cut-home-todo-edit-tools-append-2:0" data-order="89"></template>
+  </div>
+</template>
+
+<!-- todo -->
+<template id="cut-home-todo-content-append" data-view-template>
+  <div data-view="cut-home-todo-stack" data-place="cut-home-todo-content-append:0" data-order="90" class="cut-todo">
+    <div data-view="cut-home-todo-row" data-place="cut-home-todo-stack-append:0" data-order="91">
+      <template data-slot="icon" data-place="cut-home-todo-row-append:0" data-order="92"></template>
+      <strong data-view="cut-home-todo-strong" data-place="cut-home-todo-row-append:1" data-order="93"></strong>
+      <span data-view="cut-home-todo-rule" data-place="cut-home-todo-row-append:2" data-order="94" class="cut-divider-rule" aria-hidden="true"></span>
+      <template data-slot="toggle" data-place="cut-home-todo-row-append-2:0" data-order="95"></template>
+      <template data-slot="name" data-place="cut-home-todo-row-append-2:1" data-order="96"></template>
+      <div data-view="cut-home-todo-rewards" data-place="cut-home-todo-row-append-3:0" data-order="97" class="cut-task-rewards"></div>
+      <template data-slot="button" data-place="cut-home-todo-row-append-4:0" data-order="98"></template>
+    </div>
+  </div>
+  <div data-view="cut-home-todo-tools" data-place="cut-home-todo-content-append:1" data-order="99" class="cut-section-title cut-todo-tools">
+    <template data-slot="add" data-place="cut-home-todo-tools-append:0" data-order="100"></template>
+  </div>
+</template>
+
+<!-- add-task-button -->
+<template id="cut-home-add-task-button-content-prepend" data-view-template>
+  <span data-view="cut-home-add-task-button-span" data-place="cut-home-add-task-button-content-prepend:0" data-order="101">Add Task</span>
+</template>
+
+<!-- mount-home -->
+<template id="cut-home-mount-home-content-append" data-view-template>
+  <section data-view="cut-home-mount-home-root" data-place="cut-home-mount-home-content-append:0" data-order="102" class="cut-home">
+    <template data-slot="objectives" data-place="cut-home-mount-home-root-append:0" data-order="103"></template>
+  </section>
+</template>

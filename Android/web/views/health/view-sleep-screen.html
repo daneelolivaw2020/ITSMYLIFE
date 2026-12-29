@@ -1,0 +1,90 @@
+<!-- sleep-screen — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- comparisons-callback-callback -->
+<template id="sleep-screen-comparisons-callback-callback-cell" data-view-template>
+  <span data-view="sleep-screen-comparisons-callback-callback-cell" class="sleep-table-value">
+    <small data-view="sleep-screen-comparisons-callback-callback-small" data-place="sleep-screen-comparisons-callback-callback-cell-append:0" data-order="1"></small>
+  </span>
+</template>
+
+<!-- detail -->
+<template id="sleep-screen-detail-content-append" data-view-template>
+  <dl data-view="sleep-screen-detail-list" data-place="sleep-screen-detail-content-append:0" data-order="2" class="sleep-detail">
+    <dt data-view="sleep-screen-detail-dt" data-place="sleep-screen-detail-list-append:0" data-order="3"></dt>
+    <dd data-view="sleep-screen-detail-dd" data-place="sleep-screen-detail-list-append:1" data-order="4"></dd>
+  </dl>
+</template>
+
+<!-- chart-callback -->
+<template id="sleep-screen-chart-callback-content-append" data-view-template>
+  <span data-view="sleep-screen-chart-callback-bar" data-place="sleep-screen-chart-callback-content-append:0" data-order="5" class="sleep-chart-bar">
+    <span data-view="sleep-screen-chart-callback-band" data-place="sleep-screen-chart-callback-bar-append:0" data-order="6" class="sleep-range-band"></span>
+    <span data-view="sleep-screen-chart-callback-dot" data-place="sleep-screen-chart-callback-bar-append-2:0" data-order="7" class="sleep-range-dot"></span>
+    <span data-view="sleep-screen-chart-callback-piece" data-place="sleep-screen-chart-callback-bar-append-3:0" data-order="8" class="sleep-chart-piece"></span>
+  </span>
+  <span data-view="sleep-screen-chart-callback-tick" data-place="sleep-screen-chart-callback-content-append:1" data-order="9" class="sleep-chart-date"></span>
+</template>
+
+<!-- chart -->
+<template id="sleep-screen-chart-content-append" data-view-template>
+  <section data-view="sleep-screen-chart-section" data-place="sleep-screen-chart-content-append:0" data-order="10" class="sleep-chart">
+    <h3 data-view="sleep-screen-chart-h3" data-place="sleep-screen-chart-section-append:0" data-order="11"></h3>
+    <small data-view="sleep-screen-chart-sleep-chart-scale" data-place="sleep-screen-chart-section-append-2:0" data-order="12" class="sleep-chart-scale"></small>
+    <small data-view="sleep-screen-chart-small" data-place="sleep-screen-chart-section-append-3:0" data-order="13"></small>
+    <div data-view="sleep-screen-chart-scroll" data-place="sleep-screen-chart-section-append-4:0" data-order="14" class="sleep-chart-scroll">
+      <div data-view="sleep-screen-chart-grid" data-place="sleep-screen-chart-scroll-append:0" data-order="15" class="sleep-chart-grid">
+        <div data-view="sleep-screen-chart-plot" data-place="sleep-screen-chart-grid-append:0" data-order="16" class="sleep-plot">
+          <span data-view="sleep-screen-chart-goal-line" data-place="sleep-screen-chart-plot-append:0" data-order="17" class="sleep-goal-line"></span>
+        </div>
+        <template data-slot="day" data-place="sleep-screen-chart-grid-append-2:0" data-order="18"></template>
+      </div>
+    </div>
+    <p data-view="sleep-screen-chart-sleep-legend" data-place="sleep-screen-chart-section-append-5:0" data-order="19" class="sleep-legend"></p>
+  </section>
+</template>
+
+<!-- health -->
+<template id="sleep-screen-health-content-append" data-view-template>
+  <section data-view="sleep-screen-health-section" data-place="sleep-screen-health-content-append:0" data-order="20" class="sleep-health">
+    <p data-view="sleep-screen-health-p" data-place="sleep-screen-health-section-append:0" data-order="21"></p>
+    <p data-view="sleep-screen-health-p-2" data-place="sleep-screen-health-section-append:1" data-order="22"></p>
+  </section>
+</template>
+
+<!-- mount -->
+<template id="sleep-screen-mount-content-replace-children" data-view-template>
+  <section data-view="sleep-screen-mount-root" data-place="sleep-screen-mount-content-replace-children:0" data-order="23" class="ui-page">
+    <template data-slot="bar" data-place="sleep-screen-mount-root-append:0" data-order="24"></template>
+    <div data-view="sleep-screen-mount-body" data-place="sleep-screen-mount-root-append:1" data-order="25" class="ui-page-body health-content">
+      <div data-view="sleep-screen-mount-date-host" data-place="sleep-screen-mount-body-append:0" data-order="26">
+        <template data-slot="date-navigator-fecha-final" data-place="sleep-screen-mount-date-host-replace-children:0" data-order="27"></template>
+      </div>
+      <div data-view="sleep-screen-mount-toolbar" data-place="sleep-screen-mount-body-append:1" data-order="28" class="ui-toolbar health-filters">
+        <template data-slot="sync" data-place="sleep-screen-mount-toolbar-append:0" data-order="29"></template>
+        <template data-slot="goal" data-place="sleep-screen-mount-toolbar-append:1" data-order="30"></template>
+      </div>
+      <p data-view="sleep-screen-mount-status" data-place="sleep-screen-mount-body-append:2" data-order="31" class="ui-muted-text" role="status"></p>
+      <div data-view="sleep-screen-mount-tabs" data-place="sleep-screen-mount-body-append:3" data-order="32">
+        <template data-slot="segments-vistas-de-sue-o" data-place="sleep-screen-mount-tabs-replace-children:0" data-order="33"></template>
+      </div>
+      <div data-view="sleep-screen-mount-results" data-place="sleep-screen-mount-body-append:4" data-order="34" class="sleep-results">
+        <template data-slot="section-title-ltima-noche" data-place="sleep-screen-mount-results-append:0" data-order="35"></template>
+        <template data-slot="nav-row" data-place="sleep-screen-mount-results-append-2:0" data-order="36"></template>
+        <p data-view="sleep-screen-draw-ui-reading-copy" data-place="sleep-screen-mount-results-append-3:0" data-order="37" class="ui-reading-copy">Sin registro.</p>
+        <template data-slot="section-title-comparaci-n-de-7-d-as" data-place="sleep-screen-mount-results-append-4:0" data-order="38"></template>
+        <template data-slot="section-title-promedios-del-periodo" data-place="sleep-screen-mount-results-append-5:0" data-order="39"></template>
+        <div data-view="sleep-screen-draw-average" data-place="sleep-screen-mount-results-append-6:0" data-order="40" class="ui-reading-copy">
+          <p data-view="sleep-screen-draw-p" data-place="sleep-screen-draw-average-append:0" data-order="41"></p>
+        </div>
+        <template data-slot="section-title-tendencias" data-place="sleep-screen-mount-results-append-7:0" data-order="42"></template>
+        <p data-view="sleep-screen-draw-ui-reading-copy-2" data-place="sleep-screen-mount-results-append-8:0" data-order="43" class="ui-reading-copy">Sin registros en este periodo.</p>
+        <template data-slot="section-title-fases-del-sue-o" data-place="sleep-screen-mount-results-append-9:0" data-order="44"></template>
+        <template data-slot="section-title-hist-rico" data-place="sleep-screen-mount-results-append-10:0" data-order="45"></template>
+        <template data-slot="data-table-hist-rico-de-sue-o" data-place="sleep-screen-mount-results-append-11:0" data-order="46"></template>
+        <p data-view="sleep-screen-draw-ui-reading-copy-3" data-place="sleep-screen-mount-results-append-12:0" data-order="47" class="ui-reading-copy">Sin registro en este periodo.</p>
+      </div>
+    </div>
+  </section>
+</template>

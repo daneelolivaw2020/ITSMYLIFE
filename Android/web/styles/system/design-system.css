@@ -1,0 +1,234 @@
+/* ITSMYLIFE — sistema de diseño.
+ * Fuente única de tokens globales. Los módulos consumen los roles; no crean escalas paralelas.
+ * Tamaños relativos a la raíz, interlineado sin unidad y espaciado en múltiplos de 4 (o medio paso).
+ * Los valores de geometría específica (HUD, gráficas, sprites, tablas) no son tokens tipográficos.
+ */
+
+@font-face {
+  font-family: "Titillium Web";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../assets/fonts/TitilliumWeb-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Titillium Web";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../assets/fonts/TitilliumWeb-SemiBold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Titillium Web";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../assets/fonts/TitilliumWeb-Bold.ttf") format("truetype");
+}
+
+:root {
+  /* 01 · Tipografía y ritmos de lectura */
+  --font-family: "Titillium Web", sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --text-micro: 0.625rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --leading-normal: 1.4;
+  --leading-tight: 1.2;
+  --leading-reading: 1.5;
+  --leading-solid: 1;
+
+  /* 02 · Espaciado */
+  --space-unit: .25rem;
+  --space-pixel: 1px;
+  --space-2xs: calc(var(--space-unit) * 0.5);
+  --space-xs: var(--space-unit);
+  --space-sm: calc(var(--space-unit) * 1.5);
+  --space-md: calc(var(--space-unit) * 2);
+  --space-lg: calc(var(--space-unit) * 3);
+  --space-xl: calc(var(--space-unit) * 4);
+  --space-2xl: calc(var(--space-unit) * 6);
+  --space-3xl: calc(var(--space-unit) * 8);
+  --space-4xl: calc(var(--space-unit) * 12);
+
+  /* 03 · Bordes, radios y sombras */
+  --radius-small: .125rem;
+  --radius-control: .1875rem;
+  --radius-panel: .5rem;
+  --radius-large: .75rem;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+  --shadow-drawer: -16px 0 48px var(--color-overlay-dark-soft);
+
+  /* 04 · Paleta base y semántica */
+  --color-accent: #1E90FF;
+  --color-header: #000;
+  --color-panel: #0D141E;
+  --color-surface: #212E42;
+  --color-background: #F2F2F2;
+  --color-white: #FFF;
+  --color-field: var(--color-white);
+  --color-ink: var(--color-panel);
+  --color-text: var(--color-white);
+  --color-accent-strong: color-mix(in srgb,var(--color-accent) 65%,var(--color-header));
+  --color-accent-deep: color-mix(in srgb,var(--color-accent) 45%,var(--color-header));
+  --color-accent-soft: color-mix(in srgb,var(--color-accent) 15%,var(--color-background));
+  --color-on-accent: var(--color-ink);
+  --color-on-accent-strong: var(--color-white);
+  --color-border-light: #C8CFD8;
+  --color-muted-light: #506078;
+  --color-neutral: #748EB5;
+  --color-surface-soft: #D6D6D6;
+  --color-muted-dark: #CED5E0;
+  --color-gray-dark: #555;
+  --color-gray: #777;
+  --color-gray-light: #888;
+  --color-surface-deep: #17212b;
+  --color-surface-raised: #e5e5e5;
+  --color-surface-interactive: #263d60;
+  --color-border-dark: #415774;
+  --color-divider: #c7c7c7;
+  --color-progress-track: #B2B2B2;
+  --color-accent-light: #5cafff;
+  --color-accent-deep-blue: #0063C4;
+  --color-text-on-dark-muted: #a9c3e7;
+  --color-info-soft: #e2efff;
+  --color-success: #168653;
+  --color-success-soft: #e2f1e8;
+  --color-warning: #ffb84d;
+  --color-warning-ink: #a34b00;
+  --color-danger-light: #ff7b91;
+  --color-danger-soft: #fff4f4;
+  --color-disabled: #b1bab6;
+  --color-disabled-ink: #303e37;
+
+  /* 05 · Transparencias y contraste sobre superficies */
+  --color-campaign-path-overlay: color-mix(in srgb, var(--color-home-realm-panel) 20%, transparent);
+  --color-overlay-light-faint: rgb(255 255 255 / .04);
+  --color-overlay-light-soft: rgb(255 255 255 / .14);
+  --color-overlay-light-border: rgb(255 255 255 / .25);
+  --color-overlay-light-mid: rgb(255 255 255 / .48);
+  --color-overlay-light-muted: rgb(255 255 255 / .65);
+  --color-overlay-light-strong: rgb(255 255 255 / .80);
+  --color-overlay-dark-faint: rgb(0 0 0 / .07);
+  --color-overlay-dark-soft: rgb(0 0 0 / .33);
+  --color-overlay-dark-mid: rgb(0 0 0 / .55);
+  --color-overlay-dark-strong: rgb(0 0 0 / .73);
+  --color-overlay-dark-opaque: rgb(9 9 9 / .87);
+  --color-header-translucent: rgb(16 16 16 / .78);
+
+  /* 06 · Estado, recompensas y categorías */
+  --color-due-tasks: #C56A28;
+  --color-future-tasks: #607D8B;
+  --color-date: var(--color-danger);
+  --color-messages: #C4D8A2;
+  --color-complete: #C1F4C4;
+  --color-complete-ink: #0B6A1A;
+  --color-pending: #F4CB48;
+  --color-gem-normal: #24B9FF;
+  --color-gem-empty: #808080;
+  --color-gem-gold: #E9B72E;
+  --color-gold-surface: #8B5C02;
+  --color-notification: #ED0048;
+  --color-danger: #AA0041;
+  --color-error-soft: #FFB8BC;
+  --color-ally: #4E8BB5;
+  --color-enemy: #74628D;
+  --color-chart: var(--color-accent);
+
+  /* 07 · Identidad del marcador */
+  --color-home-header: #101010;
+  --color-home-balance: #FF005A;
+  --color-home-score-momentum: var(--color-home-balance);
+  --color-home-score-pending: var(--color-accent-deep-blue);
+  --color-home-score-resistance: var(--color-accent);
+  --color-home-realm-panel: #1D314F;
+  --color-home-badge: #C92139;
+  --color-home-objectives: var(--color-accent);
+  --color-home-trackers: #5D24DD;
+  --color-home-routine: #00CB9F;
+  --color-home-routine-wall: var(--color-surface-soft);
+  --color-home-messages: #AEDBA4;
+  --color-home-messages-edge: #487342;
+
+  /* 08 · Paleta de módulos (gráficas, campañas, trackers) */
+  --color-event: #a46bd5;
+  --color-gold-selected: #92701c;
+  --color-sleep-deep: #24345e;
+  --color-sleep-light: #3693df;
+  --color-sleep-rem: #5a42a8;
+  --color-sleep-low: #244879;
+  --color-sleep-medium: #926017;
+  --color-tracker-positive-dark: #1a6647;
+  --color-tracker-negative-dark: #a02d38;
+  --color-tracker-positive-neutral: #aaa;
+  --color-tracker-positive-ring: #40e38d;
+  --color-tracker-positive-muted: #647c73;
+  --color-tracker-negative-ring: #ff5a69;
+  --color-tracker-negative-muted: #886367;
+  --color-tracker-surface: #263640;
+  --color-tracker-unrecorded: #75828c;
+
+  /* 09 · Geometría y roles de componentes compartidos */
+  --size-lists-tab: 56px;
+  --home-section-rail-width: 8px;
+  --home-header-rail: clamp(5px,1.53cqw,11px);
+  --home-header-height: clamp(40px,11.11cqw,80px);
+  --home-header-progress: clamp(9px,2.64cqw,19px);
+  --shadow-home-emblem: 0 1px 3px rgb(0 0 0 / .35);
+  --ui-header-title-size: var(--text-lg);
+  --ui-section-title-size: var(--text-sm);
+  --ui-section-icon-size: 20px;
+  --ui-section-gap: var(--space-sm);
+  --ui-section-progress-height: 6px;
+  --ui-section-count-size: var(--text-xs);
+  --ui-config-field-height: 40px;
+  --ui-config-field-padding: var(--space-md);
+  --ui-config-border: var(--color-border-light);
+  --ui-menu-item-bg: var(--color-field);
+  --ui-menu-item-ink: var(--color-ink);
+  --ui-menu-item-pressed: var(--color-surface-soft);
+  --ui-text: var(--font-weight-regular) var(--text-sm)/var(--leading-tight) var(--font-family);
+  --bg: var(--color-background);
+  --realm-current: var(--color-accent);
+
+  /* Valores heredados por toda la aplicación. */
+  color-scheme: dark;
+  font-family: var(--font-family);
+  font-size: 100%;
+  font-weight: var(--font-weight-regular);
+  line-height: var(--leading-normal);
+  color: var(--color-ink);
+  background: var(--bg);
+}
+
+button, input, select, textarea, svg text {
+  font-family: var(--font-family);
+}
+
+:root :is(input:not([type="checkbox"]):not([type="color"]), textarea, select) {
+  background: var(--color-field);
+  color: var(--color-ink);
+  color-scheme: light;
+}
+
+:root input[type="checkbox"] {
+  accent-color: var(--color-accent-strong);
+}
+
+:root :is(button, a):focus-visible {
+  outline-color: var(--color-accent);
+}
+
+:root :is(code, pre, kbd, samp) {
+  font-family: var(--font-family);
+}

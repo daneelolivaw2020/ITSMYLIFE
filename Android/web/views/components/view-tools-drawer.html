@@ -1,0 +1,33 @@
+<!-- Menú de navegación: estructura, iconos y textos editables. data-action enlaza los destinos. -->
+<template id="tools-drawer-shell">
+  <dialog id="tools-drawer" class="tools-drawer" aria-labelledby="tools-drawer-title">
+    <div class="tools-drawer-header">
+      <h2 id="tools-drawer-title">Herramientas</h2>
+      <button class="tools-drawer-close" type="button" aria-label="Cerrar herramientas" autofocus data-hook="close"><template data-icon="X"></template></button>
+    </div>
+    <div class="tools-drawer-content">
+      <nav class="tools-drawer-destinations" aria-label="Destinos de herramientas">
+        <a href="#/" data-action="home"><template data-icon="House"></template>Inicio</a>
+        <a href="#/forge" data-action="forge" aria-label="The Forge"><template data-icon="Anvil"></template>The Forge</a>
+        <a href="#/lists" data-action="lists" aria-label="Listas"><template data-icon="ListChecks"></template>Listas</a>
+        <a href="#/journal" data-action="journal"><template data-icon="BookOpen"></template>Bullet Journal</a>
+        <a href="#/gem-hunting" data-action="gem-hunting"><template data-icon="Gem"></template>Gem Hunting</a>
+        <a href="#/backlog" data-action="backlog"><template data-icon="Inbox"></template>Backlog</a>
+        <a href="#/display" data-action="display"><template data-icon="Eye"></template>Display</a>
+        <a href="#/campaigns" data-action="campaigns"><template data-icon="Map"></template>Campaigns</a>
+        <a href="#/challenges" data-action="challenges"><template data-icon="Flag"></template>Challenges</a>
+        <a href="#/board" data-action="board"><template data-icon="Gem"></template>Gem Board</a>
+        <a href="#/journal" data-action="review"><template data-icon="Calendar"></template>Revisión de ayer</a>
+      </nav>
+    </div>
+    <small class="tools-drawer-version" data-hook="version">ITSMYLIFE</small>
+    <nav class="tools-drawer-footer" aria-label="Accesos rápidos">
+      <a href="#/huawei" data-action="huawei" aria-label="Huawei" title="Huawei"><template data-icon="Activity"></template></a>
+      <button type="button" data-action="expenses" aria-label="Expenses" title="Expenses"><template data-icon="CircleDollarSign"></template></button>
+      <button type="button" data-action="food-log" aria-label="Food Log" title="Food Log"><template data-icon="Utensils"></template></button>
+      <span class="tools-drawer-spacer" aria-hidden="true"></span>
+      <a href="#/ayuda" data-action="help" aria-label="Documentación" title="Documentación"><template data-icon="BookOpen"></template></a>
+      <a href="#/settings" data-action="settings" aria-label="Settings" title="Settings"><template data-icon="Settings"></template></a>
+    </nav>
+  </dialog>
+</template>

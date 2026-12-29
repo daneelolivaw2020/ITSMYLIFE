@@ -1,0 +1,15 @@
+<!-- donna-feedback — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- editor -->
+<template id="donna-feedback-editor-content-append" data-view-template>
+  <div data-view="donna-feedback-editor-box" data-place="donna-feedback-editor-content-append:0" data-order="1" class="donna-item-feedback">
+    <div data-view="donna-feedback-editor-choices" data-place="donna-feedback-editor-box-append:0" data-order="2" class="donna-rating-buttons" role="group" aria-label="Evaluación">
+      <template data-slot="choice" data-place="donna-feedback-editor-choices-append:0" data-order="3"></template>
+    </div>
+    <textarea data-view="donna-feedback-editor-comment" data-place="donna-feedback-editor-box-append-2:0" data-order="4" class="donna-comment" rows="1" placeholder="Observaciones y correcciones…" aria-label="Observaciones o correcciones"></textarea>
+    <small data-view="donna-feedback-editor-status" data-place="donna-feedback-editor-box-append-3:0" data-order="5" class="donna-feedback-state" role="status"></small>
+    <template data-slot="save-button" data-place="donna-feedback-editor-box-append-3:1" data-order="6"></template>
+  </div>
+</template>

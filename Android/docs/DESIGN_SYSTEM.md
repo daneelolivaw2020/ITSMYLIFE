@@ -1,6 +1,6 @@
 # Sistema visual global
 
-La norma vigente es [CSS_STYLE_GUIDE.md](CSS_STYLE_GUIDE.md): una escala tipográfica en rem, interlineado proporcional, paleta semántica, espaciados y componentes compartidos. La fuente única de tokens es `web/design-system.css`.
+La norma vigente es [CSS_STYLE_GUIDE.md](CSS_STYLE_GUIDE.md): una escala tipográfica en rem, interlineado proporcional, paleta semántica, espaciados y componentes compartidos. La fuente única de tokens es `web/styles/system/design-system.css`.
 
 ## Composición e interacción
 

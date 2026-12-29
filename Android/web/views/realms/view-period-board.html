@@ -1,0 +1,114 @@
+<!-- period-board — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- total -->
+<template id="period-board-total-n" data-view-template>
+  <span data-view="period-board-total-n">
+    <template data-slot="icon" data-place="period-board-total-n-append:0" data-order="1"></template>
+    <span data-view="period-board-total-span" data-place="period-board-total-n-append:1" data-order="2"></span>
+  </span>
+</template>
+
+<!-- show-tooltip -->
+<template id="period-board-show-tooltip-tooltip" data-view-template>
+  <div data-view="period-board-show-tooltip-tooltip" class="period-tooltip"></div>
+</template>
+<template id="period-board-show-tooltip-content-append" data-view-template>
+  <div data-view="period-board-show-tooltip-div" data-place="period-board-show-tooltip-content-append:0" data-order="3"></div>
+</template>
+<template id="period-board-show-tooltip-content-append-2" data-view-template>
+  <strong data-view="period-board-show-tooltip-strong" data-place="period-board-show-tooltip-content-append-2:0" data-order="4"></strong>
+</template>
+<template id="period-board-show-tooltip-content-append-3" data-view-template>
+  <p data-view="period-board-show-tooltip-p" data-place="period-board-show-tooltip-content-append-3:0" data-order="5">Origen no registrado</p>
+</template>
+<template id="period-board-show-tooltip-content-append-4" data-view-template>
+  <p data-view="period-board-show-tooltip-p-2" data-place="period-board-show-tooltip-content-append-4:0" data-order="6"></p>
+</template>
+
+<!-- draw -->
+<template id="period-board-draw-content-replace-children" data-view-template>
+  <p data-view="period-board-draw-p" data-place="period-board-draw-content-replace-children:0" data-order="7">No se pudieron consultar los registros.</p>
+</template>
+<template id="period-board-draw-content-append" data-view-template>
+  <div data-view="period-board-draw-bar" data-place="period-board-draw-content-append:0" data-order="8" class="period-toolbar" aria-label="Controles del tablero">
+    <div data-view="period-board-draw-title" data-place="period-board-draw-bar-append:0" data-order="9" class="period-header">
+      <button data-view="period-board-draw-back" data-place="period-board-draw-title-append:0" data-order="10" class="period-back" type="button" aria-label="Volver a Inicio">
+        <template data-slot="icon-arrow-left" data-place="period-board-draw-back-append:0" data-order="11"></template>
+      </button>
+      <h1 data-view="period-board-draw-h1" data-place="period-board-draw-title-append:1" data-order="12">Tablero</h1>
+      <button data-view="period-board-draw-menu" data-place="period-board-draw-title-append:2" data-order="13" class="period-menu" type="button" aria-label="Menú" aria-haspopup="dialog" aria-controls="tools-drawer" aria-expanded="false">
+        <template data-slot="icon-menu" data-place="period-board-draw-menu-append:0" data-order="14"></template>
+      </button>
+    </div>
+    <div data-view="period-board-draw-summary" data-place="period-board-draw-bar-append:1" data-order="15" class="period-summary">
+      <div data-view="period-board-draw-selector" data-place="period-board-draw-summary-append:0" data-order="16" class="period-selector">
+        <button data-view="period-board-draw-previous" data-place="period-board-draw-selector-append:0" data-order="17" type="button" aria-label="14 días anteriores">
+          <template data-slot="icon-chevron-left" data-place="period-board-draw-previous-append:0" data-order="18"></template>
+        </button>
+        <span data-view="period-board-draw-range" data-place="period-board-draw-selector-append:1" data-order="19" class="period-range"></span>
+        <button data-view="period-board-draw-next" data-place="period-board-draw-selector-append:2" data-order="20" type="button" aria-label="14 días siguientes">
+          <template data-slot="icon-chevron-right" data-place="period-board-draw-next-append:0" data-order="21"></template>
+        </button>
+      </div>
+      <template data-slot="normal" data-place="period-board-draw-summary-append:1" data-order="22"></template>
+      <template data-slot="gold" data-place="period-board-draw-summary-append:2" data-order="23"></template>
+    </div>
+    <div data-view="period-board-draw-legend" data-place="period-board-draw-bar-append:2" data-order="24" class="period-date-legend">
+      <span data-view="period-board-draw-span" data-place="period-board-draw-legend-append:0" data-order="25">14 días</span>
+      <div data-view="period-board-draw-headers" data-place="period-board-draw-legend-append:1" data-order="26" class="period-day-grid">
+        <time data-view="period-board-draw-heading" data-place="period-board-draw-headers-append:0" data-order="27" class="period-day-label"></time>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="period-board-draw-content-append-2" data-view-template>
+  <p data-view="period-board-draw-status" data-place="period-board-draw-content-append-2:0" data-order="28" class="period-status" role="status"></p>
+</template>
+
+<!-- draw-callback -->
+<template id="period-board-draw-callback-content-append" data-view-template>
+  <span data-view="period-board-draw-callback-symbols" data-place="period-board-draw-callback-content-append:0" data-order="29" class="period-day-symbols" aria-hidden="true">
+    <template data-slot="icon-normal" data-place="period-board-draw-callback-symbols-append:0" data-order="30"></template>
+    <template data-slot="icon-gold" data-place="period-board-draw-callback-symbols-append-2:0" data-order="31"></template>
+    <b data-view="period-board-draw-callback-period-gold-count" data-place="period-board-draw-callback-symbols-append-3:0" data-order="32" class="period-gold-count"></b>
+    <template data-slot="icon-diamond" data-place="period-board-draw-callback-symbols-append-4:0" data-order="33"></template>
+  </span>
+</template>
+<template id="period-board-draw-callback-content-append-2" data-view-template>
+  <section data-view="period-board-draw-callback-section" data-place="period-board-draw-callback-content-append-2:0" data-order="34" class="period-realm">
+    <button data-view="period-board-draw-callback-toggle" data-place="period-board-draw-callback-section-append:0" data-order="35" class="period-realm-toggle" type="button">
+      <img data-view="period-board-draw-callback-image" data-place="period-board-draw-callback-toggle-append:0" data-order="36" alt="">
+      <span data-view="period-board-draw-callback-title" data-place="period-board-draw-callback-toggle-append:1" data-order="37" class="period-realm-title"></span>
+      <span data-view="period-board-draw-callback-sums" data-place="period-board-draw-callback-toggle-append:2" data-order="38" class="period-realm-totals">
+        <template data-slot="total" data-place="period-board-draw-callback-sums-append:0" data-order="39"></template>
+        <template data-slot="total" data-place="period-board-draw-callback-sums-append:1" data-order="40"></template>
+      </span>
+      <template data-slot="chevron" data-place="period-board-draw-callback-toggle-append:3" data-order="41"></template>
+    </button>
+    <div data-view="period-board-draw-callback-rows" data-place="period-board-draw-callback-section-append:1" data-order="42" class="period-rows">
+      <div data-view="period-board-draw-callback-row" data-place="period-board-draw-callback-rows-append:0" data-order="43" class="period-category">
+        <span data-view="period-board-draw-callback-stripe" data-place="period-board-draw-callback-row-append:0" data-order="44" class="period-stripe" aria-hidden="true"></span>
+        <button data-view="period-board-draw-callback-portrait" data-place="period-board-draw-callback-row-append:1" data-order="45" class="period-avatar-button" type="button">
+          <img data-view="period-board-draw-callback-avatar" data-place="period-board-draw-callback-portrait-append:0" data-order="46" alt="">
+        </button>
+        <div data-view="period-board-draw-callback-center" data-place="period-board-draw-callback-row-append:2" data-order="47" class="period-category-center">
+          <button data-view="period-board-draw-callback-name" data-place="period-board-draw-callback-center-append:0" data-order="48" class="period-category-name" type="button"></button>
+          <div data-view="period-board-draw-callback-category-totals" data-place="period-board-draw-callback-center-append-2:0" data-order="49" class="period-category-totals">
+            <template data-slot="total" data-place="period-board-draw-callback-category-totals-append:0" data-order="50"></template>
+            <template data-slot="total" data-place="period-board-draw-callback-category-totals-append:1" data-order="51"></template>
+          </div>
+        </div>
+        <div data-view="period-board-draw-callback-grid" data-place="period-board-draw-callback-row-append:3" data-order="52" class="period-day-grid" aria-label="14 días, en orden cronológico">
+          <template data-slot="gem" data-place="period-board-draw-callback-grid-append:0" data-order="53"></template>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<!-- mount -->
+<template id="period-board-mount-content-append" data-view-template>
+  <div data-view="period-board-mount-root" data-place="period-board-mount-content-append:0" data-order="54" class="period-board"></div>
+</template>

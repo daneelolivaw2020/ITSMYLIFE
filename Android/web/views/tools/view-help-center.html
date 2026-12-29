@@ -1,0 +1,50 @@
+<!-- help-center — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- content -->
+<template id="help-center-content-content-append" data-view-template>
+  <article data-view="help-center-content-article" data-place="help-center-content-content-append:0" data-order="1" class="help-article">
+    <div data-view="help-center-content-title-block" data-place="help-center-content-article-append:0" data-order="2" class="help-title">
+      <p data-view="help-center-content-p" data-place="help-center-content-title-block-append:0" data-order="3"></p>
+      <h2 data-view="help-center-content-h2" data-place="help-center-content-title-block-append:1" data-order="4"></h2>
+    </div>
+    <div data-view="help-center-content-reading" data-place="help-center-content-article-append:1" data-order="5" class="ui-reading-copy">
+      <template data-slot="markdown-fragment" data-place="help-center-content-reading-append:0" data-order="6"></template>
+    </div>
+  </article>
+  <template data-slot="section-title-temas-relacionados" data-place="help-center-content-content-append:1" data-order="7"></template>
+  <nav data-view="help-center-content-nav" data-place="help-center-content-content-append:2" data-order="8" aria-label="Temas relacionados">
+    <template data-slot="nav-row" data-place="help-center-content-nav-append:0" data-order="9"></template>
+  </nav>
+</template>
+<template id="help-center-content-content-append-2" data-view-template>
+  <template data-slot="content" data-place="help-center-content-content-append-2:0" data-order="10"></template>
+  <p data-view="help-center-content-count" data-place="help-center-content-content-append-2:1" data-order="11" class="help-count" role="status"></p>
+  <div data-view="help-center-content-list" data-place="help-center-content-content-append-2:2" data-order="12" class="help-groups">
+    <template data-slot="section-title" data-place="help-center-content-list-append:0" data-order="13"></template>
+    <nav data-view="help-center-draw-nav" data-place="help-center-content-list-append:1" data-order="14">
+      <template data-slot="nav-row" data-place="help-center-draw-nav-append:0" data-order="15"></template>
+    </nav>
+    <p data-view="help-center-draw-ui-reading-copy" data-place="help-center-content-list-append-2:0" data-order="16" class="ui-reading-copy">Sin coincidencias. Prueba con otra palabra.</p>
+  </div>
+</template>
+
+<!-- contextual -->
+<template id="help-center-contextual-content-append" data-view-template>
+  <div data-view="help-center-contextual-body" data-place="help-center-contextual-content-append:0" data-order="17" class="help-content">
+    <div data-view="help-center-draw-bar" data-place="help-center-contextual-body-append:0" data-order="18" class="ui-toolbar">
+      <template data-slot="previous" data-place="help-center-draw-bar-append:0" data-order="19"></template>
+      <template data-slot="action-ndice" data-place="help-center-draw-bar-append:1" data-order="20"></template>
+    </div>
+    <div data-view="help-center-draw-page" data-place="help-center-contextual-body-append:1" data-order="21"></div>
+  </div>
+</template>
+
+<!-- mount -->
+<template id="help-center-mount-content-replace-children" data-view-template>
+  <section data-view="help-center-mount-shell" data-place="help-center-mount-content-replace-children:0" data-order="22" class="ui-page">
+    <template data-slot="top" data-place="help-center-mount-shell-append:0" data-order="23"></template>
+    <div data-view="help-center-mount-main" data-place="help-center-mount-shell-append:1" data-order="24" class="ui-page-body help-content"></div>
+  </section>
+</template>

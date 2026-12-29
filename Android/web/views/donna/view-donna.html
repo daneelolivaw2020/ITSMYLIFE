@@ -1,0 +1,85 @@
+<!-- donna — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- mount -->
+<template id="donna-mount-host" data-view-template>
+  <div data-view="donna-mount-host" class="ui-page-body donna-content"></div>
+</template>
+
+<!-- draw -->
+<template id="donna-draw-body-scroll" data-view-template>
+  <div data-view="donna-draw-body-scroll" class="donna-reading"></div>
+</template>
+
+<!-- mount -->
+<template id="donna-mount-content-replace-children" data-view-template>
+  <section data-view="donna-mount-screen" data-place="donna-mount-content-replace-children:0" data-order="1" class="ui-page donna-page">
+    <template data-slot="header" data-place="donna-mount-screen-append:0" data-order="2"></template>
+    <template data-slot="host" data-place="donna-mount-screen-append:1" data-order="3"></template>
+  </section>
+</template>
+
+<!-- draw -->
+<template id="donna-draw-content-append" data-view-template>
+  <span data-view="donna-draw-span-2" data-place="donna-draw-content-append:0" data-order="4">Índice</span>
+</template>
+<template id="donna-draw-content-append-2" data-view-template>
+  <article data-view="donna-draw-article" data-place="donna-draw-content-append-2:0" data-order="5" class="ui-reading-copy donna-message">
+    <h2 data-view="donna-draw-h2" data-place="donna-draw-article-append:0" data-order="6"></h2>
+    <p data-view="donna-draw-donna-meta" data-place="donna-draw-article-append-2:0" data-order="7" class="donna-meta"></p>
+    <div data-view="donna-draw-structured" data-place="donna-draw-article-append-3:0" data-order="8" class="donna-structured">
+      <section data-view="donna-draw-callback-group" data-place="donna-draw-structured-append:0" data-order="9" class="donna-intelligence">
+        <h3 data-view="donna-draw-callback-h3" data-place="donna-draw-callback-group-append:0" data-order="10"></h3>
+        <div data-view="donna-draw-callback-unit" data-place="donna-draw-callback-group-append-2:0" data-order="11" class="donna-contribution">
+          <h4 data-view="donna-draw-callback-h4" data-place="donna-draw-callback-unit-append:0" data-order="12"></h4>
+          <template data-slot="markdown-fragment" data-place="donna-draw-callback-unit-append-2:0" data-order="13"></template>
+        </div>
+      </section>
+      <p data-view="donna-draw-callback-p" data-place="donna-draw-structured-append-2:0" data-order="14"></p>
+    </div>
+    <template data-slot="markdown-fragment" data-place="donna-draw-article-append-4:0" data-order="15"></template>
+    <p data-view="donna-draw-p" data-place="donna-draw-article-append-5:0" data-order="16"></p>
+    <template data-slot="action-abrir-propuesta-discovery" data-place="donna-draw-article-append-6:0" data-order="17"></template>
+  </article>
+</template>
+<template id="donna-draw-content-append-3" data-view-template>
+  <p data-view="donna-draw-ui-reading-copy" data-place="donna-draw-content-append-3:0" data-order="18" class="ui-reading-copy"></p>
+</template>
+<template id="donna-draw-content-prepend" data-view-template>
+  <div data-view="donna-draw-controls" data-place="donna-draw-content-prepend:0" data-order="19" class="donna-controls">
+    <div data-view="donna-draw-unit" data-place="donna-draw-controls-append:0" data-order="20" class="donna-operation">
+      <template data-slot="task" data-place="donna-draw-unit-append:0" data-order="21"></template>
+      <span data-view="donna-draw-time" data-place="donna-draw-unit-append:1" data-order="22" class="donna-stamp"></span>
+      <span data-view="donna-draw-note" data-place="donna-draw-unit-append-2:0" data-order="23" class="donna-feedback" role="status"></span>
+    </div>
+    <template data-slot="action-conexi-n-de-donna" data-place="donna-draw-controls-append-2:0" data-order="24"></template>
+  </div>
+  <div data-view="donna-draw-bar" data-place="donna-draw-content-prepend:1" data-order="25" class="donna-navigation">
+    <template data-slot="action-mensaje-anterior" data-place="donna-draw-bar-append:0" data-order="26"></template>
+    <div data-view="donna-draw-center" data-place="donna-draw-bar-append:1" data-order="27" class="donna-position">
+      <strong data-view="donna-draw-strong" data-place="donna-draw-center-append:0" data-order="28"></strong>
+      <span data-view="donna-draw-span" data-place="donna-draw-center-append:1" data-order="29"></span>
+    </div>
+    <template data-slot="action-mensaje-siguiente" data-place="donna-draw-bar-append:2" data-order="30"></template>
+  </div>
+  <div data-view="donna-draw-actions" data-place="donna-draw-content-prepend:2" data-order="31" class="donna-actions">
+    <template data-slot="list" data-place="donna-draw-actions-append:0" data-order="32"></template>
+    <template data-slot="action-copiar" data-place="donna-draw-actions-append:1" data-order="33"></template>
+    <template data-slot="action-eliminar" data-place="donna-draw-actions-append:2" data-order="34"></template>
+  </div>
+</template>
+<template id="donna-draw-content-replace-children" data-view-template>
+  <template data-slot="controls" data-place="donna-draw-content-replace-children:0" data-order="35"></template>
+  <template data-slot="bar" data-place="donna-draw-content-replace-children:1" data-order="36"></template>
+  <template data-slot="actions" data-place="donna-draw-content-replace-children:2" data-order="37"></template>
+  <template data-slot="body-scroll" data-place="donna-draw-content-replace-children:3" data-order="38"></template>
+</template>
+
+<!-- settings -->
+<template id="donna-settings-content-append" data-view-template>
+  <p data-view="donna-settings-hint" data-place="donna-settings-content-append:0" data-order="39" class="cut-context"></p>
+</template>
+<template id="donna-settings-content-append-2" data-view-template>
+  <p data-view="donna-settings-cut-context" data-place="donna-settings-content-append-2:0" data-order="40" class="cut-context">Al activar el envío autorizas publicar los datos seleccionados en el buzón privado. Read solo recibe mensajes; Write solo envía los datos. No inician un análisis.</p>
+</template>

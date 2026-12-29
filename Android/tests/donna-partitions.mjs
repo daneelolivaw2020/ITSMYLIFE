@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {webcrypto} from 'node:crypto';
 const window={};
-vm.runInNewContext(fs.readFileSync(new URL('../web/donna-partitions.js',import.meta.url),'utf8'),{window,crypto:webcrypto,TextEncoder,Date});
+vm.runInNewContext(fs.readFileSync(new URL('../web/scripts/donna/donna-partitions.js',import.meta.url),'utf8'),{window,crypto:webcrypto,TextEncoder,Date});
 const {prepare,digest}=window.donnaPartitions;
 const data={schema:'itsmylife.donna.input',mode:'live',enabled:true,today:'2026-12-17',publishedAt:'2026-12-17T12:00:00Z',
  categories:Array.from({length:27},(_,i)=>({id:String(i),realm:String(i%5),strategicTasks:[{id:'task'+i,text:'estratégica'.repeat(360)}]})),

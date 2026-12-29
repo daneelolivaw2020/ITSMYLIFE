@@ -3,25 +3,25 @@
   "revision": "9e135c84ab86370cbb9f06fe4c583b6df979798a",
   "repository": "https://github.com/google/fonts/tree/main/ofl/titilliumweb",
   "license": "SIL Open Font License 1.1",
-  "licenseFile": "Android/web/TitilliumWeb-OFL.txt",
+  "licenseFile": "Android/web/assets/fonts/TitilliumWeb-OFL.txt",
   "licenseSHA256": "c0562e066174197902a4a10606673d189f067970ef89c6013943b9cf182aadbc",
   "fonts": [
     {
-      "file": "Android/web/TitilliumWeb-Regular.ttf",
+      "file": "Android/web/assets/fonts/TitilliumWeb-Regular.ttf",
       "weight": 400,
       "bytes": 63660,
       "sha256": "7b6b4452c65cc8b8522e92e7d4d4c2e6d7675341ceafd041bb6bd30297517ea5",
       "source": "https://raw.githubusercontent.com/google/fonts/9e135c84ab86370cbb9f06fe4c583b6df979798a/ofl/titilliumweb/TitilliumWeb-Regular.ttf"
     },
     {
-      "file": "Android/web/TitilliumWeb-SemiBold.ttf",
+      "file": "Android/web/assets/fonts/TitilliumWeb-SemiBold.ttf",
       "weight": 600,
       "bytes": 63008,
       "sha256": "7c92f15302d7ac1836015cb9cf4068796406667b304a061b75df8e11f1648c81",
       "source": "https://raw.githubusercontent.com/google/fonts/9e135c84ab86370cbb9f06fe4c583b6df979798a/ofl/titilliumweb/TitilliumWeb-SemiBold.ttf"
     },
     {
-      "file": "Android/web/TitilliumWeb-Bold.ttf",
+      "file": "Android/web/assets/fonts/TitilliumWeb-Bold.ttf",
       "weight": 700,
       "bytes": 59884,
       "sha256": "e2e8e1812041e2c5868f1d03ac24994312052c5381cca2e80748f08cb7e13093",

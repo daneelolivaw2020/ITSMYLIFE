@@ -1,0 +1,109 @@
+<!-- list-screen — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- button -->
+<template id="list-screen-button-b" data-view-template>
+  <button data-view="list-screen-button-b" type="button">
+    <template data-slot="glyph" data-place="list-screen-button-b-append:0" data-order="1"></template>
+  </button>
+</template>
+
+<!-- error -->
+<template id="list-screen-error-p" data-view-template>
+  <p data-view="list-screen-error-p" class="lists-error"></p>
+</template>
+
+<!-- form -->
+<template id="list-screen-form-actions" data-view-template>
+  <div data-view="list-screen-form-actions" class="lists-actions">
+    <template data-slot="submit" data-place="list-screen-form-actions-append:0" data-order="2"></template>
+    <template data-slot="button-cancelar" data-place="list-screen-form-actions-append:1" data-order="3"></template>
+  </div>
+</template>
+
+<!-- field -->
+<template id="list-screen-field-content-append" data-view-template>
+  <label data-view="list-screen-field-wrap" data-place="list-screen-field-content-append:0" data-order="4">
+    <template data-slot="input" data-place="list-screen-field-wrap-append:0" data-order="5"></template>
+  </label>
+</template>
+
+<!-- form -->
+<template id="list-screen-form-content-append" data-view-template>
+  <form data-view="list-screen-form-f" data-place="list-screen-form-content-append:0" data-order="6" class="lists-form">
+    <h2 data-view="list-screen-form-h" data-place="list-screen-form-f-append:0" data-order="7">
+      <template data-slot="glyph-list-checks" data-place="list-screen-form-h-prepend:0" data-order="8"></template>
+    </h2>
+  </form>
+</template>
+
+<!-- mount -->
+<template id="list-screen-mount-content-replace-children" data-view-template>
+  <section data-view="list-screen-mount-root" data-place="list-screen-mount-content-replace-children:0" data-order="9" class="lists-screen">
+    <div data-view="list-screen-mount-header" data-place="list-screen-mount-root-append:0" data-order="10" class="lists-header">
+      <template data-slot="button-volver" data-place="list-screen-mount-header-append:0" data-order="11"></template>
+      <template data-slot="glyph-list-checks" data-place="list-screen-mount-header-append:1" data-order="12"></template>
+      <h1 data-view="list-screen-mount-h1" data-place="list-screen-mount-header-append-2:0" data-order="13"></h1>
+      <template data-slot="button-nueva-lista" data-place="list-screen-mount-header-append-3:0" data-order="14"></template>
+      <template data-slot="completed" data-place="list-screen-mount-header-append-4:0" data-order="15"></template>
+      <template data-slot="clear" data-place="list-screen-mount-header-append-4:1" data-order="16"></template>
+      <template data-slot="button-configuraci-n" data-place="list-screen-mount-header-append-4:2" data-order="17"></template>
+      <template data-slot="menu" data-place="list-screen-mount-header-append-5:0" data-order="18"></template>
+    </div>
+    <div data-view="list-screen-mount-container" data-place="list-screen-mount-root-append-2:0" data-order="19" class="lists-rows">
+      <p data-view="list-screen-mount-lists-muted" data-place="list-screen-mount-container-append:0" data-order="20" class="lists-muted">Sin listas. Usa + para crear una.</p>
+      <article data-view="list-screen-mount-row" data-place="list-screen-mount-container-append-2:0" data-order="21" class="lists-row">
+        <template data-slot="edit" data-place="list-screen-mount-row-append:0" data-order="22"></template>
+        <template data-slot="button" data-place="list-screen-mount-row-append:1" data-order="23"></template>
+      </article>
+    </div>
+    <nav data-view="list-screen-mount-selector" data-place="list-screen-mount-root-append-3:0" data-order="24" class="lists-selector" aria-label="Selector de listas">
+      <template data-slot="select" data-place="list-screen-mount-selector-append:0" data-order="25"></template>
+      <span data-view="list-screen-mount-pending" data-place="list-screen-mount-selector-append-2:0" data-order="26" class="lists-pending" title="Consulta de tareas canónicas pendiente; no crea otra lista o almacén">To-do · pendiente</span>
+    </nav>
+    <p data-view="list-screen-mount-lists-muted-2" data-place="list-screen-mount-root-append-4:0" data-order="27" class="lists-muted">Lista no disponible. Crea o configura una desde el engrane.</p>
+    <div data-view="list-screen-mount-description" data-place="list-screen-mount-root-append-5:0" data-order="28" class="lists-intro">
+      <p data-view="list-screen-mount-p" data-place="list-screen-mount-description-append:0" data-order="29"></p>
+    </div>
+    <p data-view="list-screen-mount-lists-muted-3" data-place="list-screen-mount-root-append-6:0" data-order="30" class="lists-muted">Lista archivada: entradas conservadas.</p>
+    <div data-view="list-screen-mount-container-2" data-place="list-screen-mount-root-append-7:0" data-order="31" class="lists-entries">
+      <p data-view="list-screen-repaint-lists-muted" data-place="list-screen-mount-container-2-append:0" data-order="32" class="lists-muted">Sin entradas.</p>
+      <details data-view="list-screen-repaint-old" data-place="list-screen-mount-container-2-append-2:0" data-order="33" class="lists-legacy-entries">
+        <summary data-view="list-screen-repaint-summary" data-place="list-screen-repaint-old-append:0" data-order="34"></summary>
+      </details>
+    </div>
+    <div data-view="list-screen-mount-toast" data-place="list-screen-mount-root-append-7:1" data-order="35" class="lists-undo" role="status">
+      <span data-view="list-screen-repaint-span" data-place="list-screen-mount-toast-append:0" data-order="36"></span>
+      <template data-slot="button-deshacer" data-place="list-screen-mount-toast-append:1" data-order="37"></template>
+      <template data-slot="button-cerrar-aviso-de-entrada-eliminada" data-place="list-screen-mount-toast-append:2" data-order="38"></template>
+    </div>
+    <form data-view="list-screen-mount-composer" data-place="list-screen-mount-root-append-8:0" data-order="39" class="lists-composer" aria-label="Registro rápido">
+      <template data-slot="copy" data-place="list-screen-mount-composer-append:0" data-order="40"></template>
+      <input data-view="list-screen-mount-input" data-place="list-screen-mount-composer-append:1" data-order="41" type="text" maxlength="500" placeholder="Registrar…" aria-label="Nueva entrada">
+      <template data-slot="add" data-place="list-screen-mount-composer-append:2" data-order="42"></template>
+      <span data-view="list-screen-mount-copy-status" data-place="list-screen-mount-composer-append:3" data-order="43" class="ui-visually-hidden" role="status"></span>
+    </form>
+  </section>
+</template>
+<template id="list-screen-mount-content-append" data-view-template>
+  <template data-slot="glyph" data-place="list-screen-mount-content-append:0" data-order="44"></template>
+  <strong data-view="list-screen-mount-strong" data-place="list-screen-mount-content-append:1" data-order="45"></strong>
+</template>
+<template id="list-screen-mount-content-append-2" data-view-template>
+  <small data-view="list-screen-mount-small" data-place="list-screen-mount-content-append-2:0" data-order="46">Archivada</small>
+</template>
+<template id="list-screen-mount-content-replace-children-2" data-view-template>
+  <span data-view="list-screen-mount-span" data-place="list-screen-mount-content-replace-children-2:0" data-order="47"></span>
+  <template data-slot="glyph" data-place="list-screen-mount-content-replace-children-2:1" data-order="48"></template>
+</template>
+
+<!-- paint -->
+<template id="list-screen-paint-content-append" data-view-template>
+  <article data-view="list-screen-paint-row" data-place="list-screen-paint-content-append:0" data-order="49" class="lists-entry">
+    <template data-slot="toggle" data-place="list-screen-paint-row-append:0" data-order="50"></template>
+    <template data-slot="text" data-place="list-screen-paint-row-append:1" data-order="51"></template>
+    <time data-view="list-screen-paint-date" data-place="list-screen-paint-row-append-2:0" data-order="52" class="lists-entry-date"></time>
+    <template data-slot="remove" data-place="list-screen-paint-row-append-3:0" data-order="53"></template>
+  </article>
+</template>

@@ -12,16 +12,15 @@ Se comprobó el SHA-512 del tarball contra `dist.integrity` del registro npm. El
 
 ## Integración
 
-`web/index.html` carga `lucide-1.8.0.min.js` como recurso local antes de `app.js`. Esto ofrece `window.lucide`, pero la app **no llama a `createIcons`**: no se cambian los iconos visibles ni los SVG originales. `prepare.mjs` comprueba los hashes fijados; su copia existente de archivos `web/` incorpora el bundle y `lucide-1.8.0-LICENSE.txt` en los assets de una compilación futura y registra la versión en `build/dependencies.json`.
+`web/index.html` carga `assets/vendor/lucide-1.8.0.min.js` como recurso local antes de `scripts/core/app.js`. Esto ofrece `window.lucide`, pero la app **no llama a `createIcons`**. `prepare.mjs` comprueba y empaqueta los archivos fijados en el lock, incluida la licencia, y registra la versión en `build/dependencies.json`.
 
-No hay CDN, descarga en ejecución, nueva ruta del cargador nativo ni permiso adicional. La biblioteca funciona con la carga local de JavaScript que ya admite la WebView. Los APK existentes y la app instalada no se han modificado.
+No hay CDN, descarga en ejecución ni permiso adicional. La biblioteca funciona con la carga local de JavaScript en la WebView y sus rutas organizadas. Los APK existentes y la app instalada no se han modificado.
 
-## Comprobación limitada
+## Comprobación vigente
 
 ```powershell
-node Android/tests/lucide-offline.mjs
+node Android/prepare.mjs
+node Android/tests/css-system.mjs
 ```
 
-La prueba usa solo un documento aislado en Chrome/Chromium con la red desactivada, carga el bundle desde disco y renderiza un icono Menu. Verifica API global, SVG, ausencia de reemplazo automático al cargar y cero peticiones de red. No abre la app, el catálogo ni fichas personales; no ejecuta la preparación general, la compilación Android ni ADB.
-
-Resultado: `artifacts/lucide-offline-check.json`. La WebView física y el empaquetado en un APK nuevo quedan sin probar, ya que no se compiló ni se tocó el teléfono en este encargo.
+La preparación comprueba los SHA-256 y la prueba de Chrome verifica la navegación y el menú con el recurso local. La WebView física y un APK nuevo deben comprobarse cuando se realice la compilación local.

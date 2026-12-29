@@ -17,13 +17,13 @@
   "license": "ISC with retained third-party Feather MIT notices",
   "files": [
     {
-      "file": "Android/web/lucide-1.8.0.min.js",
+      "file": "Android/web/assets/vendor/lucide-1.8.0.min.js",
       "upstreamPath": "package/dist/umd/lucide.min.js",
       "sha256": "AB85225ECC1DAA2033607856F03DD2DABCBC08E2D260A5B97E17C690AA929766",
       "bytes": 397450
     },
     {
-      "file": "Android/web/lucide-1.8.0-LICENSE.txt",
+      "file": "Android/web/assets/vendor/lucide-1.8.0-LICENSE.txt",
       "upstreamPath": "package/LICENSE",
       "sha256": "B495047BD93A9B06913511076F504DABA17D5BBEB3E0650F3BB53A4220329C57",
       "bytes": 3208

@@ -1,0 +1,78 @@
+<!-- cut-forge — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- rule-editor -->
+<template id="cut-forge-rule-editor-content-append" data-view-template>
+  <p data-view="cut-forge-rule-editor-cut-context" data-place="cut-forge-rule-editor-content-append:0" data-order="1" class="cut-context"></p>
+</template>
+<template id="cut-forge-rule-editor-content-append-2" data-view-template>
+  <option data-view="cut-forge-rule-editor-split-option" data-place="cut-forge-rule-editor-content-append-2:0" data-order="2">Según umbral · inmediato y cierre</option>
+</template>
+
+<!-- rewards -->
+<template id="cut-forge-rewards-content-append" data-view-template>
+  <section data-view="cut-forge-rewards-section" data-place="cut-forge-rewards-content-append:0" data-order="3" class="cut-related">
+    <p data-view="cut-forge-draw-cut-context" data-place="cut-forge-rewards-section-append:0" data-order="4" class="cut-context"></p>
+    <div data-view="cut-forge-draw-line" data-place="cut-forge-rewards-section-append-2:0" data-order="5" class="cut-manager-row">
+      <template data-slot="edit" data-place="cut-forge-draw-line-append:0" data-order="6"></template>
+      <template data-slot="button-eliminar-recompensa" data-place="cut-forge-draw-line-append:1" data-order="7"></template>
+    </div>
+  </section>
+</template>
+
+<!-- draw -->
+<template id="cut-forge-draw-content-replace-children" data-view-template>
+  <template data-slot="avatar" data-place="cut-forge-draw-content-replace-children:0" data-order="8"></template>
+  <span data-view="cut-forge-draw-span" data-place="cut-forge-draw-content-replace-children:1" data-order="9"></span>
+</template>
+<template id="cut-forge-draw-content-append" data-view-template>
+  <small data-view="cut-forge-draw-cut-context-2" data-place="cut-forge-draw-content-append:0" data-order="10" class="cut-context">Inactiva</small>
+</template>
+
+<!-- tracker-editor -->
+<template id="cut-forge-tracker-editor-content-append" data-view-template>
+  <p data-view="cut-forge-tracker-editor-cut-context" data-place="cut-forge-tracker-editor-content-append:0" data-order="11" class="cut-context"></p>
+</template>
+
+<!-- gem -->
+<template id="cut-forge-gem-content-append" data-view-template>
+  <strong data-view="cut-forge-gem-strong" data-place="cut-forge-gem-content-append:0" data-order="12"></strong>
+</template>
+
+<!-- mount -->
+<template id="cut-forge-mount-content-replace-children" data-view-template>
+  <section data-view="cut-forge-mount-root" data-place="cut-forge-mount-content-replace-children:0" data-order="13" class="forge-screen cut-forge">
+    <div data-view="cut-forge-mount-bar" data-place="cut-forge-mount-root-append:0" data-order="14" class="forge-header">
+      <template data-slot="button-volver" data-place="cut-forge-mount-bar-append:0" data-order="15"></template>
+      <template data-slot="icon" data-place="cut-forge-mount-bar-append:1" data-order="16"></template>
+      <h1 data-view="cut-forge-mount-h1" data-place="cut-forge-mount-bar-append:2" data-order="17"></h1>
+      <template data-slot="button-men" data-place="cut-forge-mount-bar-append:3" data-order="18"></template>
+    </div>
+    <div data-view="cut-forge-mount-panel" data-place="cut-forge-mount-root-append:1" data-order="19" class="cut-manager">
+      <div data-view="cut-forge-show-line" data-place="cut-forge-mount-panel-append:0" data-order="20" class="cut-manager-row">
+        <template data-slot="b" data-place="cut-forge-show-line-append:0" data-order="21"></template>
+      </div>
+      <p data-view="cut-forge-refresh-p" data-place="cut-forge-mount-panel-append-2:0" data-order="22">Sin elementos configurados.</p>
+    </div>
+  </section>
+</template>
+
+<!-- refresh -->
+<template id="cut-forge-refresh-content-append" data-view-template>
+  <span data-view="cut-forge-refresh-summary" data-place="cut-forge-refresh-content-append:0" data-order="23" class="cut-objective-defaults"></span>
+  <template data-slot="icon-chevron-right" data-place="cut-forge-refresh-content-append:1" data-order="24"></template>
+</template>
+<template id="cut-forge-refresh-content-replace-children" data-view-template>
+  <template data-slot="avatar" data-place="cut-forge-refresh-content-replace-children:0" data-order="25"></template>
+  <span data-view="cut-forge-refresh-copy" data-place="cut-forge-refresh-content-replace-children:1" data-order="26" class="cut-row-copy">
+    <strong data-view="cut-forge-refresh-strong" data-place="cut-forge-refresh-copy-append:0" data-order="27"></strong>
+    <small data-view="cut-forge-refresh-small" data-place="cut-forge-refresh-copy-append:1" data-order="28"></small>
+  </span>
+</template>
+<template id="cut-forge-refresh-content-append-2" data-view-template>
+  <small data-view="cut-forge-refresh-small-2" data-place="cut-forge-refresh-content-append-2:0" data-order="29"></small>
+</template>
+<template id="cut-forge-refresh-content-append-3" data-view-template>
+  <small data-view="cut-forge-refresh-small-3" data-place="cut-forge-refresh-content-append-3:0" data-order="30"></small>
+</template>

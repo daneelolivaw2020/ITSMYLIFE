@@ -8,7 +8,7 @@ This public source snapshot contains the app's code and runtime resources. Perso
 
 Serve `Android/web` with any local static HTTP server (for example, `python -m http.server 8000 --directory Android/web`). Native Android integrations require the Android host and your own configuration.
 
-For visual editing, `Android/web/view-home-hud.html` contains the Home HUD structure; `design-system.css` and the module CSS files define styles. Preserve the `data-hook` attributes that connect the template to application data and actions. See the [CSS guide](Android/docs/CSS_STYLE_GUIDE.md). Other screens still render their structure in JavaScript.
+For visual editing, run `node Android/prepare.mjs` and then `node Android/dev/server.mjs` (http://127.0.0.1:5577/). The source is grouped into `Android/web/views/` (HTML templates by feature), `styles/` (design tokens and CSS by feature), `scripts/` (behavior and data bindings), `assets/` and `data/`. `views/home/view-home-hud.html` and `views/home/view-record-editor.html` are editable templates, and `views/components/view-ui.html` defines shared controls. Preserve `data-hook`, `data-view`, `data-place` and `data-order` when editing. See the [CSS guide](Android/docs/CSS_STYLE_GUIDE.md).
 
 ## Android build
 

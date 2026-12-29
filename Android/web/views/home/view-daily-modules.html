@@ -1,0 +1,92 @@
+<!-- daily-modules — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- button -->
+<template id="daily-modules-button-b" data-view-template>
+  <button data-view="daily-modules-button-b" type="button">
+    <template data-slot="icon" data-place="daily-modules-button-b-append:0" data-order="1"></template>
+  </button>
+</template>
+
+<!-- error -->
+<template id="daily-modules-error-status" data-view-template>
+  <p data-view="daily-modules-error-status" class="daily-error"></p>
+</template>
+
+<!-- mount-home -->
+<template id="daily-modules-mount-home-home" data-view-template>
+  <section data-view="daily-modules-mount-home-home" class="daily-modules"></section>
+</template>
+
+<!-- choose-date -->
+<template id="daily-modules-choose-date-content-append" data-view-template>
+  <div data-view="daily-modules-choose-date-bar" data-place="daily-modules-choose-date-content-append:0" data-order="2" class="ui-date-picker">
+    <template data-slot="prev" data-place="daily-modules-choose-date-bar-prepend:0" data-order="3"></template>
+    <template data-slot="next" data-place="daily-modules-choose-date-bar-append:0" data-order="4"></template>
+  </div>
+</template>
+
+<!-- header -->
+<template id="daily-modules-header-content-append" data-view-template>
+  <div data-view="daily-modules-header-bar" data-place="daily-modules-header-content-append:0" data-order="5" class="daily-page-header journal-header">
+    <template data-slot="button-volver" data-place="daily-modules-header-bar-append:0" data-order="6"></template>
+    <template data-slot="icon-chart-line" data-place="daily-modules-header-bar-append:1" data-order="7"></template>
+    <h1 data-view="daily-modules-header-h1" data-place="daily-modules-header-bar-append:2" data-order="8"></h1>
+    <template data-slot="button-men" data-place="daily-modules-header-bar-append:3" data-order="9"></template>
+  </div>
+</template>
+
+<!-- render -->
+<template id="daily-modules-render-content-append" data-view-template>
+  <div data-view="daily-modules-render-controls" data-place="daily-modules-render-content-append:0" data-order="10" class="daily-form">
+    <template data-slot="apply" data-place="daily-modules-render-controls-append:0" data-order="11"></template>
+  </div>
+</template>
+<template id="daily-modules-render-content-append-2" data-view-template>
+  <h2 data-view="daily-modules-render-section" data-place="daily-modules-render-content-append-2:0" data-order="12" class="daily-explanation">
+    <template data-slot="icon-chart-line" data-place="daily-modules-render-section-prepend:0" data-order="13"></template>
+  </h2>
+</template>
+<template id="daily-modules-render-content-append-3" data-view-template>
+  <p data-view="daily-modules-render-daily-explanation" data-place="daily-modules-render-content-append-3:0" data-order="14" class="daily-explanation"></p>
+</template>
+<template id="daily-modules-render-content-append-4" data-view-template>
+  <p data-view="daily-modules-render-daily-explanation-2" data-place="daily-modules-render-content-append-4:0" data-order="15" class="daily-explanation">Las unidades cambian durante el periodo. Consulta cada registro.</p>
+</template>
+<template id="daily-modules-render-content-append-5" data-view-template>
+  <p data-view="daily-modules-render-daily-explanation-3" data-place="daily-modules-render-content-append-5:0" data-order="16" class="daily-explanation">Las metas se muestran según la configuración de cada fecha.</p>
+</template>
+<template id="daily-modules-render-content-append-6" data-view-template>
+  <div data-view="daily-modules-render-stats" data-place="daily-modules-render-content-append-6:0" data-order="17" class="daily-history-stats">
+    <p data-view="daily-modules-render-p" data-place="daily-modules-render-stats-append:0" data-order="18"></p>
+  </div>
+</template>
+<template id="daily-modules-render-content-append-7" data-view-template>
+  <table data-view="daily-modules-render-table" data-place="daily-modules-render-content-append-7:0" data-order="19" class="daily-history-table">
+    <thead data-view="daily-modules-render-thead" data-place="daily-modules-render-table-append:0" data-order="20">
+      <tr data-view="daily-modules-render-heading" data-place="daily-modules-render-thead-append:0" data-order="21">
+        <th data-view="daily-modules-render-th" data-place="daily-modules-render-heading-append:0" data-order="22"></th>
+      </tr>
+    </thead>
+    <tbody data-view="daily-modules-render-body" data-place="daily-modules-render-table-append-2:0" data-order="23">
+      <tr data-view="daily-modules-render-tr" data-place="daily-modules-render-body-append:0" data-order="24">
+        <td data-view="daily-modules-render-date" data-place="daily-modules-render-tr-append:0" data-order="25">
+          <template data-slot="open-day" data-place="daily-modules-render-date-append:0" data-order="26"></template>
+        </td>
+        <td data-view="daily-modules-render-td" data-place="daily-modules-render-tr-append:1" data-order="27"></td>
+        <td data-view="daily-modules-render-td-2" data-place="daily-modules-render-tr-append:2" data-order="28"></td>
+      </tr>
+    </tbody>
+  </table>
+</template>
+
+<!-- draw-home -->
+<template id="daily-modules-draw-home-content-replace-children" data-view-template>
+  <details data-view="daily-modules-draw-home-details" data-place="daily-modules-draw-home-content-replace-children:0" data-order="29" class="cut-section daily-plan-block"></details>
+</template>
+
+<!-- mount-page -->
+<template id="daily-modules-mount-page-content-replace-children" data-view-template>
+  <section data-view="daily-modules-mount-page-root" data-place="daily-modules-mount-page-content-replace-children:0" data-order="30" class="daily-page"></section>
+</template>

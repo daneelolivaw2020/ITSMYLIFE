@@ -1,0 +1,87 @@
+<!-- extra-tools — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
+     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
+     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+
+<!-- hunting -->
+<template id="extra-tools-hunting-summary" data-view-template>
+  <p data-view="extra-tools-hunting-summary" class="cut-context"></p>
+</template>
+
+<!-- golden-legacy -->
+<template id="extra-tools-golden-legacy-content-append" data-view-template>
+  <section data-view="extra-tools-golden-legacy-section" data-place="extra-tools-golden-legacy-content-append:0" data-order="1" class="six-section">
+    <div data-view="extra-tools-golden-legacy-bar" data-place="extra-tools-golden-legacy-section-append:0" data-order="2" class="six-section-title">
+      <template data-slot="icon-gem" data-place="extra-tools-golden-legacy-bar-append:0" data-order="3"></template>
+      <h2 data-view="extra-tools-golden-legacy-h2" data-place="extra-tools-golden-legacy-bar-append:1" data-order="4">Golden Legacy</h2>
+      <template data-slot="button-conceder-dorada" data-place="extra-tools-golden-legacy-bar-append:2" data-order="5"></template>
+    </div>
+    <div data-view="extra-tools-golden-legacy-row" data-place="extra-tools-golden-legacy-section-append-2:0" data-order="6" class="six-line">
+      <template data-slot="gem" data-place="extra-tools-golden-legacy-row-append:0" data-order="7"></template>
+      <div data-view="extra-tools-golden-legacy-detail" data-place="extra-tools-golden-legacy-row-append:1" data-order="8" class="cut-row-copy">
+        <strong data-view="extra-tools-golden-legacy-strong" data-place="extra-tools-golden-legacy-detail-append:0" data-order="9"></strong>
+        <small data-view="extra-tools-golden-legacy-small" data-place="extra-tools-golden-legacy-detail-append:1" data-order="10"></small>
+      </div>
+      <template data-slot="button-corregir-dorada" data-place="extra-tools-golden-legacy-row-append-2:0" data-order="11"></template>
+      <template data-slot="button-retirar-dorada" data-place="extra-tools-golden-legacy-row-append-2:1" data-order="12"></template>
+    </div>
+    <p data-view="extra-tools-golden-legacy-six-muted" data-place="extra-tools-golden-legacy-section-append-3:0" data-order="13" class="six-muted">Sin gemas doradas.</p>
+  </section>
+</template>
+
+<!-- opportunity-list -->
+<template id="extra-tools-opportunity-list-content-append" data-view-template>
+  <p data-view="extra-tools-opportunity-list-six-muted" data-place="extra-tools-opportunity-list-content-append:0" data-order="14" class="six-muted">Sin oportunidades disponibles.</p>
+</template>
+<template id="extra-tools-opportunity-list-content-append-2" data-view-template>
+  <p data-view="extra-tools-opportunity-list-ui-forecast" data-place="extra-tools-opportunity-list-content-append-2:0" data-order="15" class="ui-forecast"></p>
+</template>
+<template id="extra-tools-opportunity-list-content-append-3" data-view-template>
+  <h3 data-view="extra-tools-opportunity-list-cut-opportunity-group" data-place="extra-tools-opportunity-list-content-append-3:0" data-order="16" class="cut-opportunity-group"></h3>
+</template>
+<template id="extra-tools-opportunity-list-content-append-4" data-view-template>
+  <div data-view="extra-tools-opportunity-list-row" data-place="extra-tools-opportunity-list-content-append-4:0" data-order="17">
+    <div data-view="extra-tools-opportunity-list-text" data-place="extra-tools-opportunity-list-row-append:0" data-order="18" class="cut-row-copy">
+      <strong data-view="extra-tools-opportunity-list-strong" data-place="extra-tools-opportunity-list-text-append:0" data-order="19"></strong>
+      <small data-view="extra-tools-opportunity-list-small" data-place="extra-tools-opportunity-list-text-append-2:0" data-order="20"></small>
+    </div>
+  </div>
+</template>
+
+<!-- hunting -->
+<template id="extra-tools-hunting-content-append" data-view-template>
+  <details data-view="extra-tools-hunting-section" data-place="extra-tools-hunting-content-append:0" data-order="21" class="cut-hunt-category">
+    <summary data-view="extra-tools-hunting-bar" data-place="extra-tools-hunting-section-append:0" data-order="22">
+      <img data-view="extra-tools-hunting-avatar" data-place="extra-tools-hunting-bar-append:0" data-order="23" alt="">
+      <div data-view="extra-tools-hunting-text" data-place="extra-tools-hunting-bar-append:1" data-order="24" class="cut-row-copy">
+        <strong data-view="extra-tools-hunting-strong" data-place="extra-tools-hunting-text-append:0" data-order="25"></strong>
+        <small data-view="extra-tools-hunting-small" data-place="extra-tools-hunting-text-append:1" data-order="26"></small>
+      </div>
+      <span data-view="extra-tools-hunting-cut-hunt-count" data-place="extra-tools-hunting-bar-append:2" data-order="27" class="cut-hunt-count"></span>
+      <template data-slot="icon-chevron-down" data-place="extra-tools-hunting-bar-append:3" data-order="28"></template>
+    </summary>
+    <div data-view="extra-tools-hunting-body" data-place="extra-tools-hunting-section-append:1" data-order="29" class="six-section">
+      <template data-slot="button-explicar-resultados" data-place="extra-tools-hunting-body-append:0" data-order="30"></template>
+    </div>
+  </details>
+</template>
+
+<!-- mount -->
+<template id="extra-tools-mount-content-replace-children" data-view-template>
+  <section data-view="extra-tools-mount-root" data-place="extra-tools-mount-content-replace-children:0" data-order="31" class="six-tool">
+    <div data-view="extra-tools-mount-bar" data-place="extra-tools-mount-root-append:0" data-order="32" class="journal-header">
+      <template data-slot="button-volver" data-place="extra-tools-mount-bar-append:0" data-order="33"></template>
+      <template data-slot="icon" data-place="extra-tools-mount-bar-append:1" data-order="34"></template>
+      <h1 data-view="extra-tools-mount-h1" data-place="extra-tools-mount-bar-append:2" data-order="35"></h1>
+      <template data-slot="button-men" data-place="extra-tools-mount-bar-append:3" data-order="36"></template>
+    </div>
+    <div data-view="extra-tools-mount-panel" data-place="extra-tools-mount-root-append:1" data-order="37" class="six-section">
+      <div data-view="extra-tools-draw-line" data-place="extra-tools-mount-panel-append:0" data-order="38" class="six-line">
+        <span data-view="extra-tools-draw-span" data-place="extra-tools-draw-line-append:0" data-order="39"></span>
+        <template data-slot="button-editar-asunto" data-place="extra-tools-draw-line-append:1" data-order="40"></template>
+        <template data-slot="button-procesar-asunto" data-place="extra-tools-draw-line-append:2" data-order="41"></template>
+        <template data-slot="button-eliminar-asunto" data-place="extra-tools-draw-line-append:3" data-order="42"></template>
+      </div>
+      <p data-view="extra-tools-draw-six-muted" data-place="extra-tools-mount-panel-append-2:0" data-order="43" class="six-muted">Bandeja vacía.</p>
+    </div>
+  </section>
+</template>
