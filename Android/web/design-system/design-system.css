@@ -68,7 +68,7 @@
   --radius-large: .75rem;
   --radius-pill: 999px;
   --radius-circle: 50%;
-  
+
   /* Relieve neumórfico compartido: luz arriba/izquierda, sombra abajo/derecha. */
   --relief-offset: 2px;
   --relief-blur: 4px;

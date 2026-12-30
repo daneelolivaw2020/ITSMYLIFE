@@ -154,7 +154,7 @@ async function render() {
     finish();
   } catch (_) {
     if (token !== renderToken) return;
-    const box = viewTemplates.node("app-render-box"); 
+    const box = viewTemplates.node("app-render-box");
     viewTemplates.place(box, "app-render-box-append", "append", viewTemplates.node("app-render-p"));
     const retry = viewTemplates.node("app-render-retry"); retry.onclick = render; viewTemplates.place(box, "app-render-box-append-2", "append", retry); viewTemplates.place(main, "app-render-content-replace-children", "replaceChildren", box);
   }

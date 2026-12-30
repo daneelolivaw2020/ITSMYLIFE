@@ -123,7 +123,7 @@
   --color-tracker-negative-neutral: var(--color-panel-light);
   --color-tracker-negative-ring: #ff5a69;
   --color-tracker-negative-muted: #886367;
-  
+
   --color-tracker-surface: #263640;
   --color-tracker-unrecorded: #75828c;
 }

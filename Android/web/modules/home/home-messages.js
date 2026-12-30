@@ -17,12 +17,12 @@ window.homeMessages=(()=>{
   const message=rows[index];
   currentId=message?.id||null;
   const editor=viewTemplates.node("home-messages-refresh-editor");
-  
+
   editor.enterKeyHint='done';
   editor.setAttribute('aria-label',message?'Editar mensaje actual':'Nuevo mensaje');
   editor.value=message?.text||'';
   const status=viewTemplates.node("home-messages-refresh-status");
-  
+
   let saved=message,original=editor.value;
   const commit=()=>{
    const value=editor.value;

@@ -99,7 +99,7 @@ window.sleepScreen=(()=>{
     const root=viewTemplates.node("sleep-screen-mount-root"),body=viewTemplates.node("sleep-screen-mount-body");
     const bar=pageHeader('Sleep Log','Moon',back,[button('Ayuda de Sleep Log',()=>helpCenter.contextual('salud'),'CircleHelp')]);
     const sync=action('Sincronizar sueño',null,'RefreshCw','primary'),status=viewTemplates.node("sleep-screen-mount-status");
-    
+
     const tabs=viewTemplates.node("sleep-screen-mount-tabs"),dateHost=viewTemplates.node("sleep-screen-mount-date-host");
     let view=initialView,selected=anchor||today(),request=0;
     const toolbar=viewTemplates.node("sleep-screen-mount-toolbar"),selector=field(toolbar,'Periodo','select',range,ranges.map(days=>[days,days+' días']));

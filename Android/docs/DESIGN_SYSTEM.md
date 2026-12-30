@@ -35,7 +35,7 @@ Laboratorio: http://127.0.0.1:5577/laboratory/index.html#relief.
 
 ### The Forge y editores de configuración
 
-Las filas de navegación y gestores usan superficie clara elevada, separación entre tarjetas y --radius-control; los iconos de navegación son planos. Los editores completos y emergentes utilizan panel claro, campos inset y grupos de configuración elevados. Las casillas son circulares con fondo azul y Check blanco al activarse. El icono genérico de Blocks es PanelsTopLeft, sin cambiar las elecciones de iconos de cada rutina. El lienzo de campañas mantiene sus superficies oscuras para distinguir el mapa; sus inspectores y formularios consumen los estilos de edición compartidos.
+Las filas de navegación y gestores usan superficie clara elevada, separación entre tarjetas y --radius-control; los iconos de navegación son planos. Los editores completos y emergentes utilizan panel claro, campos inset y grupos de configuración elevados. Las casillas son circulares con fondo azul y Check blanco al activarse. El icono genérico de Blocks es PanelsTopLeft, sin cambiar las elecciones de iconos de cada rutina. El lienzo de campañas v2 utiliza una superficie clara punteada, nodos con anillo de progreso y conexiones curvas; la cabecera sigue siendo oscura. Sus inspectores y formularios consumen los estilos de edición compartidos. Esta composición es provisional: el rediseño visual se guiará por el briefing de campañas.
 
 ## Composición e interacción
 

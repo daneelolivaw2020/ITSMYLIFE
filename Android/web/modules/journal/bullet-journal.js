@@ -110,7 +110,7 @@ window.bulletJournal=(()=>{
     const started=rows.find(r=>r.kind==='cutMeta')?.day;
     for(const [id,name] of dailyPlan.slots){
       const entry=dailyPlan.recordFor(rows,id,day),done=entry?.completed===true;
-      
+
       const defined=Boolean(entry?.text.trim());
       const missed=defined&&!done&&day<today()&&(started&&day>=started||entry?.completed===false);
       const state=done?'Completado':!defined?'Sin registro':day===today()?'Pendiente':missed?'Incumplido':'Sin registro';

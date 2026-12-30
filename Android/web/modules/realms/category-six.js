@@ -73,7 +73,7 @@ window.categorySix=(()=>{
   async function actions(current,panel){
     const snapshot=await current.read(),rows=scoreHistory.forDay(snapshot.rows,current.selectedDay),id=current.category.id;
     if(!panel.isConnected)return;
-    const rules=scoreEngine.activeRules(rows,current.selectedDay),from=encodeURIComponent(location.hash.split('?')[0].replace(/^#/,'')+'?day='+current.selectedDay+'&tab=acciones'); 
+    const rules=scoreEngine.activeRules(rows,current.selectedDay),from=encodeURIComponent(location.hash.split('?')[0].replace(/^#/,'')+'?day='+current.selectedDay+'&tab=acciones');
     const includes=(row,type)=>row.categoryId===id||rules.some(r=>r.sourceType===type&&r.sourceId===row.id&&r.categoryId===id);
     const actions=rows.filter(r=>r.kind==='cutAction'&&includes(r,'action'));
     const trackers=rows.filter(r=>r.kind==='cutTracker'&&includes(r,'tracker')&&!actions.some(a=>a.trackerId===r.id));

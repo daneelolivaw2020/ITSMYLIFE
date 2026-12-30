@@ -209,7 +209,7 @@ window.cutHome=(()=>{
     viewTemplates.place(heading, "cut-home-event-tracker-heading-append", "append", icon(tracker.icon),viewTemplates.node("cut-home-event-tracker-strong", { text: tracker.name }),viewTemplates.node("cut-home-event-tracker-span", { text: total }));viewTemplates.place(box, "cut-home-event-tracker-box-append", "append", heading);
     if(log){
       const {action}=components,tools=viewTemplates.node("cut-home-event-tracker-tools"),feedback=viewTemplates.node("cut-home-event-tracker-feedback");
-      
+
       const copy=action('Copiar TSV',null,'Copy');
       copy.disabled=!record.events.some(event=>event.day===day&&!event.voidedAt);
       copy.onclick=busy(copy,async()=>{

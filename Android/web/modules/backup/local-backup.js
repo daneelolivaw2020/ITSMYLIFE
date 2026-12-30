@@ -126,6 +126,6 @@ window.localBackupFiles=(()=>{
  async function pickCampaign(input){if(native())return request('importCampaign');return pick(input);}
  async function saveCampaign(text,name){if(native())return request('exportCampaignJson',text,name);const href=URL.createObjectURL(new Blob([text],{type:'application/json'})),link=document.createElement('a');link.href=href;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(href),1000);}
  async function saveCampaignTables(files){if(native())return request('exportCampaignTables',JSON.stringify(files));return saveTables(files);}
- return {save,pick,complete,saveEvidence,pickEvidence,saveTables,pickCampaign,saveCampaign,saveCampaignTables,isNative:native};
+ return {save,pick,complete,saveEvidence,pickEvidence,saveTables,pickCampaign,saveCampaign,isNative:native};
 })();
 

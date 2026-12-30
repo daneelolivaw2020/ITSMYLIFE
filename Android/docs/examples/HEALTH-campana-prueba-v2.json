@@ -1,0 +1,487 @@
+{
+  "schema": "itsmylife.campaign.v2",
+  "id": "demo-health-v2-2027",
+  "name": "HEALTH · Campaña de prueba",
+  "period": {
+    "start": "2026-12-30",
+    "end": "2027-12-31"
+  },
+  "primaryCategory": "01",
+  "paths": [
+    {
+      "id": "P01",
+      "name": "Salud conocida y protegida",
+      "categories": [
+        "01",
+        "07",
+        "08"
+      ],
+      "goal": "Completar un expediente ficticio y verificar su organización."
+    },
+    {
+      "id": "P02",
+      "name": "Diet",
+      "categories": [
+        "02",
+        "12"
+      ],
+      "goal": "Probar decisiones alternativas y checklists."
+    },
+    {
+      "id": "P03",
+      "name": "Fitness",
+      "categories": [
+        "03",
+        "09"
+      ],
+      "goal": "Probar progresión, hitos y recompensas."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N01",
+      "path": "P01",
+      "name": "Crear expediente",
+      "type": "action",
+      "categories": [
+        "01",
+        "07"
+      ],
+      "description": "Prueba manual: confirma que has creado una carpeta ficticia de documentos.",
+      "completion": {
+        "kind": "manual"
+      },
+      "rewards": [
+        {
+          "id": "R01",
+          "category": "01",
+          "points": 3
+        },
+        {
+          "id": "R02",
+          "category": "07",
+          "gold": 1
+        }
+      ],
+      "cards": [
+        {
+          "id": "C01",
+          "text": "Organizar una carpeta de ejemplo",
+          "minutes": 5,
+          "effort": "Bajo",
+          "context": "Casa",
+          "destination": "Today To Do"
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "path": "P01",
+      "name": "Organizar documentos",
+      "type": "action",
+      "categories": [
+        "07"
+      ],
+      "description": "Completa este checklist ficticio.",
+      "completion": {
+        "kind": "checklist"
+      },
+      "checklist": [
+        {
+          "id": "S01",
+          "text": "Crear índice"
+        },
+        {
+          "id": "S02",
+          "text": "Ordenar documentos"
+        },
+        {
+          "id": "S03",
+          "text": "Añadir una nota opcional",
+          "required": "optional"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "R03",
+          "category": "07",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "N03",
+      "path": "P01",
+      "name": "Verificar acceso",
+      "type": "action",
+      "categories": [
+        "08"
+      ],
+      "description": "Confirma manualmente que el material de prueba es accesible.",
+      "completion": {
+        "kind": "manual"
+      },
+      "rewards": [
+        {
+          "id": "R04",
+          "category": "08",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "N04",
+      "path": "P01",
+      "name": "Expediente verificado",
+      "type": "milestone",
+      "categories": [
+        "01",
+        "07"
+      ],
+      "description": "Disponible cuando se completen Organización y Acceso. Confirma el hito manualmente.",
+      "completion": {
+        "kind": "manual"
+      },
+      "rewards": [
+        {
+          "id": "R05",
+          "category": "01",
+          "gold": 1
+        },
+        {
+          "id": "R06",
+          "category": "07",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "N05",
+      "path": "P02",
+      "name": "Explorar alternativas",
+      "type": "learning",
+      "categories": [
+        "12"
+      ],
+      "description": "Prueba un nodo de aprendizaje con checklist.",
+      "completion": {
+        "kind": "checklist"
+      },
+      "checklist": [
+        {
+          "id": "S04",
+          "text": "Consultar una referencia ficticia"
+        },
+        {
+          "id": "S05",
+          "text": "Anotar una idea"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "R07",
+          "category": "12",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "N06",
+      "path": "P02",
+      "name": "Alternativa A",
+      "type": "action",
+      "categories": [
+        "02"
+      ],
+      "description": "Elige esta opción o la alternativa B para desbloquear el siguiente hito.",
+      "completion": {
+        "kind": "manual"
+      },
+      "rewards": [
+        {
+          "id": "R08",
+          "category": "02",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "N07",
+      "path": "P02",
+      "name": "Alternativa B",
+      "type": "awareness",
+      "categories": [
+        "02",
+        "16"
+      ],
+      "description": "Camino alternativo: confirma manualmente esta opción si lo prefieres.",
+      "completion": {
+        "kind": "manual"
+      },
+      "rewards": [
+        {
+          "id": "R09",
+          "category": "16",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "N08",
+      "path": "P02",
+      "name": "Plan de prueba definido",
+      "type": "milestone",
+      "categories": [
+        "02"
+      ],
+      "description": "Solo requiere completar una de las alternativas A o B.",
+      "completion": {
+        "kind": "manual"
+      },
+      "rewards": [
+        {
+          "id": "R10",
+          "category": "02",
+          "gold": 1
+        },
+        {
+          "id": "R11",
+          "category": "02",
+          "normal": 1
+        }
+      ]
+    },
+    {
+      "id": "N09",
+      "path": "P03",
+      "name": "Preparar espacio",
+      "type": "action",
+      "categories": [
+        "03",
+        "06"
+      ],
+      "description": "Checklist de preparación completamente simulado.",
+      "completion": {
+        "kind": "checklist"
+      },
+      "checklist": [
+        {
+          "id": "S06",
+          "text": "Elegir un espacio"
+        },
+        {
+          "id": "S07",
+          "text": "Preparar el material"
+        },
+        {
+          "id": "S08",
+          "text": "Preparar material adicional, si aplica",
+          "required": "conditional"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "R12",
+          "category": "06",
+          "points": 2
+        }
+      ],
+      "cards": [
+        {
+          "id": "C02",
+          "text": "Preparar material de ejemplo",
+          "minutes": 5,
+          "effort": "Bajo",
+          "destination": "Today To Do"
+        }
+      ]
+    },
+    {
+      "id": "N10",
+      "path": "P03",
+      "name": "Primera victoria",
+      "type": "milestone",
+      "categories": [
+        "03"
+      ],
+      "description": "Hito manual para probar una gema normal y puntos.",
+      "completion": {
+        "kind": "manual"
+      },
+      "rewards": [
+        {
+          "id": "R13",
+          "category": "03",
+          "points": 5
+        },
+        {
+          "id": "R14",
+          "category": "03",
+          "normal": 1
+        }
+      ]
+    },
+    {
+      "id": "N11",
+      "path": "P03",
+      "name": "Segundo nivel de progreso",
+      "type": "skill",
+      "categories": [
+        "03"
+      ],
+      "description": "Nodo independiente de progresión. Completa ambos pasos.",
+      "completion": {
+        "kind": "checklist"
+      },
+      "checklist": [
+        {
+          "id": "S09",
+          "text": "Simular una sesión"
+        },
+        {
+          "id": "S10",
+          "text": "Registrar la conclusión ficticia"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "R15",
+          "category": "03",
+          "points": 3
+        },
+        {
+          "id": "R16",
+          "category": "03",
+          "gold": 1
+        }
+      ]
+    },
+    {
+      "id": "N12",
+      "path": "P03",
+      "name": "HEALTH · Conquista final",
+      "type": "milestone",
+      "categories": [
+        "01",
+        "02",
+        "03"
+      ],
+      "description": "Conquista transversal: requiere el expediente, el plan Diet y el segundo nivel de Fitness. Confirma el resultado.",
+      "completion": {
+        "kind": "manual"
+      },
+      "rewards": [
+        {
+          "id": "R17",
+          "category": "01",
+          "gold": 1
+        },
+        {
+          "id": "R18",
+          "category": "03",
+          "points": 5
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "E01",
+      "from": "N01",
+      "to": "N02",
+      "type": "prerequisite"
+    },
+    {
+      "id": "E02",
+      "from": "N01",
+      "to": "N03",
+      "type": "prerequisite"
+    },
+    {
+      "id": "E03",
+      "from": "N02",
+      "to": "N04",
+      "type": "prerequisite",
+      "group": "archivo",
+      "mode": "AND"
+    },
+    {
+      "id": "E04",
+      "from": "N03",
+      "to": "N04",
+      "type": "prerequisite",
+      "group": "archivo",
+      "mode": "AND"
+    },
+    {
+      "id": "E05",
+      "from": "N05",
+      "to": "N06",
+      "type": "prerequisite"
+    },
+    {
+      "id": "E06",
+      "from": "N05",
+      "to": "N07",
+      "type": "prerequisite"
+    },
+    {
+      "id": "E07",
+      "from": "N06",
+      "to": "N08",
+      "type": "prerequisite",
+      "group": "alternativas",
+      "mode": "OR"
+    },
+    {
+      "id": "E08",
+      "from": "N07",
+      "to": "N08",
+      "type": "prerequisite",
+      "group": "alternativas",
+      "mode": "OR"
+    },
+    {
+      "id": "E09",
+      "from": "N09",
+      "to": "N10",
+      "type": "prerequisite"
+    },
+    {
+      "id": "E10",
+      "from": "N10",
+      "to": "N11",
+      "type": "prerequisite"
+    },
+    {
+      "id": "E11",
+      "from": "N04",
+      "to": "N12",
+      "type": "prerequisite",
+      "group": "final",
+      "mode": "AND"
+    },
+    {
+      "id": "E12",
+      "from": "N08",
+      "to": "N12",
+      "type": "prerequisite",
+      "group": "final",
+      "mode": "AND"
+    },
+    {
+      "id": "E13",
+      "from": "N11",
+      "to": "N12",
+      "type": "prerequisite",
+      "group": "final",
+      "mode": "AND"
+    },
+    {
+      "id": "E14",
+      "from": "N02",
+      "to": "N05",
+      "type": "facilitates"
+    }
+  ]
+}

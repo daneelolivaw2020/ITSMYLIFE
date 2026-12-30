@@ -205,7 +205,7 @@ window.scoreEngine = (() => {
       for(const reward of win.rewards||[])grant({...reward,id:'win-'+reward.id,sourceType:'win',criterion:win.rewardReason},
         win.id,win.title||win.text,reward.points,0,reward.normal,reward.gold);
     }
-    for(const award of rows.filter(r=>r.kind==='campaignAward'&&r.day===day&&!r.withdrawn))grant({id:'campaign-'+award.id,sourceType:'campaign',categoryId:award.categoryId,criterion:award.campaignId+' / '+award.nodeId},award.id,award.name||'Campaign',award.points,0,false,award.gold);
+    for(const award of rows.filter(r=>r.kind==='campaignAward'&&r.day===day&&!r.withdrawn))grant({id:'campaign-'+award.id,sourceType:'campaign',categoryId:award.categoryId,criterion:award.campaignId+' / '+award.nodeId},award.id,award.name||'Campaign',award.points,0,award.normal===true,award.gold);
     for(const gold of rows.filter(r=>r.kind==='cutManualGold'&&r.day===day&&!r.withdrawn)){
       const item={id:gold.id,day,at:gold.at,sourceKind:'manual',sourceId:gold.id,sourceName:'Concesión manual',ruleId:null,categoryId:gold.categoryId,score:0,gem:'gold',description:gold.reason};
       rewards.push(item);categories[gold.categoryId].origins.push(item);

@@ -49,7 +49,7 @@
 
 <!-- import-dialog -->
 <template id="campaign-screen-import-dialog-content-append" data-view-template>
-  <input data-view="campaign-screen-import-dialog-input" data-place="campaign-screen-import-dialog-content-append:0" data-order="12" type="file" accept=".json,.zip">
+  <input data-view="campaign-screen-import-dialog-input" data-place="campaign-screen-import-dialog-content-append:0" data-order="12" type="file" accept=".json">
 </template>
 <template id="campaign-screen-import-dialog-content-append-2" data-view-template>
   <div data-view="campaign-screen-import-dialog-summary" data-place="campaign-screen-import-dialog-content-append-2:0" data-order="13" class="campaign-import-summary">
@@ -206,4 +206,12 @@
     <template data-slot="button-configuraci-n" data-place="campaign-screen-draw-summary-append:2" data-order="87"></template>
     <template data-slot="button-tarjetas" data-place="campaign-screen-draw-summary-append:3" data-order="88"></template>
   </div>
+</template>
+
+<template id="campaign-extra" data-view-template>
+  <section data-view="campaign-overview" class="campaign-overview"><div class="campaign-overview-paths"></div></section>
+  <details data-view="campaign-score-summary" class="campaign-score-summary"><summary></summary><div class="campaign-score-categories"></div></details>
+  <div data-view="campaign-score-category" class="campaign-score-category"></div>
+  <span data-view="campaign-node-ring" class="campaign-node-ring"></span>
+  <span data-view="campaign-reward-badge" class="campaign-reward-badge"></span>
 </template>
