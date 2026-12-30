@@ -179,9 +179,11 @@ body button.ui-nav-row {
 
 .ui-segments {
   display: flex;
-  gap: var(--space-pixel);
-  background: var(--color-surface);
-  padding: var(--space-pixel);
+  gap: var(--space-xs);
+  background: var(--color-panel-light);
+  padding: var(--space-xs);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-inset);
 }
 
 body .ui-segments button {
@@ -190,14 +192,17 @@ body .ui-segments button {
   min-height: 40px;
   padding: var(--space-xs) var(--space-sm);
   border: 0;
-  background: var(--color-field);
-  color: var(--color-panel);
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-outset);
   font: var(--font-weight-semibold) var(--text-sm)/var(--leading-tight) var(--font-family);
 }
 
 body .ui-segments button[aria-pressed=true] {
   color: var(--color-white);
   background: var(--color-accent-strong);
+  box-shadow: var(--shadow-inset-dark);
 }
 
 .ui-calendar-nav {
@@ -517,6 +522,12 @@ body :is(.cut-dialog,.ui-block-form) .cut-fields {
   gap: var(--space-sm);
   border: 0;
 }
+body :is(.plan-reward-form,.ui-block-form) > .cut-fields {
+  background: var(--color-panel-light);
+  border-radius: var(--radius-control);
+  padding: var(--space-md);
+  box-shadow: var(--shadow-outset);
+}
 
 body :is(.cut-dialog,.ui-block-form) :is(.cut-field>input,.cut-field>textarea,.ui-picker,button):focus-visible {
   outline: 2px solid var(--color-accent-strong);
@@ -640,7 +651,7 @@ body .ui-award-head label .ui-picker {
 
 .ui-award-head .ui-picker :is(.ui-avatar,svg:first-child) {
   position: absolute;
-  left: -40px;
+  left: -32px;
   width: 32px;
   height: 32px;
   color: var(--color-neutral);
@@ -844,17 +855,38 @@ body .cut-section-title>svg {
   height: 17px;
 }
 
-body .cut-forge {
-  background: var(--color-background);
-  color: var(--color-panel);
+body :is(.cut-forge,.ui-block-page,.ui-block-form) {
+  background: var(--color-panel-light);
+  color: var(--color-ink);
 }
 
-body .cut-forge .cut-manager-row {
-  padding-block: 0;
+/* Manager collections share the same raised surface and in-flow handles. */
+body :is(.cut-manager,.ui-edit-list) {
+  display: grid;
+  gap: var(--space-card-gap);
+  min-width: 0;
+}
+body .cut-manager { padding: var(--space-md); }
+body :is(.cut-manager,.ui-edit-list,.cut-related) > .cut-manager-row {
+  padding: var(--space-xs) var(--space-sm);
   min-height: 44px;
   align-items: center;
-  background: white;
-  border-bottom: 1px solid var(--color-surface-soft);
+  background: var(--color-panel-light);
+  border: 0;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-outset);
+}
+body :is(.cut-manager,.ui-edit-list,.cut-related) > .cut-manager-row > .ui-sort-handle {
+  position: static;
+  flex: none;
+  width: var(--size-task-action);
+  min-width: var(--size-task-action);
+  height: var(--size-task-action);
+  padding: 0;
+  color: var(--color-muted-light);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 body .cut-forge .cut-manager-row button {
@@ -893,7 +925,7 @@ body .cut-forge .cut-manager-row button.ui-sort-handle {
 }
 
 .ui-block-item {
-  border-left: 5px solid var(--block-ink);
+  border-left: 0;
 }
 
 .ui-block-item .cut-manager-title>svg,.ui-preview>svg:first-child {
@@ -993,9 +1025,7 @@ body .ui-block-form .ui-edit-list button.cut-manager-title {
 }
 
 body .ui-block-form .ui-edit-list textarea {
-  border: none;
-  background: none;
-  padding: var(--space-xs) var(--space-pixel);
+  padding: var(--space-sm);
 }
 
 .ui-action-name {
@@ -1058,15 +1088,18 @@ body .journal-body {
   padding: 0 var(--space-md);
 }
 
-body .journal-date-nav {
-  background: var(--color-surface);
-  color: white;
+body :is(.journal-date-nav,.ui-date-bar) {
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-inset);
+  margin: var(--space-sm);
 }
 
 body .journal-date-nav button {
   background: transparent;
   border: 0;
-  color: white;
+  color: var(--color-ink);
   padding: var(--space-2xs);
 }
 
@@ -1251,17 +1284,9 @@ body .cut-dialog,body .ui-block-page,body .lists-form {
   color-scheme: light;
 }
 
-body .ui-block-form .ui-edit-list .cut-manager-row .ui-sort-handle {
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
-  width: 34px;
-}
+
 
 body .ui-block-form .ui-edit-list .cut-manager-row label.cut-field textarea {
-  border: 0;
-  background: transparent;
   min-height: 32px;
 }
 
@@ -1463,7 +1488,7 @@ body .cut-dialog .cut-related,body .cut-dialog .cut-fields .cut-icon-picker,body
 body .cut-dialog .cut-related {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--space-card-gap);
 }
 
 body .cut-dialog .cut-related>.cut-section-title {
@@ -1530,7 +1555,7 @@ body .lists-screen[data-mode=manager] .lists-form {
 }
 
 body .lists-screen[data-mode=manager] .lists-row {
-  background: white;
+  background: var(--color-panel-light);
   min-height: 44px;
 }
 
@@ -1752,8 +1777,8 @@ body .cut-dialog .cut-fields[data-columns="2"]>label:has([aria-label="Límite lo
 }
 
 body .cut-dialog .ui-award-head .ui-picker .ui-avatar {
-  height: 32px;
-  width: 32px;
+  height: 28px;
+  width: 28px;
 }
 
 body .cut-dialog .plan-reward-form .ui-picker:focus-visible {
@@ -1827,7 +1852,7 @@ body .cut-section>.ui-disclosure-head>svg:first-child {
 body .cut-section>.ui-disclosure-head>progress {
   display: block;
   width: 100%;
-  height: 8px;
+  height: var(--ui-section-progress-height);
 }
 
 body .daily-modules {
@@ -1853,10 +1878,7 @@ body .daily-plan-block .daily-plan-row {
   min-width: 0;
 }
 
-body .daily-plan-block .daily-plan-row[data-done=true] {
-  background: var(--color-panel-light);
-}
-body .cut-todo .cut-task[data-done=true] {
+body :is(.daily-plan-block .daily-plan-row,.cut-todo .cut-task)[data-done=true] {
   background: var(--color-success-soft);
 }
 
@@ -1958,6 +1980,16 @@ body .ui-quick-record button {
   flex: 1;
   font: var(--font-weight-semibold) var(--text-sm)/var(--leading-tight) var(--font-family);
 }
+.ui-quick-record-label {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+.ui-quick-record-total {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
 
 .ui-quick-record svg,.ui-record-actions svg {
   width: 16px;
@@ -1969,6 +2001,21 @@ body .ui-quick-record button {
   display: flex;
   gap: var(--space-sm);
 }
+body .ui-record-actions > button.cut-icon {
+  display: grid;
+  place-items: center;
+  width: var(--size-record-action);
+  height: var(--size-record-action);
+  min-width: var(--size-record-action);
+  min-height: var(--size-record-action);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-outset);
+}
+body .ui-record-actions > button.cut-icon:active { box-shadow: var(--shadow-button-pressed); }
 
 body .ui-tracker-record .cut-events {
   background: var(--color-background);
@@ -1979,9 +2026,9 @@ body .ui-tracker-record .cut-events {
 }
 
 body .ui-tracker-record .cut-event-row {
-  background: white;
+  background: var(--color-panel-light);
   color: var(--color-panel);
-  border-bottom: 1px solid var(--color-surface-soft);
+  border: 0;
   padding: var(--space-2xs);
   line-height: var(--leading-tight);
 }
@@ -2062,8 +2109,8 @@ body .cut-closure-note button:first-child {
 }
 
 .period-board {
-  --period-matrix: min(55vw,224px);
-  --period-columns: 4px 39px minmax(0,1fr) var(--period-matrix);
+  --period-matrix: min(53vw,224px);
+  --period-columns: 43px minmax(0,1fr) var(--period-matrix);
 }
 
 body .period-toolbar {
@@ -2072,7 +2119,7 @@ body .period-toolbar {
   gap: 0;
   height: auto;
   padding: 0;
-  background: var(--color-header);
+  background: var(--color-panel-light);
 }
 
 .period-header {
@@ -2093,31 +2140,43 @@ body .period-toolbar {
   grid-template-columns: minmax(0,1fr) auto auto;
   align-items: center;
   gap: var(--space-md);
-  padding: var(--space-2xs) var(--space-md);
-  background: var(--color-panel);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-panel-light);
+  color: var(--color-ink);
 }
 
 .period-summary .period-selector {
-  height: 31px;
+  height: 36px;
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-inset);
 }
+body .period-summary .period-selector button {
+  background: transparent;
+  color: var(--color-ink);
+  box-shadow: none;
+}
+.period-summary .period-gold { color: var(--color-gold-surface); }
 
 .period-date-legend,body .period-category {
   display: grid;
   grid-template-columns: var(--period-columns);
   gap: 0 var(--space-xs);
-  padding-inline-end: var(--space-xs);
   align-items: center;
 }
 
 .period-date-legend {
-  background: var(--color-background);
+  background: var(--color-panel-light);
   color: var(--color-ink);
-  padding-block: var(--space-2xs);
-  border-bottom: 1px solid var(--color-border-light);
+  padding: var(--space-xs) var(--space-block-padding);
+  margin-inline: var(--space-xs);
+  border: 0;
 }
+body .period-toolbar .period-header { background: var(--color-panel-dark); color: var(--color-white); }
 
 .period-date-legend>span {
-  grid-column: 2/4;
+  grid-column: 1/3;
   padding-inline-start: var(--space-2xs);
   font-size: var(--text-xs);
 }
@@ -2125,22 +2184,32 @@ body .period-toolbar {
 body .period-category {
   height: auto;
   min-height: 45px;
-  background: var(--color-field);
+  background: var(--color-panel-light);
+  border: 0;
+  border-radius: var(--radius-small);
+  padding-block: var(--space-xs);
 }
 
-body .period-stripe {
-  align-self: stretch;
+body .period-stripe { display: none; }
+.period-realm { margin: var(--space-card-gap) var(--space-xs); }
+.period-rows:not([hidden]) {
+  display: grid;
+  gap: var(--space-card-gap);
+  padding: var(--space-block-padding);
+  background: var(--color-block-background);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
 }
+body .period-rows[hidden] { display: none; }
 
 body .period-board .period-avatar-button {
-  width: 39px;
-  height: 39px;
+  width: 43px;
+  height: 43px;
   padding: var(--space-2xs);
 }
 
 body .period-avatar-button img {
-  width: 35px;
-  height: 35px;
+  width: 39px;
+  height: 39px;
 }
 
 body .period-category-center {
@@ -2163,7 +2232,7 @@ body .period-category-totals {
 body .period-category-totals .period-total {
   flex-direction: row;
   gap: var(--space-pixel);
-  font-size: var(--text-micro);
+  font-size: var(--text-xs);
 }
 
 body .period-category-totals svg {
@@ -2173,7 +2242,7 @@ body .period-category-totals svg {
 }
 
 body .period-day-grid {
-  grid-column: 4;
+  grid-column: 3;
   display: grid;
   grid-template-columns: repeat(7,minmax(0,1fr));
   grid-template-rows: repeat(2,auto);
@@ -2200,9 +2269,19 @@ body .period-day-grid .period-cell {
   position: relative;
   isolation: isolate;
   padding: 0;
-  border-radius: 0;
+  border-radius: var(--radius-control);
   color: var(--color-muted-light);
-  background: var(--color-surface-soft);
+  background: var(--color-panel-light);
+  box-shadow: var(--shadow-inset-small);
+}
+body .period-day-grid .period-cell[data-state=future] {
+  background: var(--color-block-background);
+  opacity: .55;
+  box-shadow: none;
+}
+body .period-day-grid .period-cell[data-state=earned] {
+  overflow: hidden;
+  box-shadow: var(--shadow-inset-dark);
 }
 
 body .period-day-grid .period-cell[data-gems=normal],body .period-day-grid .period-cell[data-gems=both] {
@@ -2232,8 +2311,13 @@ body .period-cell[data-gems=both] svg {
 }
 
 body .period-cell[data-today=true],.period-day-label[data-today=true] {
-  outline: 1px solid var(--color-ink);
+  outline: 1px solid var(--color-accent-strong);
   outline-offset: -1px;
+}
+.period-day-label[data-today=true] {
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-control);
+  color: var(--color-accent-deep);
 }
 
 .period-day-symbols {
@@ -2266,15 +2350,35 @@ body .period-cell .period-day-symbols svg {
 }
 
 body .period-board .period-realm-toggle {
-  height: 33px;
+  position: relative;
+  z-index: 1;
+  min-height: 42px;
+  height: auto;
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border: 0;
+  border-radius: var(--radius-panel);
+  padding: var(--space-sm);
+}
+.period-realm-totals .period-gold { color: var(--color-gold-surface); }
+.period-tooltip {
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border: 0;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-outset);
 }
 
 body .category-panel .strategic-task {
-  background: var(--color-field);
+  background: var(--color-panel-light);
   color: var(--color-ink);
+  border: 0;
+  margin-block: var(--space-card-gap);
+  border-radius: var(--radius-control);
 }
+body .category-panel .strategic-task[data-done=true] { background: var(--color-success-soft); }
 
-body .category-panel .strategic-task button {
+body .category-panel .strategic-task button:not(.plan-complete):not(.lists-check) {
   background: transparent;
   color: var(--color-ink);
 }
@@ -2322,7 +2426,7 @@ body .cut-section-title button.ui-add-task {
   padding: 0 var(--space-md);
 }
 
-body .cut-section[data-module=todo] .cut-section-title button.ui-add-task,.cut-section .cut-resolution-controls button {
+body .cut-section .cut-section-title button.ui-add-task,.cut-section .cut-resolution-controls button {
   border-radius: var(--radius-control);
   min-height: 28px;
   height: auto;
@@ -2333,7 +2437,7 @@ body .cut-section[data-module=todo] .cut-section-title button.ui-add-task,.cut-s
   box-shadow: var(--shadow-outset);
 }
 
-body .cut-section[data-module=todo] button.ui-add-task svg {
+body .cut-section button.ui-add-task svg {
   width: 14px;
   height: 14px;
 }
@@ -2481,6 +2585,7 @@ body .daily-plan-row .plan-reward {
   max-width: none;
   font-size: var(--text-xs);
   white-space: nowrap;
+  font-weight: bold;
 }
 
 .plan-positive {
@@ -2493,10 +2598,6 @@ body .daily-plan-row .plan-reward {
 
 body .cut-section>.ui-disclosure-head button:focus-visible {
   outline: 2px solid var(--color-accent-strong);
-}
-
-body .period-board .period-toolbar {
-  background: var(--color-home-header);
 }
 
 body .ui-block-preview {
@@ -2513,8 +2614,8 @@ body .ui-block-preview .ui-disclosure-head {
 }
 
 /* Superficie elevada común de los elementos interiores de un bloque. */
-body :is(.neu-outset,.daily-plan-row,.daily-objectives li,.daily-tracker,.cut-tracker,.cut-tile,.routine-action-row,.routine-actions li,.cut-task,.ui-quick-record,.lists-entry,.lists-row,.cut-manager-row,.daily-admin-row,.journal-entry,.challenge-queue-row,.forge-section-content,.ui-nav-row,.display-toggle,.campaign-edit-row,.campaign-node) {
-  border-radius: var(--radius-panel);
+body :is(.neu-outset,.period-category,.daily-plan-row,.daily-objectives li,.daily-tracker,.cut-tracker,.cut-tile,.routine-action-row,.routine-actions li,.cut-task,.ui-quick-record,.lists-entry,.lists-row,.cut-manager-row,.daily-admin-row,.journal-entry,.journal-line,.journal-metric,.six-line,.cut-opportunity,.cut-event-row,.challenge-queue-row,.forge-section-content,.ui-nav-row,.display-toggle,.campaign-edit-row,.campaign-node,.health-reading,.sleep-health,.sleep-chart,.ui-reading-copy,.ui-data-scroll,.ui-metrics > div,.ui-score-values > div,.cut-metric,.backup-preview,.help-title,.cut-overview-section) {
+  border-radius: var(--radius-small);
   box-shadow: var(--shadow-outset);
 }
 body .cut-section .cut-task:not([data-done=true]) {
@@ -2524,16 +2625,32 @@ body .cut-section .cut-task:not([data-done=true]) {
 body .cut-section .cut-task + .cut-task {
   margin-top: var(--space-sm);
 }
-body .cut-section .cut-task button:not(.cut-apply):not(.cut-deny) {
+body .cut-section .cut-task button:not(.cut-apply):not(.cut-deny):not(.plan-complete):not(.lists-check) {
   background: transparent;
 }
+body :is(.cut-todo,.task-reserve) .cut-task > button:not(.cut-task-name):not(.lists-check):not(.plan-complete):not(.ui-sort-handle) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-task-action);
+  min-width: var(--size-task-action);
+  padding: 0;
+}
+body :is(.cut-todo,.task-reserve) .cut-task-rewards:empty { display: none; }
 body .cut-section .cut-divider {
   background: var(--color-block-background);
+}
+body .cut-section :is(.cut-divider,.cut-task) > .ui-sort-handle {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 /* Neumorphism: shared inset / outset primitives, using the canonical palette. */
 /* Disclosure bars and navigation rows are elevated, without changing their palette or layout. */
-body :is(.cut-section,.daily-block,.routine-block,.category-section) > summary {
+body :is(.cut-section,.daily-block,.routine-block,.category-section,.journal-summary,.cut-hunt-category,.six-action) > summary,
+body .journal-entries-header,
+body .period-board .period-realm-toggle {
   position: relative;
   z-index: 1;
   border-radius: var(--radius-panel);
@@ -2556,25 +2673,55 @@ body :is(.cut-section,.daily-block,.routine-block) :is(progress,.daily-progress)
   border: 0;
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-progress);
+  box-sizing: border-box;
+  height: var(--ui-section-progress-height);
+  padding: var(--ui-section-progress-padding);
+  overflow: hidden;
 }
 body .cut-section progress::-webkit-progress-bar {
-  background: var(--color-panel-light);
-  box-shadow: var(--shadow-progress);
-}
-body :is(.plan-complete,.lists-check,.routine-choice,.tracker-minus) {
-  border-radius: var(--radius-circle);
+  background: transparent;
   box-shadow: none;
 }
-body :is(.plan-complete,.lists-check,.routine-choice)[aria-pressed=true] {
+/* Shared completion controls: the circle is the recessed button, not an icon. */
+body :is(.plan-complete,.lists-check,.routine-choice),
+body .cut-section .cut-task :is(.plan-complete,.lists-check) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-completion);
+  height: var(--size-completion);
+  min-width: var(--size-completion);
+  min-height: var(--size-completion);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-circle);
   background: var(--color-panel-light);
+  color: var(--color-momentum);
   box-shadow: var(--shadow-inset-small);
 }
-body .daily-plan-row[data-done=true] .plan-complete svg {
-  color: var(--color-accent-strong);
+body :is(.plan-complete,.lists-check,.routine-choice) svg {
+  width: 18px;
+  height: 18px;
+  color: inherit;
 }
-body .daily-plan-row .plan-complete {
-  width: 26px;
-  height: 26px;
+body :is(.plan-complete,.lists-check,.routine-choice):not([aria-pressed=true]) svg { visibility: hidden; }
+body :is(.plan-complete,.lists-check,.routine-choice)[aria-pressed=true],
+body .cut-section .cut-task :is(.plan-complete,.lists-check)[aria-pressed=true] {
+  background: var(--color-momentum);
+  color: var(--color-white);
+  box-shadow: var(--shadow-inset-dark);
+}
+body .cut-section .cut-task :is(.plan-complete,.lists-check) {
+  width: var(--size-task-completion);
+  height: var(--size-task-completion);
+  min-width: var(--size-task-completion);
+  min-height: var(--size-task-completion);
+}
+body .cut-section .cut-task :is(.plan-complete,.lists-check) svg {
+  width: var(--size-task-check-glyph);
+  height: var(--size-task-check-glyph);
+  color: inherit;
 }
 body .cut-tracker .tracker-center .tracker-emblem {
   box-shadow: var(--shadow-inset-dark);
@@ -2603,7 +2750,7 @@ body :is(.neu-inset,main :is(input:not([type=checkbox]):not([type=hidden]):not([
   background: var(--color-panel-light);
   color: var(--color-ink);
   border: 1px solid var(--color-relief-border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
   box-shadow: var(--shadow-inset);
   transition: box-shadow var(--motion-relief), border-color var(--motion-relief);
 }
@@ -2620,7 +2767,7 @@ body :is(.neu-check-inset,main input[type=checkbox],.cut-dialog input[type=check
   background: var(--color-panel-light);
   color: var(--color-ink);
   border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-circle);
   box-shadow: var(--shadow-inset-small);
   flex-shrink: 0;
   cursor: pointer;
@@ -2631,10 +2778,15 @@ body :is(input.neu-check-inset,.cut-field > input[type=checkbox]) {
   height: var(--space-2xl);
 }
 body :is(.neu-check-inset,main input[type=checkbox],.cut-dialog input[type=checkbox],.cut-field > input[type=checkbox]):is(:checked,.is-checked) {
-  background: var(--color-panel-light);
-  color: var(--color-accent-strong);
-  border-color: var(--color-relief-border);
-  box-shadow: var(--shadow-inset-small);
+  background: var(--color-accent);
+  color: var(--color-white);
+  border-color: transparent;
+  box-shadow: var(--shadow-inset-dark);
+}
+body .cut-conditions .cut-field > input[type=checkbox] {
+  width: var(--size-condition);
+  height: var(--size-condition);
+  border-radius: var(--radius-circle);
 }
 body :is(input.neu-check-inset,main input[type=checkbox],.cut-dialog input[type=checkbox],.cut-field > input[type=checkbox]):checked::after {
   content: "";
@@ -2661,7 +2813,7 @@ body :is(.neu-btn,button.ui-action-primary,button.ui-action-secondary,button.ui-
   background: var(--neu-button-surface,var(--color-panel-light));
   color: var(--neu-button-ink,var(--color-ink));
   border: 1px solid var(--neu-button-border,var(--color-relief-border));
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
   box-shadow: var(--neu-button-shadow,var(--shadow-outset));
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
@@ -2724,7 +2876,7 @@ body .cut-section > .ui-disclosure-head svg {
   height: 19px;
 }
 body .cut-section > .ui-disclosure-head > progress {
-  height: 8px;
+  height: var(--ui-section-progress-height);
 }
 body .daily-plan-block .daily-plan-rows {
   gap: var(--space-card-gap);
@@ -2733,30 +2885,25 @@ body .daily-plan-block .daily-plan-rows {
 body .daily-plan-block .daily-plan-row {
   padding: var(--space-sm);
 }
-body :is(.cut-dialog,.ui-block-form,.lists-form) .cut-field > input[type=checkbox] {
-  border-radius: var(--radius-control);
-}
 body .daily-plan-row .plan-complete[aria-pressed=true] svg {
-  width: 20px;
-  height: 20px;
+  color: inherit;
 }
 /* Navigation cards on every page using either shared navigation pattern. */
 body :is(.forge-section-content,button.ui-nav-row) {
   background: var(--color-panel-light);
   border: 0;
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-control);
   color: var(--color-ink);
   min-height: 51px;
   padding: var(--space-sm) var(--space-md);
 }
 body :is(.forge-section-content,.ui-nav-row) > svg:first-child {
-  width: 32px;
-  height: 32px;
-  padding: var(--space-sm);
-  border-radius: var(--radius-circle);
-  background: var(--color-panel-light);
+  width: var(--ui-section-icon-size);
+  height: var(--ui-section-icon-size);
+  padding: 0;
+  background: transparent;
   color: var(--color-ink);
-  box-shadow: var(--shadow-inset-small);
+  box-shadow: none;
 }
 body :is(.forge-section-content,.ui-nav-row) > svg:last-child {
   color: var(--color-ink);
@@ -2784,7 +2931,7 @@ body :is(.cut-dialog,.ui-block-form,.lists-form) :is(.cut-footer,.lists-actions)
 body :is(.cut-dialog,.ui-block-form,.lists-form) :is(.cut-footer,.lists-actions) button {
   min-height: 34px;
   padding: var(--space-xs) var(--space-md);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
 }
 body :is(button.neu-btn--pink,:is(.cut-dialog,.ui-block-form,.lists-form) .cut-footer button.cut-next) {
   --neu-tint: color-mix(in srgb,var(--color-accent-pink) 34%,transparent);
@@ -2826,9 +2973,141 @@ body .ui-record-summary .ui-expense-total {
 body :is(.cut-dialog,.ui-block-form) .ui-more {
   padding: var(--space-sm) var(--space-md);
 }
+body :is(.cut-dialog,.ui-block-form) :is(button.cut-labeled,.cut-section-title button.ui-plus):not(.ui-picker) {
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-outset);
+}
+body :is(.cut-dialog,.ui-block-form) :is(button.cut-labeled,.cut-section-title button.ui-plus):active {
+  box-shadow: var(--shadow-button-pressed);
+}
 
 /* Focus remains visible without the double heavy ring on recessed text fields. */
 body :is(.cut-dialog,.ui-block-form,.lists-form) :is(.cut-field > input:not([type=checkbox]):not([type=range]):not([type=color]):not([type=file]),.cut-field > textarea):focus-visible {
   outline: 1px solid var(--color-accent);
   outline-offset: 0;
+}
+
+/* Shared page surfaces: the same cards, disclosures and inset fields used on Home and Forge. */
+body :is(.journal-line,.journal-metric,.journal-entry,.six-line,.cut-opportunity,.cut-event-row,.health-reading,.sleep-health,.sleep-chart,.ui-reading-copy,.ui-data-scroll,.ui-metrics > div,.ui-score-values > div,.cut-metric,.backup-preview,.help-title,.cut-overview-section,.display-toggle,.lists-row,.lists-screen .lists-entry) {
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border: 0;
+  border-radius: var(--radius-control);
+}
+body :is(.journal-summary,.cut-hunt-category,.six-action,.journal-section) {
+  margin-block: var(--space-card-gap);
+  border: 0;
+}
+body :is(.journal-summary,.cut-hunt-category,.six-action,.category-section) > summary,
+body .journal-entries-header {
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border: 0;
+  min-height: 42px;
+  padding: var(--space-sm) var(--space-md);
+}
+body :is(.journal-summary[open] > .journal-summary-body,.cut-hunt-category[open] > .six-section,.category-section[open] > .category-section-body,.journal-section > .journal-inline-list,.journal-section > .journal-objectives) {
+  background: var(--color-block-background);
+  padding: var(--space-block-padding);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+}
+body :is(.journal-line,.journal-metric,.journal-entry,.six-line,.cut-opportunity,.cut-event-row) {
+  margin-block: var(--space-card-gap);
+  padding: var(--space-sm) var(--space-md);
+}
+body .journal-line[data-done=true] { background: var(--color-success-soft); }
+body .journal-summary-body > :first-child { margin-top: 0; }
+body .journal-section { padding: 0; }
+body .category-panel .dev-overview > summary.ui-disclosure-head { background: var(--color-panel-light); }
+body .category-panel .dev-overview > .cut-overview-section { background: var(--color-block-background); box-shadow: none; padding: var(--space-block-padding); }
+body .category-panel .cut-metric { box-shadow: var(--shadow-inset-small); }
+body .journal-date-nav label:focus-within { outline-color: var(--color-accent); }
+body .ui-date-bar > button { color: var(--color-ink); box-shadow: none; }
+body .ui-date-bar { margin: 0; }
+body .journal-entries-header button { margin: 0; }
+body .journal-entries-header button:not(.ui-plus) { box-shadow: none; }
+body :is(.display-screen,.ui-settings-panel) .display-toggle {
+  margin: var(--space-card-gap) var(--space-sm);
+}
+body .display-module-list {
+  background: transparent;
+  box-shadow: none;
+}
+body .display-module-list .ui-display-module { background: var(--color-panel-light); }
+body :is(.lists-row,.lists-screen .lists-entry) { margin: var(--space-card-gap) var(--space-sm); }
+body .lists-screen .lists-row button,body .lists-screen .lists-entry button:not(.lists-check) { background: transparent; border: 0; box-shadow: none; }
+body .lists-screen[data-mode=manager] { background: var(--color-panel-light); color: var(--color-ink); }
+body .lists-composer {
+  gap: var(--space-sm);
+  background: var(--color-panel-light);
+  padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + env(safe-area-inset-bottom));
+  height: auto;
+  border: 0;
+  box-shadow: var(--shadow-outset);
+}
+body .lists-screen .lists-composer input {
+  background: var(--color-panel-light);
+  border: 0;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-inset);
+}
+body .lists-screen .lists-composer button {
+  border-radius: var(--radius-control);
+}
+body .lists-screen .lists-composer button:first-child {
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-outset);
+}
+body .lists-screen[data-mode=use] { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+body .lists-undo { bottom: 58px; }
+body .lists-selector {
+  background: var(--color-panel-light);
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+}
+body .lists-selector button {
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border: 0;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-outset);
+}
+body .lists-selector button[aria-pressed=true] {
+  background: var(--color-accent);
+  color: var(--color-white);
+  box-shadow: var(--shadow-inset-dark);
+}
+body .health-reading { padding: var(--space-sm); margin-block: var(--space-card-gap); }
+body .health-reading .ui-metrics > div { box-shadow: var(--shadow-inset-small); }
+body .health-reading-actions { background: transparent; padding: var(--space-xs) 0 0; }
+body .ui-metrics { background: transparent; gap: var(--space-card-gap); }
+body .ui-data-table :is(th,td):first-child { background: var(--color-panel-light); }
+body .ui-data-table thead th:first-child { background: var(--color-block-background); }
+body .ui-data-table th { background: var(--color-block-background); }
+body .ui-search { background: var(--color-panel-light); border: 0; border-radius: var(--radius-control); box-shadow: var(--shadow-inset); }
+body .ui-search input.ui-input { background: transparent; box-shadow: none; }
+body .ui-tracker-record .cut-event-heading { padding: var(--space-sm); border: 0; }
+body .ui-tracker-record .cut-event-row { margin-block: var(--space-card-gap); }
+body .tracker-log-content .ui-tracker-record .cut-events { display: grid; gap: var(--space-sm); }
+body .backup-screen { background: var(--color-panel-light); color: var(--color-ink); }
+body .backup-screen .backup-muted { color: var(--color-muted-light); }
+body .backup-screen > button {
+  box-shadow: var(--shadow-outset);
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+}
+body .backup-screen > button:first-of-type { background: var(--color-accent-strong); color: var(--color-white); }
+body .backup-screen > button:last-of-type { background: var(--color-resistance); color: var(--color-white); }
+body .backup-preview { padding: var(--space-md); }
+body .campaign-body:not(:has(.campaign-viewport,.campaign-editor)) {
+  padding: var(--space-md);
+  gap: var(--space-md);
+}
+body .campaign-body > button.ui-action-quiet {
+  background: var(--color-panel-light);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-outset);
 }

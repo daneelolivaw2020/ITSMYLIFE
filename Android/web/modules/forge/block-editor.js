@@ -96,7 +96,7 @@ window.blockEditor=(()=>{
     });
   }
   function open(root,row,rows,refresh,selectedAction=null,returnTo=null){
-    const block=row.id?row:{id:crypto.randomUUID(),icon:'Repeat',color:'#49C9B5',order:Math.max(0,...list(rows,'cutBlock').map(r=>r.order))+1};
+    const block=row.id?row:{id:crypto.randomUUID(),icon:'PanelsTopLeft',color:'#49C9B5',order:Math.max(0,...list(rows,'cutBlock').map(r=>r.order))+1};
     const original=owned(rows,block.id),daily=block.id==='DA',y=scrollY;
     let dirty=false,glyph=block.icon;
     const page=viewTemplates.node("block-editor-open-page"),header=viewTemplates.node("block-editor-open-header"),form=viewTemplates.node("block-editor-open-form");
@@ -110,7 +110,7 @@ window.blockEditor=(()=>{
     }
     active={page,exit};[...root.children].forEach(el=>el.hidden=true);
     const title=row.id?'Editar '+row.name:'Nuevo bloque';
-    viewTemplates.place(header, "block-editor-open-header-append", "append", button('Volver',()=>exit(),'ArrowLeft'),icon('Repeat'),viewTemplates.node("block-editor-open-h1", { text: title }),
+    viewTemplates.place(header, "block-editor-open-header-append", "append", button('Volver',()=>exit(),'ArrowLeft'),icon('PanelsTopLeft'),viewTemplates.node("block-editor-open-h1", { text: title }),
       button('Menú',e=>{const b=e.currentTarget;exit(async()=>{if(dirty){await finish();toolsDrawer.open(document.querySelector('[aria-label=Menú]')||b);}else toolsDrawer.open(b);});},'Menu'));
     viewTemplates.place(page, "block-editor-open-page-append", "append", header,form);viewTemplates.place(root, "block-editor-open-content-append", "append", page);scrollTo(0,0);
     const section=(label,symbol,add)=>{

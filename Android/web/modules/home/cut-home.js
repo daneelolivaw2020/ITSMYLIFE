@@ -153,6 +153,7 @@ window.cutHome=(()=>{
     if(type==='number')value.focus();
   }
   function currency(value){return new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(value);}
+  function logTotal(tracker,record){const count=record.activeEvents.length;return tracker.mode==='expense'?currency(record.value??0):count+' '+(count===1?'registro':'registros');}
   function eventEditor(tracker,day,event={},options={}){
     const form=dialog(event.id?'Editar '+tracker.name:'Registrar '+tracker.name,{glyph:tracker.icon,nested:options.nested});
     const layout=viewTemplates.fragment('record-editor-content'),hook=name=>viewTemplates.hook(layout,name);
@@ -204,7 +205,7 @@ window.cutHome=(()=>{
     const addLabel=tracker.mode==='expense'?'Add Expense':tracker.mode==='food'?'Add Food':'Agregar evento';
     const add=()=>eventEditor(tracker,day,{}, {nested:Boolean(refresh),refresh,record});
     const history=()=>{location.hash='#/daily/history/'+encodeURIComponent(tracker.id)+'?'+new URLSearchParams({end:day,...(isLogRoute()?{from:logHash(tracker.id,day)}:{})});};
-    const total=tracker.mode==='food'?'kcal pendientes':record.value===undefined?'Sin registro':tracker.mode==='expense'?currency(record.value):String(record.value);
+    const total=['food','expense'].includes(tracker.mode)?logTotal(tracker,record):record.value===undefined?'Sin registro':String(record.value);
     viewTemplates.place(heading, "cut-home-event-tracker-heading-append", "append", icon(tracker.icon),viewTemplates.node("cut-home-event-tracker-strong", { text: tracker.name }),viewTemplates.node("cut-home-event-tracker-span", { text: total }));viewTemplates.place(box, "cut-home-event-tracker-box-append", "append", heading);
     if(log){
       const {action}=components,tools=viewTemplates.node("cut-home-event-tracker-tools"),feedback=viewTemplates.node("cut-home-event-tracker-feedback");
@@ -301,7 +302,10 @@ window.cutHome=(()=>{
     bar.hidden=!displayPreferences.visible('trackers');
     for(const tracker of list(rows,'cutTracker').filter(row=>['food','expense'].includes(row.mode))){
       const record=values(rows,tracker,day),add=button(tracker.name,()=>eventEditor(tracker,day,{}, {record,quick:true}),tracker.icon);
-      viewTemplates.place(add, "cut-home-quick-records-content-append", "append", viewTemplates.node("cut-home-quick-records-span", { text: tracker.name }));
+      const label=viewTemplates.node("cut-home-quick-records-span");
+      viewTemplates.hook(label,'name').textContent=tracker.name;
+      viewTemplates.hook(label,'total').textContent=logTotal(tracker,record);
+      viewTemplates.place(add, "cut-home-quick-records-content-append", "append", label);
       const group=viewTemplates.node("cut-home-quick-records-group");
       viewTemplates.place(group, "cut-home-quick-records-group-append", "append", add,button('Consultar registro de '+tracker.name,()=>trackerLog(tracker.id,day),'NotebookPen'));
       viewTemplates.place(bar, "cut-home-quick-records-bar-append", "append", group);
@@ -438,7 +442,7 @@ window.cutHome=(()=>{
       else{
         row.dataset.done=String(item.done);
         const title=item.role?dailyPlan.label(item.role):item.name;
-        const toggle=button((item.done?'Desmarcar ':'Completar ')+title,null,item.done?'CircleCheck':'Circle');
+        const toggle=button((item.done?'Desmarcar ':'Completar ')+title,null,'Check');
         toggle.onclick=busy(toggle,()=>item.role?dailyPlan.write(item.role,day,{value:!item.done}):taskRecords.toggle(item.id,day,!item.done));
         toggle.classList.add('lists-check','plan-complete');toggle.setAttribute('aria-pressed',String(item.done));
         const open=()=>{
@@ -474,7 +478,7 @@ window.cutHome=(()=>{
   }
   function addTaskButton(action){
     const control=button('Add Task',action,'Plus');
-    control.classList.add('ui-add-task');viewTemplates.place(control, "cut-home-add-task-button-content-prepend", "prepend", viewTemplates.node("cut-home-add-task-button-span"));
+    control.classList.add('ui-add-task','neu-btn','neu-btn--blue');viewTemplates.place(control, "cut-home-add-task-button-content-prepend", "prepend", viewTemplates.node("cut-home-add-task-button-span"));
     return control;
   }
   function reserveSection(rows,kind){
@@ -489,7 +493,7 @@ window.cutHome=(()=>{
     viewTemplates.place(section, "cut-home-reserve-section-section-append", "append", body);
     for(const task of tasks){
       const row=viewTemplates.node("cut-home-reserve-section-row");row.dataset.itemId=task.id;
-      const done=button('Completar '+task.name,busy(null,()=>taskRecords.toggle(task.id,day,true)),'Circle');done.className='lists-check';
+      const done=button('Completar '+task.name,busy(null,()=>taskRecords.toggle(task.id,day,true)),'Check');done.className='lists-check plan-complete';done.setAttribute('aria-pressed','false');
       const title=button(taskText(task),()=>todoEdit(day,task));title.className='cut-task-name lists-entry-text';
       const awards=viewTemplates.node("cut-home-reserve-section-awards");
       for(const rule of task.reserveRewards||task.rewards)reward(awards,rule,true);

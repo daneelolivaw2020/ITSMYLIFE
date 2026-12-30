@@ -51,7 +51,7 @@
 
 .cut-section > summary > progress {
   width: 100%;
-  height: 9px;
+  height: var(--ui-section-progress-height);
   border: 0;
   border-radius: var(--radius-pill);
   overflow: hidden;
@@ -59,11 +59,16 @@
 }
 
 .cut-section progress::-webkit-progress-bar {
-  background: var(--color-panel-light);
+  background: transparent;
   border-radius: var(--radius-pill);
 }
 
 .cut-section progress::-webkit-progress-value {
+  background: var(--cut-color);
+  border-radius: var(--radius-pill);
+}
+
+.cut-section progress::-moz-progress-bar {
   background: var(--cut-color);
   border-radius: var(--radius-pill);
 }
@@ -107,7 +112,7 @@
 
 .cut-purpose {
   font-size: var(--text-sm);
-  margin: 0 0 var(--space-xs);
+  margin: 0 0 var(--space-md);
   font-style: italic;
 }
 
@@ -177,11 +182,14 @@
 }
 
 .cut-reward img {
-  width: 17px;
-  height: 17px;
+  width: var(--reward-avatar-size,var(--size-reward-avatar));
+  height: var(--reward-avatar-size,var(--size-reward-avatar));
   object-fit: cover;
   border-radius: var(--radius-circle);
 }
+
+.cut-reward .reward-momentum { color: var(--color-momentum); }
+.cut-reward .reward-resistance { color: var(--color-resistance); }
 
 .cut-reward svg {
   width: 15px;
@@ -307,16 +315,13 @@
   align-items: center;
   position: relative;
   gap: var(--space-xs);
-  padding-inline: var(--space-sm) var(--space-3xl);
+  padding-inline: var(--space-sm);
 }
 
-.cut-todo {
-  --todo-row-height: 39px;
-}
-
-.cut-todo :is(.cut-divider,.cut-task) {
+:is(.cut-todo,.task-reserve) :is(.cut-divider,.cut-task) {
   box-sizing: border-box;
-  min-height: var(--todo-row-height);
+  min-height: var(--size-task-row);
+  padding-inline: var(--space-sm);
 }
 
 .cut-todo .cut-task {
@@ -328,19 +333,6 @@ body .cut-todo .cut-task[data-done=true] .lists-entry-text {
   color: var(--color-ink);
 }
 
-body .cut-todo .lists-check.plan-complete {
-  width: 23px;
-  height: 23px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-}
-
-body .cut-todo .lists-check.plan-complete svg {
-  width: 23px;
-  height: 23px;
-  flex-shrink: 0;
-}
 
 .cut-divider {
   padding-block: var(--space-2xs);
@@ -378,13 +370,15 @@ body .cut-todo .lists-check.plan-complete svg {
   max-width: 34%;
 }
 
-.cut-todo .ui-sort-handle {
-  inset: 0 1px 0 auto;
+:is(.cut-todo,.task-reserve) :is(.cut-task,.cut-divider) > .ui-sort-handle {
+  position: static;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 100%;
+  width: var(--size-task-action);
+  min-width: var(--size-task-action);
+  min-height: var(--size-task-action);
   padding: 0;
+  flex: none;
   color: var(--color-gray-dark);
 }
 
@@ -494,7 +488,7 @@ body .cut-section-title.cut-todo-tools {
   outline: 2px solid var(--color-accent);
 }
 
-.cut-todo .ui-sort-handle,.cut-manager .ui-sort-handle,.cut-related .ui-sort-handle {
+.cut-manager .ui-sort-handle,.cut-related .ui-sort-handle {
   position: absolute;
   background: transparent;
   border: 0;

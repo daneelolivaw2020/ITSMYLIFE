@@ -56,7 +56,7 @@ body[data-screen="forge"]>main {
   display: grid;
   gap: var(--space-card-gap);
   list-style: none;
-  padding: var(--space-md) var(--space-dialog-inset);
+  padding: var(--space-md);
   margin: 0;
 }
 

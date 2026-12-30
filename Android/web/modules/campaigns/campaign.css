@@ -187,7 +187,12 @@ body[data-screen=campaigns]>main {
 .campaign-edit-row {
   display: flex;
   gap: var(--space-xs);
-  border-bottom: 1px solid var(--color-surface-soft);
+  padding: var(--space-xs) var(--space-sm);
+  margin-block: var(--space-card-gap);
+  background: var(--color-panel-light);
+  border: 0;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-outset);
   align-items: center;
 }
 
@@ -377,8 +382,10 @@ body[data-screen=campaigns]>main {
   gap: var(--space-md);
   padding: var(--space-md) var(--space-xs);
   min-height: 42px;
-  background: var(--color-home-realm-panel);
-  color: white;
+  background: var(--color-panel-light);
+  color: var(--color-ink);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-outset);
   cursor: pointer;
   list-style: none;
 }
@@ -395,7 +402,7 @@ body[data-screen=campaigns]>main {
 
 .campaign-inspector-content {
   padding: var(--space-sm) var(--space-xs);
-  background: var(--color-background);
+  background: var(--color-block-background);
   color: var(--color-panel);
 }
 

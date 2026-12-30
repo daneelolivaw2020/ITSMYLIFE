@@ -110,7 +110,7 @@ try {
         const color=token=>{probe.style.backgroundColor='var('+token+')';return getComputedStyle(probe).backgroundColor;};
         const light=color('--color-panel-light'),dark=color('--color-panel-dark'),block=color('--color-block-background'),message=color('--color-home-messages');
         const root=getComputedStyle(document.documentElement),padding=root.getPropertyValue('--space-block-padding').trim();
-        probe.style.borderRadius='var(--radius-panel)';const radius=getComputedStyle(probe).borderRadius;
+        probe.style.borderRadius='var(--radius-small)';const radius=getComputedStyle(probe).borderRadius;
         probe.style.boxShadow='var(--shadow-outset)';const shadow=getComputedStyle(probe).boxShadow;
         probe.remove();
         const css=el=>getComputedStyle(el);
@@ -125,6 +125,47 @@ try {
       assert(await page.locator('.hud-date').textContent());
       const headersFlat=await page.locator('.cut-section > summary button').evaluateAll(els=>els.length>0&&els.every(el=>getComputedStyle(el).boxShadow==='none'));
       assert(headersFlat,'Iconos de cabecera con relieve');
+      // Real Home controls, using only synthetic records in the disposable context.
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.evaluate(async()=>{
+        const day=cutData.today();
+        for(const kind of ['due','future'])await taskRecords.save(day,{name:'UI test '+kind,description:'',rewards:[],reserve:{kind,...(kind==='due'?{day}:{})}});
+        await cutData.writeEvent('expenses',day,{time:'08:00',description:'UI test',amount:68,necessary:true});
+        await cutData.writeEvent('food-log',day,{time:'08:00',description:'UI test',amount:0});
+        window.dispatchEvent(new Event('gamify-daily-changed'));
+      });
+      await page.waitForFunction(()=>document.querySelector('[data-module="due-tasks"] .cut-task')&&document.querySelector('[data-module="future-tasks"] .cut-task')&&[...document.querySelectorAll('.ui-quick-record-total')].some(el=>el.textContent.includes('68')));
+      const homeDetails=await page.evaluate(()=>{
+        const css=getComputedStyle,probe=document.createElement('div');document.body.append(probe);
+        const color=token=>{probe.style.color='var('+token+')';return css(probe).color;};
+        const green=color('--color-success-soft'),activeGreen=color('--color-momentum'),blue=color('--color-accent'),white=color('--color-white');probe.remove();
+        const opened=[...document.querySelectorAll('.cut-section')].map(el=>[el,el.open]);
+        try{
+          opened.forEach(([el])=>el.open=true);
+          const progress=[...document.querySelectorAll('.cut-section>summary>progress')];
+          const rail=progress.length>0&&progress.every(el=>css(el).height==='12px'&&css(el).padding==='4px'&&css(el).boxShadow.includes('inset'));
+          const row=document.querySelector('.daily-plan-row'),toggle=row.querySelector('.plan-complete'),previous=row.dataset.done,pressed=toggle.getAttribute('aria-pressed');
+          toggle.setAttribute('aria-pressed','false');
+          const empty=css(toggle).borderRadius==='50%'&&css(toggle).boxShadow.includes('inset')&&css(toggle.querySelector('svg')).visibility==='hidden';
+          toggle.setAttribute('aria-pressed','true');row.dataset.done='true';
+          const completed=css(row).backgroundColor===green&&css(toggle).backgroundColor===activeGreen&&css(toggle.querySelector('svg')).color===white&&css(toggle.querySelector('svg')).visibility==='visible'&&toggle.querySelector('svg').querySelector('circle')===null;
+          row.dataset.done=previous;toggle.setAttribute('aria-pressed',pressed);
+          const condition=document.querySelector('.cut-conditions input[type=checkbox]');const original=condition?.checked;
+          if(condition)condition.checked=true;
+          const conditions=Boolean(condition&&css(condition).backgroundColor===blue&&css(condition).color===white&&css(condition).borderRadius==='50%'&&css(condition).boxShadow.includes('inset'));
+          if(condition)condition.checked=original;
+          const rows=['todo','due-tasks','future-tasks'].map(id=>document.querySelector('[data-module="'+id+'"] .cut-task'));
+          const boxes=rows.map(row=>row.getBoundingClientRect());
+          const aligned=boxes.every(box=>box.x===boxes[0].x&&box.width===boxes[0].width)&&rows.every(row=>css(row.querySelector('.ui-sort-handle')).position==='static'&&css(row.querySelector('.lists-check')).boxShadow.includes('inset')&&css(row.querySelector('.lists-check')).width==='20px');
+          const adds=[...document.querySelectorAll('.ui-add-task')],sizes=adds.map(el=>el.getBoundingClientRect());
+          const buttons=adds.length===2&&sizes.every(r=>r.width===sizes[0].width&&r.height===sizes[0].height)&&adds.every(el=>css(el).backgroundImage.includes('linear-gradient')&&css(el).color===white);
+          const totals=[...document.querySelectorAll('.ui-quick-record-total')].map(el=>el.textContent);
+          const dividerHandles=[...document.querySelectorAll('.cut-divider .ui-sort-handle')];const flatHandles=dividerHandles.length>0&&dividerHandles.every(el=>css(el).backgroundColor==='rgba(0, 0, 0, 0)'&&css(el).boxShadow==='none');
+          return {rail,empty,completed,conditions,aligned,buttons,flatHandles,totals:totals.some(s=>s.includes('68.00'))&&totals.includes('1 registro')};
+        }finally{opened.forEach(([el,open])=>el.open=open);}
+      });
+      for(const [role,ok] of Object.entries(homeDetails))assert(ok,'Detalle Home incorrecto: '+role);
+      console.log('Home: progreso inset, objetivos verdes, condiciones azules, listas alineadas, Add Task y totales.');
       const objectives=page.locator('[data-module=objectives]');
       if(!await objectives.evaluate(el=>el.open))await objectives.locator('summary').click();
       await objectives.locator('.plan-edit').first().click();
@@ -139,6 +180,24 @@ try {
       const footerStyles=await page.locator('dialog[open] .cut-footer button').evaluateAll(els=>els.map(el=>({label:el.textContent,gradient:getComputedStyle(el).backgroundImage,shadow:getComputedStyle(el).boxShadow})));
       assert.equal(footerStyles.length,3);assert(footerStyles.every(el=>el.gradient.includes('linear-gradient')&&el.shadow.includes('inset')));assert.equal(new Set(footerStyles.map(el=>el.gradient)).size,3);
       await page.keyboard.press('Escape');
+      await trackerBlock.locator('.tracker-name').first().click();
+      await page.waitForSelector('dialog[open] .ui-record-actions');
+      const trackerDetail=await page.evaluate(()=>{
+        const dialog=document.querySelector('dialog[open]'),css=getComputedStyle,probe=document.createElement('div');document.body.append(probe);
+        const color=token=>{probe.style.color='var('+token+')';return css(probe).color;};
+        const white=color('--color-white'),green=color('--color-momentum'),red=color('--color-resistance');
+        probe.style.borderRadius='var(--radius-control)';const radius=css(probe).borderRadius;probe.remove();
+        const buttons=[...dialog.querySelectorAll('.ui-record-actions button')];
+        const rules=dialog.querySelector('.tracker-editor-rules');
+        if(!rules)return false;
+        const sample=document.createElement('li');rules.append(sample);
+        cutUI.reward(sample,{categoryId:scoreEngine.catalog().categories[0].id,points:3,penalty:2},true);
+        const avatar=sample.querySelector('img'),amount=sample.querySelector('.reward-momentum'),penalty=sample.querySelector('.reward-resistance');
+        const ok=buttons.length>=2&&buttons.every(el=>css(el).width===css(el).height&&css(el).borderRadius===radius&&css(el).backgroundColor===white&&css(el).boxShadow!=='none')&&css(avatar).width==='25px'&&css(avatar).height==='25px'&&css(amount).color===green&&css(penalty).color===red;
+        sample.remove();return ok;
+      });
+      assert(trackerDetail,'Botones o recompensas del editor de tracker');
+      await page.keyboard.press('Escape');
       await page.locator('.hud-action').click();
       assert(await page.locator('#tools-drawer').evaluate(el=>el.open));
       await page.keyboard.press('Escape');
@@ -152,9 +211,67 @@ try {
     if (route==='/board') {
       const titles = await page.locator('.period-realm-title').evaluateAll(items=>items.map(el=>({text:el.textContent,size:parseFloat(getComputedStyle(el).fontSize)})));
       assert.equal(titles.length,5);
+      const board=await page.evaluate(()=>{
+        const probe=document.createElement('div');document.body.append(probe);probe.style.cssText='background:var(--color-panel-light);box-shadow:var(--shadow-outset)';
+        const style=getComputedStyle(probe),light=style.backgroundColor,raised=style.boxShadow;probe.remove();
+        const days=[...document.querySelectorAll('.period-day-label')],rows=[...document.querySelectorAll('.period-category')],heads=[...document.querySelectorAll('.period-realm-toggle')];
+        const cards=rows.concat(heads);
+        return {count:rows.length===27&&days.length===14,raised:cards.every(el=>getComputedStyle(el).backgroundColor===light&&getComputedStyle(el).boxShadow===raised),inset:[...document.querySelectorAll('.period-cell[data-state=none]')].every(el=>getComputedStyle(el).boxShadow.includes('inset')),aligned:rows.every(row=>[...row.querySelectorAll('.period-cell')].every((cell,i)=>Math.abs(cell.getBoundingClientRect().x-days[i].getBoundingClientRect().x)<.5))};
+      });
+      for(const [part,ok] of Object.entries(board))assert(ok,'Gem Board: '+part);
+      await page.locator('.period-realm-toggle').first().click();
+      assert(await page.locator('.period-rows').first().isHidden(),'Reino no colapsa');
+      await page.locator('.period-realm-toggle').first().click();
+      assert(await page.locator('.period-rows').first().isVisible(),'Reino no se expande');
+      console.log('Gem Board: 27 tarjetas, 5 cabeceras, 14 fechas alineadas y casillas inset.');
+
       assert(titles.every(t=>t.text.trim()&&t.size>=10), 'Títulos de reino invisibles tras migrar a rem');
     }
   }
+  // Traverse the real drawer actions, not just hashes, and verify the shared surface roles.
+  const drawerRoutes = {home:'marcador',forge:'forge',lists:'lists',journal:'journal','gem-hunting':'tool',backlog:'tool',display:'display',campaigns:'campaigns',challenges:'challenges',board:'tablero',review:'journal',huawei:'huawei',expenses:'tracker-log','food-log':'tracker-log',help:'documentation',settings:'settings'};
+  const drawerRaised = {forge:'.forge-section-content',journal:'.journal-summary > summary','gem-hunting':'.cut-hunt-category > summary',display:'.display-toggle',review:'.journal-summary > summary',huawei:'.health-reading',help:'.ui-nav-row',settings:'.display-toggle'};
+  for (const [action,screen] of Object.entries(drawerRoutes)) {
+    await page.goto(origin+'#/');
+    await page.locator('.hud-action').click();
+    await page.locator('#tools-drawer[open] [data-action="'+action+'"]').click();
+    await page.waitForFunction(screen=>document.body.dataset.screen===screen && document.querySelector('#main').children.length>0,screen);
+    if(drawerRaised[action]) {
+      const card=page.locator(drawerRaised[action]).first();await card.waitFor();
+      assert(await card.evaluate(el=>{
+        const probe=document.createElement('div');probe.style.backgroundColor='var(--color-panel-light)';probe.style.boxShadow='var(--shadow-outset)';document.body.append(probe);
+        const expected=getComputedStyle(probe), actual=getComputedStyle(el);
+        const matches=actual.backgroundColor===expected.backgroundColor && actual.boxShadow===expected.boxShadow;probe.remove();return matches;
+      }),action+': tarjeta sin superficie compartida');
+    }
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),action+': desborda');
+  }
+  console.log('Drawer: 16 destinos reales, superficies compartidas y sin desbordamiento.');
+  // Check every Forge destination and its principal editor without saving changes.
+  async function forgeCheck(route,selector,click=null){
+    await page.goto(origin+'#'+route);await page.waitForSelector(selector);
+    if(click){await page.locator(click).first().click();await page.waitForSelector('dialog[open]');}
+    const result=await page.evaluate(modal=>{
+      const css=getComputedStyle,scope=modal?[...document.querySelectorAll('dialog[open]')].at(-1):document.querySelector('main');
+      const visible=el=>el.getClientRects().length>0&&!el.closest('[hidden]');
+      const probe=document.createElement('div');probe.style.backgroundColor='var(--color-panel-light)';probe.style.borderRadius='var(--radius-control)';document.body.append(probe);
+      const light=css(probe).backgroundColor,radius=css(probe).borderRadius;probe.remove();
+      const checks=[...scope.querySelectorAll('input[type=checkbox]')].filter(visible);
+      const rows=[...scope.querySelectorAll('.cut-manager-row,.forge-section-content,.ui-nav-row')].filter(visible);
+      return {checks:checks.every(el=>css(el).borderRadius==='50%'&&css(el).boxShadow.includes('inset')&&css(el).width===css(el).height),rows:rows.every(el=>css(el).backgroundColor===light&&css(el).borderRadius===radius&&css(el).boxShadow!=='none'),overflow:document.documentElement.scrollWidth<=innerWidth+1};
+    },Boolean(click));
+    for(const [part,ok]of Object.entries(result))assert(ok,'Forge '+route+': '+part);
+    if(click)await page.keyboard.press('Escape');
+  }
+  await forgeCheck('/forge','.forge-section-content');
+  assert(await page.locator('.forge-section-content>svg:first-child').evaluateAll(els=>els.length===11&&els.every(el=>getComputedStyle(el).boxShadow==='none')));
+  for(const section of ['blocks','objectives','trackers','evolution','template','tree','wins','celebrations','gems']){
+    await forgeCheck('/forge/'+section,'.cut-manager-row');
+    if(section!=='blocks')await forgeCheck('/forge/'+section,'.cut-manager-row','.cut-manager-title');
+  }
+  await forgeCheck('/challenges/forge','.challenge-form','.ui-nav-row');
+  await forgeCheck('/campaigns?edit=1','.campaign-page','button[aria-label="Nueva campaña"]');
+  console.log('Forge: 11 destinos y editores principales, casillas redondas, tarjetas elevadas e iconos planos.');
   await page.goto(origin+'laboratory/index.html');
   await page.waitForFunction(count=>document.querySelectorAll('.lab-swatch').length===count,names.length);
   assert.equal(await page.locator('#lab-status').textContent(),'');

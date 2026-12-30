@@ -2,7 +2,7 @@
 
 // Navigation/presentation descriptors only. No Forge records or second repository.
 window.forgeRegistry=[
-  ['blocks','Blocks','Repeat','Rutinas, casillas, acciones y recompensas.'],
+  ['blocks','Blocks','PanelsTopLeft','Rutinas, casillas, acciones y recompensas.'],
   ['objectives','Objectives','Target','Recompensas iniciales de los seis espacios diarios.'],
   ['campaigns','Campaigns','Map','Diseño y administración de campañas.'],
   ['challenges','Challenges','Flag','Modalidades, instrucciones, premios y sugerencias Donna.'],

@@ -3,7 +3,7 @@ window.cutForge=(()=>{
   const {n,button,icon,field,categories,dialog,submit,close,confirm,showError,group,heading}=cutUI;
   const {list,find,save,store,remove,reorder}=cutData;
   const sections={
-    blocks:['Bloques','cutBlock','Repeat'],trackers:['Trackers','cutTracker','Activity'],
+    blocks:['Bloques','cutBlock','PanelsTopLeft'],trackers:['Trackers','cutTracker','Activity'],
     objectives:['Objetivos · recompensas',null,'Target'],evolution:['Character Evolution',null,'TrendingUp'],
     template:['Universal Evolution Template',null,'Layers'],tree:['Development Tree Manager',null,'GitFork'],
     wins:['Wins Manager',null,'Trophy'],celebrations:['Celebrations',null,'PartyPopper'],gems:['Gemas · umbrales','cutCategory','Gem']

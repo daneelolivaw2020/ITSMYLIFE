@@ -125,7 +125,9 @@ window.cutUI=(()=>{
   function reward(host,rule,negative=false){
     if(!(rule.points||rule.penalty||rule.gold||rule.normal))return;
     const cat=scoreEngine.catalog().categories.find(c=>c.id===rule.categoryId),line=clone('ui-reward');
-    hook(line,'points').textContent=[rule.points?'+'+rule.points:null,negative&&rule.penalty?'-'+rule.penalty:null].filter(Boolean).join(' ');
+    const points=hook(line,'points');
+    if(rule.points)points.append(n('span','reward-momentum','+'+rule.points));
+    if(negative&&rule.penalty){if(rule.points)points.append(' ');points.append(n('span','reward-resistance','-'+rule.penalty));}
     for(const type of [...(rule.normal?['normal']:[]),...(rule.gold?['gold']:[])]){const glyph=gemUI.icon(type);glyph.dataset.gem=type;line.append(glyph);if(type==='gold'&&rule.gold>1)line.append(note('ui-reward-count',String(rule.gold)));}
     if(cat?.avatar){const image=clone('ui-reward-avatar');image.src=cat.avatar;image.alt=cat.name;line.append(image);}
     host.append(line);

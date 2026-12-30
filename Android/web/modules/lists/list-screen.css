@@ -498,22 +498,6 @@ body[data-screen="lists"] #visual-demo-label {
   min-height: 30px;
 }
 
-.lists-entry .lists-check {
-  display: grid;
-  place-items: center;
-  width: 23px;
-  height: 23px;
-  min-height: 23px;
-  border-radius: var(--radius-circle);
-  padding: var(--space-2xs);
-  margin-right: var(--space-2xs);
-}
-
-.lists-entry .lists-check[aria-pressed="true"] {
-  background: transparent;
-  color: var(--color-neutral);
-}
-
 .lists-entry[data-done="true"] .lists-entry-text {
   text-decoration: line-through;
   color: var(--color-neutral);

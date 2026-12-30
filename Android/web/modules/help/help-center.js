@@ -35,7 +35,7 @@ window.helpCenter=(()=>{
   ['Salud y datos','HeartPulse',['salud','respaldo','solucion']]
  ];
  const topicGlyphs={
-  inicio:'House',objetivos:'Target',bloques:'Repeat',trackers:'Activity',tareas:'ListChecks',journal:'NotebookPen',
+  inicio:'House',objetivos:'Target',bloques:'PanelsTopLeft',trackers:'Activity',tareas:'ListChecks',journal:'NotebookPen',
   puntos:'Gauge',gemas:'Gem',fichas:'BookOpen',evolucion:'TrendingUp',arbol:'GitBranch',wins:'Trophy',
   forge:'Anvil',listas:'List',backlog:'Inbox',donna:'MessageCircle','daily-actions':'Zap','due-tasks':'Clock','future-tasks':'CalendarPlus','strategic-todo':'ListChecks',salud:'HeartPulse',respaldo:'Archive',solucion:'Settings'
  };
@@ -102,7 +102,7 @@ window.helpCenter=(()=>{
   if(/Backlog|asunto/i.test(title))return 'backlog';
   if(/regla|recompensa|Forge/i.test(title))return 'forge';
   if(/tarea|To-Do/i.test(title)||glyph==='ListChecks')return 'tareas';
-  if(/rutina|bloque/i.test(title)||glyph==='Repeat')return 'bloques';
+  if(/rutina|bloque/i.test(title)||['Repeat','PanelsTopLeft'].includes(glyph))return 'bloques';
   return null;
  }
  function mount(host){

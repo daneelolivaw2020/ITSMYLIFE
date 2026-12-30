@@ -417,7 +417,7 @@ body[data-screen=marcador] :is(.daily-modules .daily-block,.routine-block)>summa
 
 body[data-screen=marcador] :is(.daily-block,.routine-block)>summary>.daily-progress {
   grid-area: 1 / 3;
-  height: var(--home-header-progress);
+  height: var(--ui-section-progress-height);
   background: var(--color-progress-track);
   border-radius: var(--radius-pill);
   overflow: hidden;

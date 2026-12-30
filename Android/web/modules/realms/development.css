@@ -1,53 +1,9 @@
-body .period-day-grid .period-cell[data-gems=empty] {
-  background: transparent;
-}
-
-body .period-category {
-  border-bottom: 3px solid var(--color-background);
-  --period-columns: var(--home-section-rail-width) 43px minmax(0,1fr) var(--period-matrix);
-}
-
-.period-board {
-  --period-matrix: min(53vw,224px);
-  --period-columns: var(--home-section-rail-width) 43px minmax(0,1fr) var(--period-matrix);
-}
-
-body .period-board .period-avatar-button {
-  width: 43px;
-  height: 43px;
-}
-
-body .period-avatar-button img {
-  width: 39px;
-  height: 39px;
-}
-
-body .period-category-name {
-  font-size: var(--text-xs);
-}
-
-body .period-category-totals .period-total {
-  font-size: var(--text-xs);
-}
-
-body .period-board .period-realm-toggle {
-  height: 38px;
-  background: color-mix(in srgb,var(--realm-fill) 75%,var(--color-panel));
-  border-inline-start: var(--home-section-rail-width) solid var(--realm-fill);
-}
-
-.task-reserve .cut-task {
-  padding-inline-end: var(--space-3xl);
-}
-
-.task-reserve .cut-task-rewards {
-  max-width: 24%;
-}
-
 .dev-overview,.dev-history,.dev-legacy {
-  border-bottom: 1px solid var(--color-border-light);
-  background: var(--color-field);
+  background: var(--color-panel-light);
   color: var(--color-ink);
+  border: 0;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-outset);
 }
 
 .dev-overview>summary,.dev-history>summary,.dev-legacy>summary {

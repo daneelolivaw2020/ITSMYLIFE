@@ -80,12 +80,12 @@
 
 .trackers-body .cut-tracker button.tracker-minus {
   position: absolute;
-  bottom: 2px;
-  left: 2px;
+  bottom: 4px;
+  left: 4px;
   display: grid;
   place-items: center;
-  height: 14px;
-  width: 14px;
+  height: 12px;
+  width: 12px;
   min-height: 0;
   min-width: 0;
   border: 1px solid currentColor;
@@ -173,7 +173,7 @@
   line-height: var(--leading-solid);
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-micro);
+  font-size: var(--text-xs);
   overflow-wrap: anywhere;
 }
 
@@ -202,6 +202,7 @@
 }
 
 .tracker-editor-rules {
+  --reward-avatar-size: var(--size-reward-avatar-detail);
   margin: 0;
   padding: 0;
   list-style: none;

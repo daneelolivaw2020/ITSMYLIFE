@@ -16,8 +16,10 @@ body[data-screen=challenges]>main {
   display: grid;
   gap: var(--space-md);
   padding: var(--space-md);
-  background: var(--color-field);
-  border: 1px solid var(--color-border-light);
+  background: var(--color-panel-light);
+  border: 0;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-outset);
 }
 
 .challenge-form > .ui-action {
