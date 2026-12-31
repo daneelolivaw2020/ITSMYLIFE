@@ -11,8 +11,11 @@
 - Conexiones: id, from, to, type (prerequisite/facilitates/contains/related), group/mode opcionales (AND/OR), levelId opcional. Solo prerequisite bloquea; no se permiten ciclos de prerequisitos o pertenencia.
 - Reward: id, category y un único points/gold/normal (normal:1). También admite type/amount para premios simbólicos/personales.
 - Rewards autorizados se conceden automáticamente al cumplir requisitos de una campaña activa. La activación permite acreditar hoy hechos anteriores, no retrodatarlos. Identificador único campaña/reward. Campaign Score deriva de premios no retirados. Normales atribuidas: máximo una por categoría/día; no incluye gemas causadas indirectamente por el umbral diario.
+- La importación nueva permite elegir Activar al importar (seleccionado por defecto); el mapa de un borrador también ofrece Activar, con confirmación de autorización. Un borrador solo simula y no acredita ni conserva las marcas simuladas.
 - Importar no crea elementos externos. Autoriza reglas, vínculos existentes y rewards en bloque. Las actualizaciones por ID usan las mismas protecciones que el editor; si afectan la evidencia/conquista, se exige revisar el cambio desde el editor. Las aprobaciones afectadas se invalidan. Las posiciones manuales se conservan.
+- Campaign Score se consulta en el encabezado y en Resumen. El desglose por categoría suma los registros campaignAward no retirados: puntos, normales (una por categoría/día) y doradas. Los premios pendientes no aumentan los totales.
 - Posiciones iniciales por camino y profundidad de dependencias; las manuales tienen prioridad.
+- La raíz del mapa es una proyección visual de la campaña (nombre, categoría principal y avance sobre los nodos), no un nodo de ejecución. Su posición manual opcional se guarda en el estado de campaña como rootPosition: {x,y}, no en el JSON de diseño. Se conserva en respaldos de estado y no afecta al progreso ni a las recompensas. Las ramas principales se derivan de paths y nodos de entrada; no añadas prerequisitos ficticios para dibujarlas. Consulta [la guía de autoría](CAMPAIGN_AUTHORING.md) para preparar Sheets y JSON.
 
 ## Ejemplo JSON
 El ejemplo completo de prueba (12 nodos, 3 caminos, 14 conexiones) está en [examples/HEALTH-campana-prueba-v2.json](examples/HEALTH-campana-prueba-v2.json). Es sintético y no contiene registros personales ni datos de ejecución.
@@ -50,3 +53,11 @@ El ejemplo completo de prueba (12 nodos, 3 caminos, 14 conexiones) está en [exa
 - Reemplazar progresivamente la proyección transitoria en memoria por acceso directo al documento canónico cuando resulte útil. El editor específico admite condición numérica y grupos AND/OR independientes.
 - Fortalecer la previsualización de conflictos de importación, pruebas de correcciones de evidencias y navegación de conexiones transversales. Los metadatos de elegibilidad/cooldown de tarjetas siguen siendo informativos.
 - Pulir vista general, mapa y detalle en 411 px. No se ha compilado ni instalado APK, ni publicado GitHub.
+
+## Reversibilidad y controles del mapa
+- Los premios autorizados de campañas activas se retiran automáticamente cuando el nodo o nivel deja de cumplir requisitos, incluyendo dependientes y pasos condicionales. Se recalcula el score general en la jornada original. Si se reconquista, se usa el mismo identificador de premio y fecha de la nueva acreditación. No se duplican premios.
+- La leyenda opcional de una conexión usa el campo existente criterion y no altera sus dependencias. Conectar desde la raíz a una entrada permite nombrar su rama; conectar a otro nodo permite crear una rama nueva sin inventar prerequisitos. Los caminos siguen agrupando nodos para filtrado y distribución.
+- GLS (Good Life Standards) son referencias descriptivas, no reglas de completado. La exportación de estado separado incluye estado, evidencias, posiciones y registros de premios, con checksum; no se importa como diseño ni sustituye al respaldo completo de la app.
+
+## Eliminación explícita y auditoría del JSON
+La lista de campañas y la configuración de raíz permiten eliminar una campaña. El detalle/inspector y Creación → Borrar permiten eliminar un nodo. Ambas operaciones requieren confirmación, retiran registros de premios propios y recalculan el score de las jornadas afectadas; no borran tareas, trackers u otros elementos externos vinculados. Al borrar un nodo se eliminan sus conexiones, reglas, pasos y estado; los requisitos de los restantes se evalúan nuevamente. La previsualización de importación muestra cobertura de los seis campos descriptivos y totales previstos de premios por categoría. Véase CAMPAIGN_AUTHORING.md.

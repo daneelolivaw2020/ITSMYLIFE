@@ -78,16 +78,16 @@ window.bulletJournal=(()=>{
     const gems=Object.entries(balance.categories).filter(([,result])=>result.normal||result.gold)
       .map(([id,c])=>scoreEngine.catalog().categories.find(category=>category.id===id).name+' '+[c.normal?c.normal+' normal':null,c.gold?c.gold+' dorada'+(c.gold>1?'s':''):null].filter(Boolean).join(' / '));
     const tasks=scoreEngine.taskRows(rows,day);
-    const linked=dailyPlan.slots.filter(([id])=>['transformation','task1','task2'].includes(id)).map(([id])=>dailyPlan.recordFor(rows,id,day)?.completed===true);
+    const linked=dailyPlan.slots.filter(([id])=>['transformation','task1','task2'].includes(id)).map(([id,name])=>{const entry=dailyPlan.recordFor(rows,id,day);return {name:entry?.text||name,done:entry?.completed===true};});
     const blocks=routineEngine.projectDay(rows,day);
     const trackers=list(rows,'cutTracker'),recorded=trackers.filter(t=>cutData.values(rows,t,day).recorded);
     const groups=[
-      ['Gemas',gems.join(' · ')||'Sin gemas.'],
-      ["Today's To-Do",(tasks.filter(t=>t.done).length+linked.filter(Boolean).length)+'/'+(tasks.length+linked.length)+' completadas.'],
-      ['Bloques',blocks.map(b=>b.name+' '+b.completed+'/'+b.total+(b.state==='applied'?' Applied':b.state==='denied'?' Denied':'')).join(' · ')||'Sin bloques para esta fecha.'],
-      ['Trackers',recorded.length+'/'+trackers.length+' con registro'+(recorded.length?': '+recorded.map(t=>t.name).join(', '):'.')]
+      ['Gemas',gems.length?gems:['Sin gemas.']],
+      ["Today's To-Do",[(tasks.filter(t=>t.done).length+linked.filter(t=>t.done).length)+'/'+(tasks.length+linked.length)+' completadas.',...[...tasks,...linked].map(t=>(t.done?'✓ ':'○ ')+t.name)]],
+      ['Bloques',blocks.length?blocks.map(b=>b.name+' '+b.completed+'/'+b.total+(b.state==='applied'?' Applied':b.state==='denied'?' Denied':'')):['Sin bloques para esta fecha.']],
+      ['Trackers',[recorded.length+'/'+trackers.length+' con registro',...recorded.map(t=>t.name)]]
     ];
-    for(const [label,text] of groups){const line=viewTemplates.node("bullet-journal-summary-line");viewTemplates.place(line, "bullet-journal-summary-line-append", "append", viewTemplates.node("bullet-journal-summary-summary", { text: label }),viewTemplates.node("bullet-journal-summary-p", { text: text }));viewTemplates.place(body, "bullet-journal-summary-body-append-2", "append", line);}
+    for(const [label,items] of groups){const line=viewTemplates.node("bullet-journal-summary-line"),list=viewTemplates.node("bullet-journal-summary-items");for(const text of items){const item=viewTemplates.node("bullet-journal-summary-item",{text});list.append(item);}viewTemplates.place(line, "bullet-journal-summary-line-append", "append", viewTemplates.node("bullet-journal-summary-summary", {text:label}),list);viewTemplates.place(body, "bullet-journal-summary-body-append-2", "append", line);}
     viewTemplates.place(body, "bullet-journal-summary-body-append-3", "append", objectiveList(rows,day,true),button('Explicar resultados',()=>scoreInsights.show(day)));
     viewTemplates.place(details, "bullet-journal-summary-details-append-2", "append", body);return details;
   }

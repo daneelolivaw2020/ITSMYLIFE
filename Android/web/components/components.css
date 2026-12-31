@@ -948,11 +948,13 @@ body .cut-forge .cut-objective-manager-row .cut-manager-title {
 .cut-objective-defaults {
   display: flex;
   flex: 1;
-  justify-content: flex-end;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
   min-width: 0;
   gap: var(--space-2xs);
 }
+.cut-objective-defaults .cut-reward { flex: none; justify-content: flex-end; margin: 0; }
 
 .cut-objective-manager-row .cut-manager-title>svg:last-child {
   color: var(--color-panel);
@@ -2614,7 +2616,7 @@ body .ui-block-preview .ui-disclosure-head {
 }
 
 /* Superficie elevada común de los elementos interiores de un bloque. */
-body :is(.neu-outset,.period-category,.daily-plan-row,.daily-objectives li,.daily-tracker,.cut-tracker,.cut-tile,.routine-action-row,.routine-actions li,.cut-task,.ui-quick-record,.lists-entry,.lists-row,.cut-manager-row,.daily-admin-row,.journal-entry,.journal-line,.journal-metric,.six-line,.cut-opportunity,.cut-event-row,.challenge-queue-row,.forge-section-content,.ui-nav-row,.display-toggle,.campaign-edit-row,.campaign-node,.health-reading,.sleep-health,.sleep-chart,.ui-reading-copy,.ui-data-scroll,.ui-metrics > div,.ui-score-values > div,.cut-metric,.backup-preview,.help-title,.cut-overview-section) {
+body :is(.neu-outset,.period-category,.daily-plan-row,.daily-objectives li,.daily-tracker,.cut-tracker,.cut-tile,.routine-action-row,.routine-actions li,.cut-task,.ui-quick-record,.lists-entry,.lists-row,.cut-manager-row,.daily-admin-row,.journal-entry,.journal-line,.journal-metric,.six-line,.cut-opportunity,.cut-event-row,.challenge-queue-row,.forge-section-content,.ui-nav-row,.display-toggle,.campaign-edit-row,.health-reading,.sleep-health,.sleep-chart,.ui-reading-copy,.ui-data-scroll,.ui-metrics > div,.ui-score-values > div,.cut-metric,.backup-preview,.help-title,.cut-overview-section) {
   border-radius: var(--radius-small);
   box-shadow: var(--shadow-outset);
 }
@@ -2712,13 +2714,13 @@ body .cut-section .cut-task :is(.plan-complete,.lists-check)[aria-pressed=true] 
   color: var(--color-white);
   box-shadow: var(--shadow-inset-dark);
 }
-body .cut-section .cut-task :is(.plan-complete,.lists-check) {
+body .cut-section .cut-task :is(.plan-complete,.lists-check),body .lists-screen .lists-entry .lists-check {
   width: var(--size-task-completion);
   height: var(--size-task-completion);
   min-width: var(--size-task-completion);
   min-height: var(--size-task-completion);
 }
-body .cut-section .cut-task :is(.plan-complete,.lists-check) svg {
+body .cut-section .cut-task :is(.plan-complete,.lists-check) svg,body .lists-screen .lists-entry .lists-check svg {
   width: var(--size-task-check-glyph);
   height: var(--size-task-check-glyph);
   color: inherit;
@@ -3111,3 +3113,8 @@ body .campaign-body > button.ui-action-quiet {
   border-radius: var(--radius-control);
   box-shadow: var(--shadow-outset);
 }
+
+/* Reversible activation controls in configuration, never archive or delete. */
+body .ui-enable-toggle[aria-pressed=true] { color: var(--color-momentum); }
+body .ui-enable-toggle[aria-pressed=false] { color: var(--color-muted-light); }
+[data-enabled=false] .cut-manager-title { opacity: .58; }

@@ -106,7 +106,7 @@ body[data-screen=marcador] .hud-controls {
 }
 
 :is(.hud-gem-indicator[data-gem-type=normal],.period-total:not(.period-gold),.category-toolbar-total:not(.category-gold),.period-cell[data-state=normal],.category-calendar-day[data-state=normal],.gem-preview-cell[data-match=true]) svg {
-  fill: var(--color-gem-normal);
+  /*fill: var(--color-gem-normal);*/
   stroke: var(--color-ink);
 }
 

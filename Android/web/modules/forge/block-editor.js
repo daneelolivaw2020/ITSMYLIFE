@@ -80,6 +80,7 @@ window.blockEditor=(()=>{
     const row=draft?.data||{id:crypto.randomUUID(),blockId:block.id};
     const form=dialog(draft?'Editar acción':'Nueva acción',{glyph:'SquareCheck'});
     const name=field(form,'Nombre','textarea',row.name);name.required=true;
+    const enabled=field(form,'Acción activa','checkbox',row.enabled!==false);
     const description=field(form,'Descripción','textarea',row.description);
     const read=ruleList(form,row,draft?.rules||[],true);
     const links=viewTemplates.node("block-editor-action-modal-links");viewTemplates.place(links, "block-editor-action-modal-links-append", "append", viewTemplates.node("block-editor-action-modal-summary", { text: row.trackerId?'Tracker vinculado y cierre':'Registro y cierre' }));
@@ -89,7 +90,7 @@ window.blockEditor=(()=>{
     submit(form,'Aceptar',()=>{
       require(name.value.trim(),'Indica el nombre.');
       const {categoryId,rules}=read();
-      const data={...row,key:key('cutAction',row.id),kind:'cutAction',name:name.value.trim(),description:description.value,categoryId,trackerId:tracker.value||null,required:required.checked};
+      const data={...row,key:key('cutAction',row.id),kind:'cutAction',name:name.value.trim(),description:description.value,categoryId,trackerId:tracker.value||null,required:required.checked,enabled:enabled.checked};
       const context=[block,data,...list(rows,'cutTracker')];
       for(const rule of rules){if(!rule.label||rule.label===row.name)rule.label=data.name;cutData.validateRecord(rule,context);}
       save({id:data.id,data,rules});
@@ -118,6 +119,7 @@ window.blockEditor=(()=>{
     };
     section('Bloque','PanelsTopLeft');
     const name=field(form,'Nombre','textarea',row.name);name.required=true;
+    const enabled=field(form,'Bloque activo','checkbox',block.enabled!==false);
     const visual=viewTemplates.node("block-editor-open-visual"),iconField=viewTemplates.node("block-editor-open-icon-field"),swatches=viewTemplates.node("block-editor-open-swatches");
     const choose=button('Elegir icono',()=>{
       const modal=dialog('Icono',{glyph:'Shapes'}),pick=cutUI.iconPicker(modal,glyph,{browse:true});
@@ -130,11 +132,11 @@ window.blockEditor=(()=>{
     const purpose=daily?null:field(form,'Propósito','textarea',row.purpose),help=field(form,'Ayuda','textarea',row.help);
     const rulesFor=(type,id)=>list(original,'cutRule').filter(r=>r.sourceType===type&&r.sourceId===id);
     const conditions=(row.conditions||[]).map(x=>({...x}));
-    const actions=list(original,'cutAction').map(data=>({id:data.id,data,rules:rulesFor('action',data.id)}));
+    const actions=list(original,'cutAction').map(data=>({id:data.id,data:structuredClone(data),rules:structuredClone(rulesFor('action',data.id))}));
     function paint(){
       viewTemplates.place(choose, "block-editor-paint-content-replace-children", "replaceChildren", icon(glyph),viewTemplates.node("block-editor-paint-span", { text: glyph }),icon('ChevronDown'));
       preview.replaceChildren();
-      components.disclosure(preview,{title:name.value||'Bloque',glyph,color:color.value,done:0,total:actions.length,settings:()=>{},help:()=>{}});
+      components.disclosure(preview,{title:name.value||'Bloque',glyph,color:color.value,done:0,total:actions.filter(a=>a.data.enabled!==false).length,settings:()=>{},help:()=>{}});
     }
     function changed(){dirty=true;paint();}
     color.oninput=()=>hex.value=color.value.toUpperCase();hex.oninput=()=>{if(hex.validity.valid)color.value=hex.value;};form.oninput=changed;
@@ -154,10 +156,10 @@ window.blockEditor=(()=>{
         for(const item of items){
           const line=viewTemplates.node("block-editor-draw-line"),label=isAction?item.data.name:item.label;
           if(isAction){
-            const b=button(label,()=>edit(item));b.className='cut-manager-title';
+            const b=button(label,()=>edit(item));b.className='cut-manager-title';line.dataset.enabled=String(item.data.enabled!==false);
             viewTemplates.place(b, "block-editor-draw-content-replace-children", "replaceChildren", viewTemplates.node("block-editor-draw-ui-action-name", { text: label }));
             for(const r of item.rules.filter(r=>r.active))cutUI.reward(b,r,true);
-            viewTemplates.place(line, "block-editor-draw-line-append", "append", b);
+            viewTemplates.place(line, "block-editor-draw-line-append", "append", b);const toggle=button((item.data.enabled===false?'Activar ':'Desactivar ')+label,()=>{item.data={...item.data,enabled:item.data.enabled===false};draw();changed();},item.data.enabled===false?'Circle':'CheckCircle');toggle.classList.add('ui-enable-toggle');toggle.setAttribute('aria-pressed',String(item.data.enabled!==false));line.append(toggle);
           }else{
             const input=field(line,'Condición','textarea',item.label);input.required=true;input.parentElement.firstChild.remove();input.oninput=()=>item.label=input.value;
           }
@@ -177,7 +179,7 @@ window.blockEditor=(()=>{
     if(!daily)section('Block Reward','Gift');
     const read=daily?null:ruleList(form,block,rulesFor('block',block.id));
     const footer=submit(form,'Guardar bloque',async()=>{
-      const data={...block,kind:'cutBlock',key:key('cutBlock',block.id),name:name.value.trim(),icon:glyph,color:color.value,help:help.value,conditions};
+      const data={...block,kind:'cutBlock',key:key('cutBlock',block.id),name:name.value.trim(),icon:glyph,color:color.value,help:help.value,conditions,enabled:enabled.checked};
       if(purpose)data.purpose=purpose.value;
       const after=[data,...actions.flatMap(({data,rules},order)=>[{...data,order},...rules])];
       if(read)for(const rule of read().rules)after.push({...rule,label:!rule.label||rule.label===row.name?data.name:rule.label});

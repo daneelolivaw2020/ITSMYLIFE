@@ -1,7 +1,7 @@
 {
   "schema": "itsmylife.campaign.v2",
   "id": "demo-health-v2-2027",
-  "name": "HEALTH · Campaña de prueba",
+  "name": "HEALTH",
   "period": {
     "start": "2026-12-30",
     "end": "2027-12-31"
@@ -72,7 +72,13 @@
           "context": "Casa",
           "destination": "Today To Do"
         }
-      ]
+      ],
+      "position": {
+        "x": 0,
+        "y": 0,
+        "width": 150,
+        "height": 126
+      }
     },
     {
       "id": "N02",
@@ -107,7 +113,13 @@
           "category": "07",
           "points": 3
         }
-      ]
+      ],
+      "position": {
+        "x": 185,
+        "y": -70,
+        "width": 150,
+        "height": 126
+      }
     },
     {
       "id": "N03",
@@ -127,7 +139,13 @@
           "category": "08",
           "points": 2
         }
-      ]
+      ],
+      "position": {
+        "x": 185,
+        "y": 70,
+        "width": 150,
+        "height": 126
+      }
     },
     {
       "id": "N04",
@@ -153,7 +171,13 @@
           "category": "07",
           "points": 5
         }
-      ]
+      ],
+      "position": {
+        "x": 370,
+        "y": 0,
+        "width": 150,
+        "height": 126
+      }
     },
     {
       "id": "N05",
@@ -183,7 +207,13 @@
           "category": "12",
           "points": 3
         }
-      ]
+      ],
+      "position": {
+        "x": 0,
+        "y": 245,
+        "width": 150,
+        "height": 126
+      }
     },
     {
       "id": "N06",
@@ -203,7 +233,13 @@
           "category": "02",
           "points": 2
         }
-      ]
+      ],
+      "position": {
+        "x": 185,
+        "y": 175,
+        "width": 150,
+        "height": 126
+      }
     },
     {
       "id": "N07",
@@ -224,7 +260,13 @@
           "category": "16",
           "points": 2
         }
-      ]
+      ],
+      "position": {
+        "x": 185,
+        "y": 315,
+        "width": 150,
+        "height": 126
+      }
     },
     {
       "id": "N08",
@@ -249,7 +291,13 @@
           "category": "02",
           "normal": 1
         }
-      ]
+      ],
+      "position": {
+        "x": 370,
+        "y": 245,
+        "width": 150,
+        "height": 126
+      }
     },
     {
       "id": "N09",
@@ -294,7 +342,13 @@
           "effort": "Bajo",
           "destination": "Today To Do"
         }
-      ]
+      ],
+      "position": {
+        "x": 0,
+        "y": 490,
+        "width": 150,
+        "height": 126
+      }
     },
     {
       "id": "N10",
@@ -319,7 +373,13 @@
           "category": "03",
           "normal": 1
         }
-      ]
+      ],
+      "position": {
+        "x": 185,
+        "y": 490,
+        "width": 150,
+        "height": 126
+      }
     },
     {
       "id": "N11",
@@ -354,7 +414,13 @@
           "category": "03",
           "gold": 1
         }
-      ]
+      ],
+      "position": {
+        "x": 370,
+        "y": 490,
+        "width": 150,
+        "height": 126
+      }
     },
     {
       "id": "N12",
@@ -381,7 +447,13 @@
           "category": "03",
           "points": 5
         }
-      ]
+      ],
+      "position": {
+        "x": 555,
+        "y": 245,
+        "width": 150,
+        "height": 126
+      }
     }
   ],
   "connections": [

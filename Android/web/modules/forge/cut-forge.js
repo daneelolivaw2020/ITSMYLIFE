@@ -170,10 +170,10 @@ window.cutForge=(()=>{
           const title=line.firstChild;
           if(section==='blocks'){
             line.style.setProperty('--block-ink',row.color);line.classList.add('ui-block-item');
-            const count=list(rows,'cutAction').filter(a=>a.blockId===row.id).length;
-            viewTemplates.place(title, "cut-forge-refresh-content-append-2", "append", viewTemplates.node("cut-forge-refresh-small-2", { text: count+(count===1?' acción':' acciones') }));
+            const actions=list(rows,'cutAction').filter(a=>a.blockId===row.id),count=actions.filter(a=>a.enabled!==false).length;line.dataset.enabled=String(row.enabled!==false);
+            viewTemplates.place(title, "cut-forge-refresh-content-append-2", "append", viewTemplates.node("cut-forge-refresh-small-2", { text: (row.enabled===false?'Inactivo · ':'')+count+'/'+actions.length+' activas' }));
           }
-          title.prepend(icon(row.icon));
+          title.prepend(icon(row.icon));if(section==='blocks'){const toggle=button((row.enabled===false?'Activar ':'Desactivar ')+row.name,async()=>{await scoreEngine.changeConfiguration(all=>{const live=cutData.find(all,'cutBlock',row.id);if(!live)throw Error('Bloque no disponible');return {put:[{...live,enabled:live.enabled===false}]};});await refresh();},row.enabled===false?'Circle':'CheckCircle');toggle.classList.add('ui-enable-toggle');toggle.setAttribute('aria-pressed',String(row.enabled!==false));line.append(toggle);}
         }
         if(section==='gems'){line.firstChild.prepend(components.avatar(row.id));viewTemplates.place(line, "cut-forge-refresh-content-append-3", "append", viewTemplates.node("cut-forge-refresh-small-3", { text: 'Umbral '+row.threshold }));continue;}
         line.append(button('Eliminar '+row.name,()=>section==='blocks'?blockEditor.erase(panel,row,rows,refresh):confirm('Eliminar '+row.name,'Se retira de la configuración vigente.',async()=>{

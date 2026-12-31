@@ -160,13 +160,7 @@
     <template data-slot="undo-button" data-place="campaign-screen-map-tools-append-2:0" data-order="58"></template>
     <template data-slot="button-nuevo-camino" data-place="campaign-screen-map-tools-append-2:1" data-order="59"></template>
   </div>
-  <div data-view="campaign-screen-map-paths" data-place="campaign-screen-map-content-append-2:1" data-order="60" class="campaign-paths">
-    <template data-slot="all" data-place="campaign-screen-map-paths-append:0" data-order="61"></template>
-    <template data-slot="b" data-place="campaign-screen-map-paths-append-2:0" data-order="62"></template>
-    <template data-slot="button" data-place="campaign-screen-map-paths-append-3:0" data-order="63"></template>
-    <template data-slot="button-editar-camino-seleccionado" data-place="campaign-screen-map-paths-append-4:0" data-order="64"></template>
-  </div>
-  <div data-view="campaign-screen-map-selection" data-place="campaign-screen-map-content-append-2:2" data-order="65" class="campaign-selection">
+  <div data-view="campaign-screen-map-selection" data-place="campaign-screen-map-content-append-2:1" data-order="65" class="campaign-selection">
     <strong data-view="campaign-screen-draw-selection-label" data-place="campaign-screen-map-selection-append:0" data-order="66"></strong>
     <template data-slot="button-editar-nodo" data-place="campaign-screen-map-selection-append-2:0" data-order="67"></template>
     <template data-slot="button-a-adir-conectado" data-place="campaign-screen-map-selection-append-2:1" data-order="68"></template>
@@ -174,8 +168,8 @@
     <template data-slot="button-duplicar-nodo" data-place="campaign-screen-map-selection-append-2:3" data-order="70"></template>
     <template data-slot="button-eliminar-nodo" data-place="campaign-screen-map-selection-append-2:4" data-order="71"></template>
   </div>
-  <p data-view="campaign-screen-map-hint" data-place="campaign-screen-map-content-append-2:3" data-order="72" class="campaign-map-hint"></p>
-  <div data-view="campaign-screen-map-viewport" data-place="campaign-screen-map-content-append-2:4" data-order="73" class="campaign-viewport">
+  <p data-view="campaign-screen-map-hint" data-place="campaign-screen-map-content-append-2:2" data-order="72" class="campaign-map-hint"></p>
+  <div data-view="campaign-screen-map-viewport" data-place="campaign-screen-map-content-append-2:3" data-order="73" class="campaign-viewport">
     <div data-view="campaign-screen-map-world" data-place="campaign-screen-map-viewport-append:0" data-order="74" class="campaign-world">
       <div data-view="campaign-screen-paint-group" data-place="campaign-screen-map-world-append:0" data-order="75" class="campaign-path-box"></div>
       <template data-slot="svg" data-place="campaign-screen-map-world-append-2:0" data-order="76"></template>
@@ -202,16 +196,41 @@
 <template id="campaign-screen-draw-content-append-2" data-view-template>
   <div data-view="campaign-screen-draw-summary" data-place="campaign-screen-draw-content-append-2:0" data-order="84" class="campaign-summary">
     <strong data-view="campaign-screen-draw-strong" data-place="campaign-screen-draw-summary-append:0" data-order="85"></strong>
-    <template data-slot="button" data-place="campaign-screen-draw-summary-append:1" data-order="86"></template>
-    <template data-slot="button-configuraci-n" data-place="campaign-screen-draw-summary-append:2" data-order="87"></template>
-    <template data-slot="button-tarjetas" data-place="campaign-screen-draw-summary-append:3" data-order="88"></template>
+    <template data-slot="button-resumen" data-place="campaign-screen-draw-summary-append:1" data-order="87"></template>
+    <template data-slot="button-tarjetas" data-place="campaign-screen-draw-summary-append:2" data-order="89"></template>
   </div>
 </template>
 
 <template id="campaign-extra" data-view-template>
-  <section data-view="campaign-overview" class="campaign-overview"><div class="campaign-overview-paths"></div></section>
-  <details data-view="campaign-score-summary" class="campaign-score-summary"><summary></summary><div class="campaign-score-categories"></div></details>
-  <div data-view="campaign-score-category" class="campaign-score-category"></div>
+  <section data-view="campaign-overview" class="campaign-overview"><div class="campaign-overview-total"><strong></strong><progress aria-label="Progreso general"></progress></div><div class="campaign-overview-paths"></div></section>
+  <progress data-view="campaign-overview-progress" class="campaign-overview-progress" aria-label="Avance del camino"></progress>
+  <button type="button" data-view="campaign-score-summary" class="campaign-score-summary"></button>
+  <select data-view="campaign-filter-select"></select>
+  <span data-view="campaign-score-values" class="campaign-score-values"></span>
+  <span data-view="campaign-score-value" class="campaign-score-value"></span>
+  <section data-view="campaign-score-panel" class="campaign-score-panel">
+    <div class="campaign-score-total"><strong>Total obtenido</strong></div>
+    <div class="campaign-score-table-header"><span>Categoría</span><span>Puntos</span><span>Normales</span><span>Doradas</span></div>
+    <div class="campaign-score-categories"></div>
+    <small class="campaign-score-note">Solo recompensas acreditadas por esta campaña.</small>
+  </section>
+  <div data-view="campaign-score-category" class="campaign-score-category"><span class="campaign-score-name"></span></div>
+  <button type="button" data-view="campaign-root-node" class="campaign-root-node"><span class="campaign-root-ring"><span class="campaign-root-percent"></span></span><strong></strong><small></small></button>
+  <span data-view="campaign-node-gems" class="campaign-node-gems"></span>
+  <span data-view="campaign-node-gem" class="campaign-node-gem"></span>
+  <span data-view="campaign-node-face" class="campaign-node-face"></span>
+  <span data-view="campaign-node-type-label" class="campaign-node-type-label"></span>
+  <span data-view="campaign-node-state-mark" class="campaign-node-state-mark"></span>
   <span data-view="campaign-node-ring" class="campaign-node-ring"></span>
+  <span data-view="campaign-node-percent" class="campaign-node-percent"></span>
+  <span data-view="campaign-node-check" class="campaign-node-check"></span>
+  <span data-view="campaign-node-avatars" class="campaign-node-avatars"></span>
+  <div data-view="campaign-detail-hero" class="campaign-detail-hero"><div class="campaign-detail-meta"><div class="campaign-detail-categories"></div></div></div>
+  <h3 data-view="campaign-detail-section" class="campaign-detail-section"></h3>
   <span data-view="campaign-reward-badge" class="campaign-reward-badge"></span>
 </template>
+
+<template id="campaign-node-extra" data-view-template><details data-view="campaign-node-extra" class="campaign-node-extra"><summary>Información adicional</summary><div class="campaign-node-extra-body"></div></details></template>
+<template id="campaign-node-extra-item" data-view-template><div data-view="campaign-node-extra-item" class="campaign-node-extra-item"><strong></strong><p></p></div></template>
+
+<template id="campaign-list-row" data-view-template><div data-view="campaign-list-row" class="campaign-list-row"></div></template>

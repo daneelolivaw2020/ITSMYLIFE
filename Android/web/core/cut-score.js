@@ -30,6 +30,7 @@ window.scoreEngine = (() => {
     return Boolean(from&&day>=from&&day>=meta.day&&day<asOf);
   }
   function occurrence(rows,ref,day,asOf=today(),rule=null){
+    const parent=find(rows,'cutBlock',ref.blockId);if(!applies(ref,day)||!parent||!applies(parent,day))return {value:undefined,deferred:false};
     const tracker=ref.trackerId&&find(rows,'cutTracker',ref.trackerId);
     if(tracker?.mode==='time'){
       const {value}=values(rows,tracker,day);
@@ -41,7 +42,7 @@ window.scoreEngine = (() => {
   }
   function blockView(rows,block,day,asOf=today(),refs=list(rows,'cutAction')){
     const record=fact(rows,'cutBlockDay',block.id,day);
-    const actions=refs.filter(r=>r.blockId===block.id).map(ref=>{
+    const actions=refs.filter(r=>r.blockId===block.id&&applies(r,day)).map(ref=>{
       const result=occurrence(rows,ref,day,asOf);
       return {...ref,name:ref.name,description:ref.description||'',value:result.value,deferred:result.deferred,done:result.value===true,recorded:result.value!==undefined,available:true,sourceType:ref.trackerId?'tracker':'basic'};
     });

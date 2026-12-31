@@ -9,7 +9,7 @@ window.routineEngine=(()=>{
     require(cutData.validDay(day)&&day<=today()&&[null,true,false].includes(value),'Fecha o estado inválido');
     return scoreEngine.mutate(day,async()=>{
       const rows=scoreHistory.forDay(await store.readAll(),day),ref=find(rows,'cutAction',id);
-      require(ref,'Acción inexistente');
+      require(ref&&applies(ref,day),'Acción inexistente o desactivada');
       const block=find(rows,'cutBlock',ref.blockId);
       require(block&&applies(block,day),'Acción fuera del bloque programado');
       if(ref.trackerId){

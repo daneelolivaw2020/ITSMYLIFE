@@ -96,6 +96,15 @@
   --color-home-badge: var(--color-resistance);
   /*--color-home-badge: #C92139;*/
   --color-home-objectives: var(--color-accent);
+  /* Campaign node types (state colors override these). */
+  --color-campaign-action: #0063C4;
+  --color-campaign-checklist: #7138C7;
+  --color-campaign-milestone: #D68100;
+  --color-campaign-tracker: #007C91;
+  --color-campaign-learning: #B62682;
+  --color-campaign-awareness: #217D63;
+  --color-campaign-skill: #CC4F29;
+  --color-campaign-improvement: #5366A7;
   --color-home-trackers: #5D24DD;
   --color-home-routine: #00CB9F;
   --color-home-messages: #AEDBA4;

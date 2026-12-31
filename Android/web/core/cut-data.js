@@ -41,6 +41,7 @@ window.cutData = (() => {
     return null;
   }
   function applies(row,day){
+    if(['cutBlock','cutAction'].includes(row.kind)&&row.enabled===false)return false;
     if(row.recurrence==='date'||row.frequency==='date')return row.date===day;
     if(row.recurrence==='weekdays'||row.frequency==='weekdays')return row.weekdays?.includes(new Date(day+'T12:00:00Z').getUTCDay())??false;
     return true;
@@ -62,6 +63,7 @@ window.cutData = (() => {
     if(['cutBlock','cutTracker'].includes(row.kind))require(text(row.name)&&Array.isArray(lucide[row.icon]),'Escribe un nombre y elige un icono Lucide');
     if(row.kind==='cutTracker')require(modes.includes(row.mode)&&['positive','negative'].includes(row.nature)&&validCategory(row.categoryId)&&number(row.step)&&row.step>0,'Tracker inválido');
     if(row.kind==='cutTracker'&&row.legacyBooleanThrough!==undefined)require(validDay(row.legacyBooleanThrough),'Fecha de cambio de tracker inválida');
+    if(['cutBlock','cutAction'].includes(row.kind))require(row.enabled===undefined||typeof row.enabled==='boolean','Activación inválida');
     if(row.kind==='cutBlock'){
       require(/^#[a-fA-F0-9]{6}$/.test(row.color)&&Array.isArray(row.conditions)&&new Set(row.conditions.map(c=>c.id)).size===row.conditions.length&&row.conditions.every(c=>validId(c.id)&&text(c.label)),'Condiciones o color inválidos');
     }

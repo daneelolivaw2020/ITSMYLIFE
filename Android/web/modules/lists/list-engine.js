@@ -41,11 +41,11 @@ window.listEngine=(()=>{
      const existing=data.id?rows.find(r=>r.key==='list-entry:'+data.id):null;if(data.id&&(!existing||existing.listId!==listId))throw new Error('Entrada no disponible en esta lista');
      const entryId=existing?.id||crypto.randomUUID(),now=new Date().toISOString();
      const row={key:'list-entry:'+entryId,id:entryId,kind:'listEntry',listId,title:String(data.title||'').trim(),body:String(data.body||''),order:existing?.order??rows.filter(r=>r.kind==='listEntry'&&r.listId===listId).length,active:existing?.active??true,createdAt:existing?.createdAt||now,updatedAt:now};
-     if(existing&&Object.hasOwn(existing,'done'))row.done=existing.done;else if(list.mode==='checklist')row.done=false;
+     if(existing&&Object.hasOwn(existing,'done'))row.done=existing.done;else row.done=false;
      validateRecord(row,[...rows,row]);return {put:[row],result:row};});notify();return result;
  }
  async function archive(kind,entityId,active){if(!['list','listEntry'].includes(kind)||typeof active!=='boolean')throw new Error('Estado inválido');await store.change(rows=>{const row=rows.find(r=>r.kind===kind&&r.id===entityId);if(!row)throw new Error('Registro no disponible');const next={...row,active,updatedAt:new Date().toISOString()};validateRecord(next,rows);return {put:[next]};});notify();}
- async function toggle(entryId){await store.change(rows=>{const entry=rows.find(r=>r.kind==='listEntry'&&r.id===entryId),list=rows.find(r=>r.kind==='list'&&r.id===entry?.listId);if(!entry?.active||!list?.active||list.mode!=='checklist')throw new Error('Solo se marcan entradas activas de checklist');return {put:[{...entry,done:!entry.done,updatedAt:new Date().toISOString()}]};});notify();}
+ async function toggle(entryId){await store.change(rows=>{const entry=rows.find(r=>r.kind==='listEntry'&&r.id===entryId),list=rows.find(r=>r.kind==='list'&&r.id===entry?.listId);if(!entry?.active||!list?.active)throw new Error('Solo se marcan entradas activas');return {put:[{...entry,done:!entry.done,updatedAt:new Date().toISOString()}]};});notify();}
  async function move(listId,direction){if(![-1,1].includes(direction))throw new Error('Dirección inválida');await store.change(rows=>{const sorted=ordered(rows.filter(r=>r.kind==='list')),index=sorted.findIndex(r=>r.id===listId),other=index+direction;if(index<0||other<0||other>=sorted.length)return {};[sorted[index],sorted[other]]=[sorted[other],sorted[index]];return {put:sorted.map((row,order)=>({...row,order}))};});notify();}
  async function reorder(kind,identity,targetId,after=false){if(!['list','listEntry'].includes(kind))throw new Error('Tipo de orden inválido');await store.change(rows=>{const source=rows.find(r=>r.kind===kind&&r.id===identity),target=rows.find(r=>r.kind===kind&&r.id===targetId);if(!source||!target||kind==='listEntry'&&source.listId!==target.listId)throw new Error('Destino de orden inválido');if(identity===targetId)return {};const sorted=ordered(rows.filter(r=>r.kind===kind&&(kind!=='listEntry'||r.listId===source.listId))).filter(r=>r.id!==identity),index=sorted.findIndex(r=>r.id===targetId);sorted.splice(index+(after?1:0),0,source);return {put:sorted.map((row,order)=>({...row,order}))};});notify();}
  async function removeEntry(listId,identity){const record=await store.change(rows=>{const row=rows.find(r=>r.kind==='listEntry'&&r.id===identity&&r.listId===listId);if(!row)throw new Error('Entrada no disponible');return {remove:[row.key],result:row};});notify();return record;}
@@ -54,7 +54,7 @@ window.listEngine=(()=>{
  async function previewDelete(identity){return deletionPlan(await store.readAll(),identity);}
  function clearPlan(rows,id,completed){
   const list=rows.find(r=>r.kind==='list'&&r.id===id);
-  if(!list?.active||completed&&list.mode!=='checklist')throw Error('La operación no aplica a esta lista');
+  if(!list?.active)throw Error('La operación no aplica a esta lista');
   const keys=rows.filter(r=>r.kind==='listEntry'&&r.listId===id&&(!completed||r.done===true)).map(r=>r.key).sort();
   return {id,completed,name:list.name,keys};
  }

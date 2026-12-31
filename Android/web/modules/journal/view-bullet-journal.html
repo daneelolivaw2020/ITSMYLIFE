@@ -19,7 +19,7 @@
       </span>
       <details data-view="bullet-journal-summary-line" data-place="bullet-journal-summary-body-append-2:0" data-order="10" class="journal-metric">
         <summary data-view="bullet-journal-summary-summary" data-place="bullet-journal-summary-line-append:0" data-order="11"></summary>
-        <p data-view="bullet-journal-summary-p" data-place="bullet-journal-summary-line-append:1" data-order="12"></p>
+        <ul data-view="bullet-journal-summary-items" data-place="bullet-journal-summary-line-append:1" data-order="12" class="journal-metric-items"></ul>
       </details>
       <template data-slot="objective-list" data-place="bullet-journal-summary-body-append-3:0" data-order="13"></template>
       <template data-slot="button-explicar-resultados" data-place="bullet-journal-summary-body-append-3:1" data-order="14"></template>
@@ -126,3 +126,5 @@
     <div data-view="bullet-journal-mount-body" data-place="bullet-journal-mount-root-append:2" data-order="59" class="journal-body"></div>
   </section>
 </template>
+
+<template id="bullet-journal-summary-item" data-view-template><li data-view="bullet-journal-summary-item"></li></template>
