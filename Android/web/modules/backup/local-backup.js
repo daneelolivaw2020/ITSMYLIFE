@@ -100,7 +100,66 @@ window.localBackup=(()=>{
    await scoreEngine.reconcile();
    dailyEngine.notifyChanged('restored');return {restored:plan.recordCount};
  }
- return {create,preview,restore,limit:LIMIT,compatibility};
+ // Keep definitions, not the evidence that earned progress. No old score policy is retained.
+ const structuralKinds=new Set(['cutBlock','cutAction','cutTracker','cutRule','cutCategory','cutEvolution','cutEvolutionTemplate','developmentBranch','developmentNode','section','list','listMeta','listTombstone','challengeConfig','huaweiGoal']);
+ function resetRecords(rows,day){
+   validateRecords(rows);
+   const campaigns=campaignData.designs(rows);
+   const linkedTasks=new Set(rows.filter(r=>r.kind==='developmentNode'&&r.type==='task').map(r=>r.ref));
+   for(const {design} of campaigns){
+     for(const b of design.bindings)if(b.sourceType==='task')linkedTasks.add(b.sourceId);
+     const encoded=JSON.stringify(design);
+     for(const m of encoded.matchAll(/task:([a-zA-Z0-9_-]+)/g))linkedTasks.add(m[1]);
+   }
+   const put=[];
+   for(const row of rows){
+     if(structuralKinds.has(row.kind))put.push(structuredClone(row));
+     else if(row.kind==='cutMeta'){
+       const meta={...row,day,closureFrom:day,taskWorkflowFrom:day};
+       delete meta.closedThrough;
+       put.push(meta);
+     }else if(row.kind==='sleepMeta'){
+       put.push({...row,syncedAt:null,summary:null});
+     }else if(row.kind==='cutTask'&&!row.deleted&&(row.scope!=='single'||linkedTasks.has(row.id)||linkedTasks.has(row.key))){
+       const task={...row,done:false,moves:[],day:null};
+       for(const key of ['completedAt','completedDay','completionRewards','reserveRewards','resolvedReserve','reserve','through','hiddenToday','objectiveOrigin','optionalChallenge','challengeId','commitments','days'])delete task[key];
+       if(task.scope==='strategic')task.days=[];
+       if(task.scope==='permanent')task.from=day;
+       if(task.scope==='single')task.reserve={kind:'future'};
+       put.push(task);
+     }else if(row.kind==='campaignDesign'){
+       put.push(structuredClone(row));
+       const old=campaignData.state(rows,row.id),fresh=campaignData.blankState(row.id);
+       for(const key of ['layout','rootPosition','approvedRules','approvedBindings','approvedRewards','share'])if(has(old,key))fresh[key]=structuredClone(old[key]);
+       put.push(fresh);
+     }
+   }
+   validateRecords(put);
+   return put;
+ }
+ async function previewReset(){
+   const rows=await categoryRepository.daily.readAll(),day=cutData.today(),put=resetRecords(rows,day);
+   const keep=new Set(put.map(r=>r.key));
+   const removed=rows.filter(r=>!keep.has(r.key)).length;
+   const changed=rows.filter(r=>keep.has(r.key)&&stable(r)!==stable(put.find(p=>p.key===r.key))).length;
+   return {day,expectedCurrentHash:await digest(rows),removed,changed,retained:put.length};
+ }
+ async function reset(plan){
+   if(!plan||plan.day!==cutData.today())fail('Prepara de nuevo el reinicio.');
+   const rows=await categoryRepository.daily.readAll();
+   if(await digest(rows)!==plan.expectedCurrentHash)fail('Los datos cambiaron. Prepara de nuevo el reinicio.');
+   const put=resetRecords(rows,plan.day),expected=stable(rows);
+   await categoryRepository.daily.change(current=>{
+     if(stable(current)!==expected)fail('Los datos cambiaron. No se borró nada.');
+     return {remove:current.map(r=>r.key),put};
+   });
+   await characterEvolution.ensure(scoreEngine.catalog());
+   characterEvolution.applyAvatars(scoreEngine.catalog(),await categoryRepository.daily.readAll());
+   await scoreEngine.reconcile();
+   dailyEngine.notifyChanged('restored');
+   return {removed:plan.removed,retained:put.length};
+ }
+ return {create,preview,restore,previewReset,reset,limit:LIMIT,compatibility};
 })();
 
 window.localBackupFiles=(()=>{

@@ -38,3 +38,21 @@
     <p data-view="backup-screen-mount-backup-muted-3" data-place="backup-screen-mount-root-append-6:4" data-order="26" class="backup-muted"></p>
   </section>
 </template>
+
+<template id="backup-reset-panel">
+  <section class="backup-reset">
+    <h2>Reiniciar datos de uso</h2>
+    <p>Elimina la actividad, el historial, los puntos, gemas y avances, sin borrar bloques, condiciones, trackers, reglas, campañas ni sus mapas.</p>
+    <p class="backup-muted">Las campañas quedarán en borrador. Se conservan las listas vacías, tareas permanentes, estratégicas y vinculadas; las demás tareas y notas se eliminan. No se crea un respaldo.</p>
+    <button type="button" data-hook="prepare">Preparar reinicio</button>
+    <div data-hook="confirmation" hidden>
+      <p data-hook="summary" role="status"></p>
+      <label>Escribe REINICIAR para confirmar el borrado definitivo:
+        <input type="text" data-hook="word" autocomplete="off" spellcheck="false">
+      </label>
+      <button type="button" data-hook="execute" disabled>Reiniciar datos definitivamente</button>
+      <button type="button" data-hook="cancel">Cancelar</button>
+    </div>
+    <p data-hook="status" role="status"></p>
+  </section>
+</template>

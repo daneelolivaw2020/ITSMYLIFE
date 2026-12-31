@@ -95,3 +95,17 @@ body[data-screen="backup"]>main {
   opacity: .55;
   cursor: default;
 }
+
+.backup-reset {
+  margin: var(--space-lg);
+}
+.backup-reset button, .backup-reset input {
+  display: block;
+  width: 100%;
+  margin: var(--space-md) 0;
+}
+.backup-reset [data-hook="execute"] {
+  background: var(--color-resistance);
+  color: white;
+  border-radius: var(--radius-control);
+}

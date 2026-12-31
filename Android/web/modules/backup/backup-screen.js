@@ -42,7 +42,34 @@ window.backupScreen=(()=>{
      finally{busy=false;pick.disabled=false;}
    };
    restore.onclick=async()=>{if(busy||!plan||!ack.checked)return;busy=true;restore.disabled=true;pick.disabled=true;save.disabled=true;try{const result=await localBackup.restore(plan);plan=null;ackLabel.hidden=true;restore.hidden=true;viewTemplates.place(preview, "backup-screen-mount-preview-replace-children", "replaceChildren", viewTemplates.node("backup-screen-mount-callback-p-2", { text: 'Restauración completada: '+result.restored+' registros.' }));status.textContent='Datos locales recuperados. Vuelve a Inicio para consultarlos.';}catch(e){plan=null;ackLabel.hidden=true;restore.hidden=true;status.textContent=e.message;}finally{busy=false;pick.disabled=false;save.disabled=false;}};
-   viewTemplates.place(root, "backup-screen-mount-root-append-6", "append", pick,preview,ackLabel,restore,viewTemplates.node("backup-screen-mount-backup-muted-3", { text: localBackup.compatibility }));viewTemplates.place(host, "backup-screen-mount-content-replace-children", "replaceChildren", root);goBack.focus({preventScroll:true});
+   viewTemplates.place(root, "backup-screen-mount-root-append-6", "append", pick,preview,ackLabel,restore,viewTemplates.node("backup-screen-mount-backup-muted-3", { text: localBackup.compatibility }));
+   const resetPanel=viewTemplates.clone('backup-reset-panel'),hook=name=>viewTemplates.hook(resetPanel,name);
+   const prepare=hook('prepare'),confirmation=hook('confirmation'),summary=hook('summary'),word=hook('word'),execute=hook('execute'),cancel=hook('cancel'),resetStatus=hook('status');
+   let resetPlan=null;
+   const clearReset=()=>{resetPlan=null;word.value='';confirmation.hidden=true;execute.disabled=true;};
+   cancel.onclick=()=>{clearReset();resetStatus.textContent='Reinicio cancelado.';};
+   word.oninput=()=>{execute.disabled=busy||!resetPlan||word.value.trim()!=='REINICIAR';};
+   prepare.onclick=async()=>{
+     if(busy)return;
+     busy=true;prepare.disabled=true;clearReset();resetStatus.textContent='Preparando vista previa.';
+     try{
+       resetPlan=await localBackup.previewReset();
+       summary.textContent=resetPlan.removed+' registros se eliminarán, '+resetPlan.changed+' se reiniciarán y '+resetPlan.retained+' registros de estructura se conservarán.';
+       confirmation.hidden=false;resetStatus.textContent='Todavía no se ha eliminado nada.';
+     }catch(error){resetStatus.textContent=error.message;}
+     finally{busy=false;prepare.disabled=false;}
+   };
+   execute.onclick=async()=>{
+     if(busy||!resetPlan||word.value.trim()!=='REINICIAR')return;
+     busy=true;prepare.disabled=execute.disabled=cancel.disabled=word.disabled=save.disabled=pick.disabled=true;
+     try{
+       await localBackup.reset(resetPlan);clearReset();plan=null;ack.checked=false;ackLabel.hidden=true;restore.hidden=true;restore.disabled=true;preview.replaceChildren();
+       resetStatus.textContent='Datos reiniciados. Vuelve a Inicio y activa las campañas que quieras comenzar.';
+     }catch(error){clearReset();resetStatus.textContent=error.message;}
+     finally{busy=false;prepare.disabled=cancel.disabled=word.disabled=save.disabled=pick.disabled=false;}
+   };
+   root.append(resetPanel);
+   viewTemplates.place(host, "backup-screen-mount-content-replace-children", "replaceChildren", root);goBack.focus({preventScroll:true});
  }
  return {open,back,restoreOrigin,isRoute,mount};
 })();

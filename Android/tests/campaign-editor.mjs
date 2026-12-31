@@ -128,5 +128,36 @@ export async function checkCampaignEditor({page,click:rawClick,dialog,open,captu
  await page.getByRole('button',{name:activation.block.name,exact:true}).click();await click('Activar '+activation.action.name);await click('Guardar bloque');await page.waitForFunction(async id=>cutData.find(await cutData.store.readAll(),'cutAction',id)?.enabled===true,activation.action.id);
  await click('Desactivar '+activation.block.name);await page.waitForFunction(async id=>cutData.find(await cutData.store.readAll(),'cutBlock',id)?.enabled===false,activation.block.id);assert(await page.evaluate(async id=>!routineEngine.projectDay(await cutData.store.readAll(),cutData.today()).some(b=>b.id===id),activation.block.id));await click('Activar '+activation.block.name);await page.waitForFunction(async id=>cutData.find(await cutData.store.readAll(),'cutBlock',id)?.enabled===true,activation.block.id);
  await page.evaluate(async()=>{await listEngine.initialize();await listEngine.saveEntry('observatory-ideas',{title:'Idea sintética comprobable',body:''});});await open('/lists/observatory-ideas','.lists-screen');await click('Marcar Idea sintética comprobable');await page.getByRole('button',{name:'Desmarcar Idea sintética comprobable',exact:true}).waitFor();assert.equal(await page.locator('.lists-check').first().evaluate(el=>getComputedStyle(el).width),'20px');await click('Desmarcar Idea sintética comprobable');
+ // Reset only this isolated test database, after all other scenarios.
+ const beforeReset=await page.evaluate(async()=>{
+   const rows=await cutData.store.readAll(),id='demo-health-v2-2027';
+   const designs=rows.filter(r=>r.kind==='campaignDesign');
+   const state=campaignData.state(rows,id);
+   const plan=await localBackup.previewReset();
+   return {designs,state,plan,rows:rows.length,config:rows.filter(r=>['cutBlock','cutAction','cutRule','cutTracker','cutCategory'].includes(r.kind))};
+ });
+ assert(beforeReset.plan.removed>0);assert(beforeReset.designs.length>0);
+ await open('/backup','.backup-screen');
+ await click('Preparar reinicio');
+ await page.getByText('Todavía no se ha eliminado nada.').waitFor();
+ assert.equal(await page.evaluate(async()=> (await cutData.store.readAll()).length),beforeReset.rows);
+ const resetButton=page.getByRole('button',{name:'Reiniciar datos definitivamente'});
+ assert(await resetButton.isDisabled());
+ await page.locator('[data-hook="word"]').fill('REINICIAR');
+ await resetButton.click();
+ await page.getByText('Datos reiniciados.',{exact:false}).waitFor();
+ const afterReset=await page.evaluate(async()=>{
+   await campaignData.reconcileAwards();
+   const rows=await cutData.store.readAll(),state=campaignData.state(rows,'demo-health-v2-2027');
+   return {designs:rows.filter(r=>r.kind==='campaignDesign'),state,config:rows.filter(r=>['cutBlock','cutAction','cutRule','cutTracker','cutCategory'].includes(r.kind)),
+     execution:rows.filter(r=>['dayRecord','cutActionDay','cutBlockDay','cutTrackerDay','cutEvent','cutTaskDay','cutManualGold','cutGoldTime','cutClosedDay','cutPolicy','cutReview','cutLevel','cutEvolutionCheck','campaignAward','listEntry','categoryWin','sleepNight','huaweiSteps','huaweiHeart','huaweiStress','note','cutNote','localMessage','donnaInbox','donnaFeedback'].includes(r.kind)),
+     meta:rows.find(r=>r.kind==='cutMeta'),today:cutData.today()};
+ });
+ assert.deepEqual(afterReset.config,beforeReset.config);assert.deepEqual(afterReset.designs,beforeReset.designs);
+ assert.deepEqual(afterReset.state.layout,beforeReset.state.layout);assert.deepEqual(afterReset.state.rootPosition,beforeReset.state.rootPosition);
+ assert.deepEqual(afterReset.state.approvedRewards,beforeReset.state.approvedRewards);
+ assert.equal(afterReset.state.status,'draft');assert.deepEqual(afterReset.state.evidence,{});assert.deepEqual(afterReset.state.conquests,{});
+ assert.deepEqual(afterReset.execution,[]);assert.equal(afterReset.meta.day,afterReset.today);
+ console.log('Reinicio: configuraciones, campañas y posiciones intactas; actividad y recompensas eliminadas.');
  console.log('Campaign editor: tres nodos, pasos, conexiones, ciclo rechazado, tracker ausente/0, ayuda, exportación, persistencia, v2, acreditación automática, OR, reimportación, tarjetas, condicionales, descarte v1 y respaldo/restauración y 54 sprites verificados');
 }
