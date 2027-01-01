@@ -29,12 +29,13 @@ window.challengeScreen=(()=>{
   if(section==='item'&&routeOrigin?.startsWith('#/donna')){location.hash=routeOrigin;return true;}
   location.hash=section?path():routeOrigin||'/';return true;
  }
- function buttonBar(parent,...buttons){const bar=viewTemplates.node("challenge-screen-button-bar-bar");bar.append(...buttons);viewTemplates.place(parent, "challenge-screen-button-bar-content-append", "append", bar);return bar;}
+ const hook=(root,name)=>viewTemplates.hook(root,name);
+ const textNode=(id,text)=>{const node=viewTemplates.clone(id);node.textContent=text;return node;};
+ function buttonBar(parent,...buttons){const bar=viewTemplates.clone("challenge-toolbar");bar.append(...buttons);parent.append(bar);return bar;}
  function selectedCategories(form,current){
-  const box=viewTemplates.node("challenge-screen-selected-categories-box");
-  const summary=viewTemplates.node("challenge-screen-selected-categories-summary", { text: 'Categorías'+(current.length?' · '+current.length:'') });viewTemplates.place(box, "challenge-screen-selected-categories-box-append", "append", summary);
+  const box=viewTemplates.clone("challenge-category-picker");hook(box,"summary").textContent='Categorías'+(current.length?' · '+current.length:'');
   const checks=cutUI.categories().map(([id,name])=>[id,field(box,name,'checkbox',current.includes(id))]);
-  viewTemplates.place(form, "challenge-screen-selected-categories-content-append", "append", box);
+  form.append(box);
   return ()=>checks.filter(([,input])=>input.checked).map(([id])=>id);
  }
  function shownStatus(row,all){return states[D.state(row,all)];}
@@ -43,18 +44,15 @@ window.challengeScreen=(()=>{
   node.className='challenge-card ui-nav-row';node.dataset.status=D.state(row,all);
   const realm=scoreEngine.catalog().realms.find(r=>r.id===category(row.categories[0])?.realm);
   if(realm)node.style.setProperty('--challenge-realm',realm.color);
-  const avatars=viewTemplates.node("challenge-screen-card-avatars");
-  for(const id of row.categories.slice(0,2))viewTemplates.place(avatars, "challenge-screen-card-avatars-append", "append", components.avatar(id));
-  if(!row.categories.length)viewTemplates.place(avatars, "challenge-screen-card-avatars-append-2", "append", icon(glyphs[row.family]));
-  const copy=viewTemplates.node("challenge-screen-card-copy");
-  viewTemplates.place(copy, "challenge-screen-card-copy-append", "append", viewTemplates.node("challenge-screen-card-strong", { text: row.title }),viewTemplates.node("challenge-screen-card-small", { text: labels[row.family]+' · '+D.modeName(all,row.family,row.modeId)+' · '+(row.minutes?row.minutes+' min':'Sin estimación')+' · '+shownStatus(row,all) }),
-   viewTemplates.node("challenge-screen-card-small-2", { text: row.categories.map(id=>category(id)?.name||id).join(' · ') }),viewTemplates.node("challenge-screen-card-p", { text: row.modeId==='mystery'?row.purpose||row.requirements:row.description }));
-  if(row.rewards.length){
-   const tokens=viewTemplates.node("challenge-screen-card-tokens");
-   for(const reward of row.rewards)cutUI.reward(tokens,reward,true);
-   viewTemplates.place(copy, "challenge-screen-card-copy-append-2", "append", tokens);
-  }
-  viewTemplates.place(node, "challenge-screen-card-content-replace-children", "replaceChildren", avatars,copy,icon('ChevronRight'));return node;
+  const layout=viewTemplates.fragment("challenge-card"),avatars=hook(layout,"avatars"),tokens=hook(layout,"rewards");
+  for(const id of row.categories.slice(0,2))avatars.append(components.avatar(id));
+  if(!row.categories.length)avatars.append(icon(glyphs[row.family]));
+  hook(layout,"title").textContent=row.title;
+  hook(layout,"status").textContent=labels[row.family]+' · '+D.modeName(all,row.family,row.modeId)+' · '+(row.minutes?row.minutes+' min':'Sin estimación')+' · '+shownStatus(row,all);
+  hook(layout,"categories").textContent=row.categories.map(id=>category(id)?.name||id).join(' · ');
+  hook(layout,"description").textContent=row.modeId==='mystery'?row.purpose||row.requirements:row.description;
+  if(row.rewards.length){for(const reward of row.rewards)cutUI.reward(tokens,reward,true);}else tokens.remove();
+  hook(layout,"arrow").replaceWith(icon("ChevronRight"));node.replaceChildren(layout);return node;
  }
  function activeRows(all){
   return D.rowsOf(all).filter(r=>{
@@ -70,7 +68,7 @@ window.challengeScreen=(()=>{
  function home(all){
   const rows=activeRows(all),accepted=rows.filter(r=>r.acceptedAt&&r.state!=='cancelled');
   const completed=accepted.filter(r=>D.state(r,all)==='completed').length;
-  const details=viewTemplates.node("challenge-screen-home-details"),body=viewTemplates.node("challenge-screen-home-body");
+  const details=viewTemplates.clone("challenge-home"),body=hook(details,"body");
   components.homeDisclosure(details,'challenges');
   const summary=components.disclosure(details,{title:'Challenges',glyph:'Flag',color:'var(--color-accent)',done:completed,total:accepted.length,
    settings:()=>open('forge'),help:()=>helpCenter.contextual('challenges')});
@@ -80,33 +78,33 @@ window.challengeScreen=(()=>{
    configButton.before(shortcut);
   }
   buttonBar(body,action('Propuestas',()=>open(),'Inbox'));
-  if(!rows.length)viewTemplates.place(body, "challenge-screen-home-body-append", "append", viewTemplates.node("challenge-screen-home-ui-muted-text"));
-  for(const row of rows)viewTemplates.place(body, "challenge-screen-home-body-append-2", "append", card(row,all));
-  viewTemplates.place(details, "challenge-screen-home-details-append", "append", body);return details;
+  if(!rows.length)body.append(viewTemplates.clone("challenge-home-empty"));
+  for(const row of rows)body.append(card(row,all));
+  return details;
  }
  function allCards(all,section){
   const rows=D.rowsOf(all).filter(r=>!section||r.family===section).filter(r=>r.state!=='cancelled').sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
-  if(!rows.length){viewTemplates.place(host, "challenge-screen-all-cards-content-append", "append", viewTemplates.node("challenge-screen-all-cards-ui-muted-text"));return;}
-  const stack=viewTemplates.node("challenge-screen-all-cards-stack"),groups=new Map();
+  if(!rows.length){host.append(viewTemplates.clone("challenge-all-empty"));return;}
+  const stack=viewTemplates.clone("challenge-card-stack"),groups=new Map();
   for(const row of rows){
    const key=row.requestId||row.id;
    if(!groups.has(key))groups.set(key,[]);
    groups.get(key).push(row);
   }
   for(const alternatives of groups.values()){
-   const batch=viewTemplates.node("challenge-screen-all-cards-batch"),first=alternatives[0];
+   const batch=viewTemplates.clone("challenge-alternatives"),first=alternatives[0],title=hook(batch,"title"),incomplete=hook(batch,"incomplete");
    if(first.requestId){
     const received=D.rowsOf(all).filter(row=>row.requestId===first.requestId).length;
-    viewTemplates.place(batch, "challenge-screen-all-cards-batch-append", "append", viewTemplates.node("challenge-screen-all-cards-challenge-batch-title", { text: labels[first.family]+' · '+received+(received===1?' propuesta recibida':' propuestas recibidas') }));
+    title.textContent=labels[first.family]+' · '+received+(received===1?' propuesta recibida':' propuestas recibidas');
     if(received<3){
-     viewTemplates.place(batch, "challenge-screen-all-cards-batch-append-2", "append", viewTemplates.node("challenge-screen-all-cards-ui-muted-text-2", { text: 'Respuesta incompleta · '+received+'/3' }),
-      action('Pedir más',()=>revise(first,'proposal.alternative',all),'Sparkles'));
+     incomplete.textContent='Respuesta incompleta · '+received+'/3';batch.append(action('Pedir más',()=>revise(first,'proposal.alternative',all),'Sparkles'));
     }
    }
-   for(const row of alternatives)viewTemplates.place(batch, "challenge-screen-all-cards-batch-append-3", "append", card(row,all));
-   viewTemplates.place(stack, "challenge-screen-all-cards-stack-append", "append", batch);
+   if(!first.requestId)title.remove();if(!incomplete.textContent)incomplete.remove();
+   for(const row of alternatives)batch.append(card(row,all));
+   stack.append(batch);
   }
-  viewTemplates.place(host, "challenge-screen-all-cards-content-append-2", "append", stack);
+  host.append(stack);
  }
  function requestComposer(all,family){
   const same=r=>JSON.stringify(r.link||null)===JSON.stringify(fromObjective||null);
@@ -116,7 +114,7 @@ window.challengeScreen=(()=>{
    const current=prefill||dailyPlan.recordFor(all,fromObjective.role,fromObjective.day)?.text||'';
    const key=family==='ignition'?'blocker':'purpose';draft[key]=current.slice(0,D.params[key]);
   }
-  const form=viewTemplates.node("challenge-screen-request-composer-form");
+  const form=viewTemplates.clone("challenge-composer");
   const initial=JSON.stringify(draft),need=family==='ignition';
   const read={};
   const add=(key,label,kind='textarea')=>{read[key]=field(form,label,kind,draft[key]);read[key].maxLength=D.params[key];return read[key];};
@@ -132,10 +130,9 @@ window.challengeScreen=(()=>{
   if(need)add('context','Contexto adicional');
   else add('restrictions','Restricciones o condiciones');
   const categories=selectedCategories(form,draft.categories);
-  if(draft.link)viewTemplates.place(form, "challenge-screen-request-composer-form-append", "append", viewTemplates.node("challenge-screen-request-composer-cut-context", { text: 'Vínculo: '+dailyPlan.label(draft.link.role)+' · '+draft.link.day }));
-  const status=viewTemplates.node("challenge-screen-request-composer-status");
+  const footer=viewTemplates.fragment("challenge-composer-footer"),linked=hook(footer,"link"),status=hook(footer,"status");if(draft.link)linked.textContent='Vínculo: '+dailyPlan.label(draft.link.role)+' · '+draft.link.day;else linked.remove();
   const send=action(need?'Pedir intervención':'Sorpréndeme',null,glyphs[family],'primary');send.type='submit';
-  viewTemplates.place(form, "challenge-screen-request-composer-form-append-2", "append", send,status);viewTemplates.place(host, "challenge-screen-request-composer-content-append", "append", form);
+  hook(footer,"send").replaceWith(send);form.append(footer);host.append(form);
   let timer,busy=false;
   const payload=()=>({...draft,modeId:mode.value,minutes:quick.value==='custom'?(length.valueAsNumber||null):Number(quick.value)||null,
    categories:categories(),...Object.fromEntries(Object.entries(read).map(([key,el])=>[key,el.value.trim()]))});
@@ -166,26 +163,23 @@ window.challengeScreen=(()=>{
  function requestList(all,family){
   const requests=D.requestsOf(all).filter(r=>r.family===family&&!['draft','received','cancelled'].includes(r.state));
   if(!requests.length)return;
-  const queue=viewTemplates.node("challenge-screen-request-list-queue");
-  viewTemplates.place(queue, "challenge-screen-request-list-queue-append", "append", sectionTitle('Solicitudes','Inbox'),viewTemplates.node("challenge-screen-request-list-ui-muted-text"));
+  const queue=viewTemplates.clone("challenge-queue");hook(queue,"heading").replaceWith(sectionTitle("Solicitudes","Inbox"));
   const readButton=action('Leer respuestas',safe(queue,async()=>{
    if(!donna.canExchange())throw Error('Revisa el permiso en Conexión de Donna');
    const feedback=await donna.readChallenges();
    if(feedback?.error)throw Error(feedback.text);
   }),'RefreshCw');
-  viewTemplates.place(queue, "challenge-screen-request-list-queue-append-2", "append", readButton);
+  hook(queue,"read").replaceWith(readButton);
   for(const r of requests.sort((a,b)=>b.createdAt.localeCompare(a.createdAt))){
-   const row=viewTemplates.node("challenge-screen-request-list-row");
-   viewTemplates.place(row, "challenge-screen-request-list-row-append", "append", viewTemplates.node("challenge-screen-request-list-strong", { text: r.change||r.blocker||r.purpose||labels[r.family] }),viewTemplates.node("challenge-screen-request-list-small", { text: states[r.state]+' · '+fmt(r.createdAt) }));
-   if(r.transportError)viewTemplates.place(row, "challenge-screen-request-list-row-append-2", "append", viewTemplates.node("challenge-screen-request-list-small-2"));
-   if(['error','pending'].includes(r.state))viewTemplates.place(row, "challenge-screen-request-list-row-append-3", "append", action('Reintentar',safe(row,async()=>{
+   const row=viewTemplates.clone("challenge-queue-row");hook(row,"title").textContent=r.change||r.blocker||r.purpose||labels[r.family];hook(row,"status").textContent=states[r.state]+' · '+fmt(r.createdAt);if(!r.transportError)hook(row,"error").remove();
+   if(['error','pending'].includes(r.state))row.append(action('Reintentar',safe(row,async()=>{
     if(!donna.canExchange())throw Error('Autoriza el envío en Conexión de Donna');
     await D.requestState(r.id,'pending');donna.sendChallenges();
    }),'RotateCw'));
-   viewTemplates.place(row, "challenge-screen-request-list-row-append-4", "append", action('Cancelar solicitud',()=>confirm('Cancelar solicitud','Una respuesta tardía quedará descartada.',()=>D.requestState(r.id,'cancelled'),'Confirmar'),'X'));
-   viewTemplates.place(queue, "challenge-screen-request-list-queue-append-3", "append", row);
+   row.append(action('Cancelar solicitud',()=>confirm('Cancelar solicitud','Una respuesta tardía quedará descartada.',()=>D.requestState(r.id,'cancelled'),'Confirmar'),'X'));
+   queue.append(row);
   }
-  viewTemplates.place(host, "challenge-screen-request-list-content-append", "append", queue);
+  host.append(queue);
  }
  function editProposal(row,all){
   const form=dialog('Editar '+labels[row.family],{glyph:glyphs[row.family]});
@@ -204,7 +198,7 @@ window.challengeScreen=(()=>{
   let read=null,rewardHost=null;
   if(editable){
    form.append(sectionTitle('Premio opcional','Gem'));
-   rewardHost=viewTemplates.node("challenge-screen-edit-proposal-reward-host");form.append(rewardHost);
+   rewardHost=viewTemplates.clone("challenge-reward-editor");form.append(rewardHost);
    read=collection(rewardHost,row.rewards,{positiveOnly:true});
    if(D.config(all).rewards.length)form.append(action('Usar premios de Forge',()=>{rewardHost.replaceChildren();read=collection(rewardHost,D.config(all).rewards.map(r=>({...r,id:crypto.randomUUID()})),{positiveOnly:true});},'Copy'));
    if(row.suggestions.length&&!row.rewards.length)form.append(action('Usar sugerencia de Donna',()=>{
@@ -226,8 +220,8 @@ window.challengeScreen=(()=>{
    ['independent','Challenge independiente'],['objective','Objetivo diario'],['task',"Today's To-Do"]
   ]);
   const role=field(form,'Objetivo de hoy','select',defaultRole,[['','Elegir objetivo'],...dailyPlan.slots.map(r=>r.slice(0,2))]);
-  const impact=viewTemplates.node("challenge-screen-accept-proposal-impact"),certain=field(form,'Confirmo el reemplazo de este objetivo','checkbox',false);
-  viewTemplates.place(form, "challenge-screen-accept-proposal-content-append", "append", impact);let expected=null;
+  const impact=viewTemplates.clone("challenge-context"),certain=field(form,'Confirmo el reemplazo de este objetivo','checkbox',false);
+  form.append(impact);let expected=null;
   const save=submit(form,'Aceptar desafío',async()=>{
    if(type.value==='objective'&&!certain.checked)throw Error('Confirma el reemplazo');
    await D.accept(row.id,type.value,role.value,expected);
@@ -259,7 +253,7 @@ window.challengeScreen=(()=>{
     context:source?.context||''};
   const input=field(form,'Qué quieres cambiar','textarea',draft.change);input.maxLength=D.params.change;
   input.required=kind==='proposal.revise';
-  viewTemplates.place(form, "challenge-screen-revise-content-append", "append", viewTemplates.node("challenge-screen-revise-cut-context"));
+  form.append(viewTemplates.clone("challenge-revise-note"));
   const save=()=>({...draft,change:input.value.trim()});
   input.addEventListener('change',()=>D.saveRequest(save()).catch(error=>showError(form,error)));
   submit(form,'Enviar solicitud',async()=>{
@@ -277,27 +271,27 @@ window.challengeScreen=(()=>{
  }
  function ignition(row){
   if(!row.startedAt||row.state==='cancelled')return;
-  const area=viewTemplates.node("challenge-screen-ignition-area");viewTemplates.place(area, "challenge-screen-ignition-area-append", "append", sectionTitle('Resultado','Flag'));
+  const area=viewTemplates.clone("challenge-result");hook(area,"heading").replaceWith(sectionTitle("Resultado","Flag"));
   const result=buttonBar(area,...Object.entries(captions).map(([id,label])=>{
    const control=action(label,safe(area,()=>D.transition(row.id,'outcome',id)),null,row.outcome===id?'primary':'quiet');
    control.setAttribute('aria-pressed',String(row.outcome===id));return control;
   }));
   const allowed=row.modeId==='clock'||row.minutes>0;
   if(allowed&&!row.outcome){
-   const timer=viewTemplates.node("challenge-screen-ignition-timer");
+   const timer=viewTemplates.clone("challenge-timer");
    if(row.timerUntil){
     const paint=()=>{const remaining=Math.max(0,Math.ceil((Date.parse(row.timerUntil)-Date.now())/1000));
      timer.textContent=remaining?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'):'Tiempo terminado';};
     paint();clock=setInterval(paint,500);
-    viewTemplates.place(result, "challenge-screen-ignition-content-append", "append", timer,action('Cancelar temporizador',safe(area,()=>D.transition(row.id,'timer',null)),'X'));
+    result.append(timer,action('Cancelar temporizador',safe(area,()=>D.transition(row.id,'timer',null)),'X'));
    }else result.append(action('Iniciar temporizador',safe(area,()=>D.transition(row.id,'timer',row.minutes||5)),'Timer'));
   }
-  viewTemplates.place(host, "challenge-screen-ignition-content-append-2", "append", area);
+  host.append(area);
  }
  function detail(id,all){
   const row=all.find(r=>r.key===D.challengeKey(id));
-  if(!row){viewTemplates.place(host, "challenge-screen-detail-content-append", "append", viewTemplates.node("challenge-screen-detail-ui-muted-text"));return;}
-  if(row.discarded){viewTemplates.place(host, "challenge-screen-detail-content-append-2", "append", viewTemplates.node("challenge-screen-detail-ui-muted-text-2"));const feedback=donnaFeedback.rowOf(all),previous=donnaFeedback.latest(feedback,{targetType:'challengeProposal',proposalId:row.id});if(previous)donnaFeedback.editor(host,{targetType:'challengeProposal',proposalId:row.id,targetTitle:previous.targetTitle,targetBody:previous.targetBody},feedback);return;}
+  if(!row){host.append(viewTemplates.clone("challenge-detail-missing"));return;}
+  if(row.discarded){host.append(viewTemplates.clone("challenge-detail-discarded"));const feedback=donnaFeedback.rowOf(all),previous=donnaFeedback.latest(feedback,{targetType:'challengeProposal',proposalId:row.id});if(previous)donnaFeedback.editor(host,{targetType:'challengeProposal',proposalId:row.id,targetTitle:previous.targetTitle,targetBody:previous.targetBody},feedback);return;}
   const s=D.state(row,all),related=D.rowsOf(all).filter(p=>p.family===row.family&&p.state!=='cancelled'&&
    (row.requestId?p.requestId===row.requestId:p.id===row.id)).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
   const at=related.findIndex(p=>p.id===row.id);
@@ -305,40 +299,38 @@ window.challengeScreen=(()=>{
    const prev=button('Propuesta anterior',()=>open('item/'+related[at-1].id),'ChevronLeft');
    const next=button('Propuesta siguiente',()=>open('item/'+related[at+1].id),'ChevronRight');
    prev.disabled=at===0;next.disabled=at===related.length-1;
-   const bar=buttonBar(host,prev,viewTemplates.node("challenge-screen-detail-span", { text: (at+1)+'/'+related.length }),next);bar.classList.add('challenge-pager');
+   const bar=buttonBar(host,prev,textNode("challenge-pager-count", (at+1)+'/'+related.length),next);bar.classList.add('challenge-pager');
   }
-  const intro=viewTemplates.node("challenge-screen-detail-intro");
-  const cats=viewTemplates.node("challenge-screen-detail-cats");
+  const intro=viewTemplates.clone("challenge-detail"),cats=hook(intro,"categories"),fields=hook(intro,"fields"),steps=hook(intro,"steps"),reveal=hook(intro,"reveal"),suggestions=hook(intro,"suggestions"),awards=hook(intro,"rewards");
   for(const id of row.categories){
-   const cat=category(id),part=viewTemplates.node("challenge-screen-detail-part");viewTemplates.place(part, "challenge-screen-detail-part-append", "append", components.avatar(id),viewTemplates.node("challenge-screen-detail-span-2", { text: cat?.name||id }));viewTemplates.place(cats, "challenge-screen-detail-cats-append", "append", part);
+   const cat=category(id),part=viewTemplates.clone("challenge-category-label");hook(part,"avatar").replaceWith(components.avatar(id));hook(part,"name").textContent=cat?.name||id;cats.append(part);
   }
-  if(row.categories.length)viewTemplates.place(intro, "challenge-screen-detail-intro-append", "append", cats);
-  viewTemplates.place(intro, "challenge-screen-detail-intro-append-2", "append", viewTemplates.node("challenge-screen-detail-h2", { text: row.title }),viewTemplates.node("challenge-screen-detail-ui-muted-text-3", { text: D.modeName(all,row.family,row.modeId)+' · '+shownStatus(row,all)+(row.minutes?' · '+row.minutes+' min':'') }));
-  if(row.destination)viewTemplates.place(intro, "challenge-screen-detail-intro-append-3", "append", viewTemplates.node("challenge-screen-detail-ui-muted-text-4", { text: row.destination.type==='task'?"Vinculado a Today's To-Do":'Vinculado a '+dailyPlan.label(row.destination.role)+' · '+row.destination.day }));
+  if(!row.categories.length)cats.remove();
+  hook(intro,"title").textContent=row.title;hook(intro,"status").textContent=D.modeName(all,row.family,row.modeId)+' · '+shownStatus(row,all)+(row.minutes?' · '+row.minutes+' min':'');
+  if(row.destination)fields.before(textNode("challenge-muted", row.destination.type==='task'?"Vinculado a Today's To-Do":'Vinculado a '+dailyPlan.label(row.destination.role)+' · '+row.destination.day));
   const linked=row.destination?.type==='task'?all.find(r=>r.key==='cutTask:'+row.destination.id):
    row.destination?.type==='objective'?dailyPlan.recordFor(all,row.destination.role,row.destination.day):null;
-  if(linked)viewTemplates.place(intro, "challenge-screen-detail-intro-append-4", "append", viewTemplates.node("challenge-screen-detail-ui-muted-text-5", { text: 'Registro vinculado: '+(linked.text??[linked.name,linked.description].filter(Boolean).join(' — ')) }));
+  if(linked)fields.before(textNode("challenge-muted", 'Registro vinculado: '+(linked.text??[linked.name,linked.description].filter(Boolean).join(' — '))));
   const sourceRequest=D.requestsOf(all).find(r=>r.id===row.requestId);
-  if(row.family==='ignition'&&sourceRequest?.link)viewTemplates.place(intro, "challenge-screen-detail-intro-append-5", "append", viewTemplates.node("challenge-screen-detail-ui-muted-text-6", { text: 'Intervención para '+dailyPlan.label(sourceRequest.link.role)+'. Su resultado no completa el objetivo.' }));
-  if(row.dataAt)viewTemplates.place(intro, "challenge-screen-detail-intro-append-6", "append", viewTemplates.node("challenge-screen-detail-ui-muted-text-7", { text: 'Datos de Donna · '+fmt(row.dataAt)+(Date.now()-Date.parse(row.dataAt)>6*3600000?' · Pueden estar desactualizados.':'') }));
-  if(row.proactive)viewTemplates.place(intro, "challenge-screen-detail-intro-append-7", "append", viewTemplates.node("challenge-screen-detail-ui-muted-text-8"));
-  if(row.character)viewTemplates.place(intro, "challenge-screen-detail-intro-append-8", "append", viewTemplates.node("challenge-screen-detail-p", { text: 'Personaje: '+row.character }));
+  if(row.family==='ignition'&&sourceRequest?.link)fields.before(textNode("challenge-muted", 'Intervención para '+dailyPlan.label(sourceRequest.link.role)+'. Su resultado no completa el objetivo.'));
+  if(row.dataAt)fields.before(textNode("challenge-muted", 'Datos de Donna · '+fmt(row.dataAt)+(Date.now()-Date.parse(row.dataAt)>6*3600000?' · Pueden estar desactualizados.':'')));
+  if(row.proactive)fields.before(viewTemplates.clone("challenge-detail-proactive"));
+  if(row.character)fields.before(textNode("challenge-plain", 'Personaje: '+row.character));
   const mystery=row.family==='discovery'&&row.modeId==='mystery';
   const movement=['Primer movimiento',!mystery||row.revealed?row.start:null];
   const body=[['Propósito',row.purpose],['Condiciones',row.requirements],
    ...(row.family==='ignition'?[movement,['Criterio de inicio',row.startCriterion]]:[]),
    ['Experiencia',!mystery||row.revealed?row.description:null],...(row.family==='discovery'?[movement]:[]),
    ['Éxito o finalización',row.success],['Alternativa',!mystery||row.revealed?row.alternative:null]];
-  for(const [title,text] of body)if(text)viewTemplates.place(intro, "challenge-screen-detail-intro-append-9", "append", viewTemplates.node("challenge-screen-detail-h3", { text: title }),viewTemplates.node("challenge-screen-detail-p-2", { text: text }));
+  for(const [title,text] of body)if(text){const layout=viewTemplates.fragment("challenge-detail-field");hook(layout,"title").textContent=title;hook(layout,"text").textContent=text;fields.before(layout);}fields.remove();
   const visible=mystery?row.steps.slice(0,row.revealed):row.steps;
-  if(visible.length){const list=viewTemplates.node("challenge-screen-detail-list");for(const text of visible)viewTemplates.place(list, "challenge-screen-detail-list-append", "append", viewTemplates.node("challenge-screen-detail-li", { text: text }));viewTemplates.place(intro, "challenge-screen-detail-intro-append-10", "append", list);}
-  else if(mystery)viewTemplates.place(intro, "challenge-screen-detail-intro-append-11", "append", viewTemplates.node("challenge-screen-detail-ui-muted-text-9"));
+  if(visible.length){for(const text of visible)steps.append(textNode("challenge-step",text));}else if(mystery)steps.replaceWith(viewTemplates.clone("challenge-detail-mystery"));else steps.remove();
   if(mystery&&active.includes(s)&&row.revealed<Math.max(1,row.steps.length))
-   viewTemplates.place(intro, "challenge-screen-detail-intro-append-12", "append", action('Revelar siguiente paso',safe(intro,()=>D.transition(row.id,'reveal')),'Eye'));
-  if(row.suggestions.length)viewTemplates.place(intro, "challenge-screen-detail-intro-append-13", "append", viewTemplates.node("challenge-screen-detail-ui-muted-text-10", { text: 'Sugerencia de Donna · '+row.suggestions.map(r=>(category(r.categoryId)?.name||r.categoryId)+' +'+r.points).join(' · ') }));
-  if(row.rewards.length){const awards=viewTemplates.node("challenge-screen-detail-awards");for(const rule of row.rewards)cutUI.reward(awards,rule,true);viewTemplates.place(intro, "challenge-screen-detail-intro-append-14", "append", awards);}
+   reveal.replaceWith(action('Revelar siguiente paso',safe(intro,()=>D.transition(row.id,'reveal')),'Eye'));else reveal.remove();
+  if(row.suggestions.length)suggestions.textContent='Sugerencia de Donna · '+row.suggestions.map(r=>(category(r.categoryId)?.name||r.categoryId)+' +'+r.points).join(' · ');else suggestions.remove();
+  if(row.rewards.length){for(const rule of row.rewards)cutUI.reward(awards,rule,true);}else awards.remove();
   donnaFeedback.editor(intro,donnaFeedback.proposalTarget(row),donnaFeedback.rowOf(all));
-  viewTemplates.place(host, "challenge-screen-detail-content-append-3", "append", intro);
+  host.append(intro);
   if(s==='cancelled')return;
   if(row.family==='ignition')ignition(row);
   const tool=(label,fn,glyph,style)=>action(label,safe(host,fn),glyph,style);
@@ -383,11 +375,11 @@ window.challengeScreen=(()=>{
  }
  function forge(all){
   const settings=D.config(all);
-  const form=viewTemplates.node("challenge-screen-forge-form"),visible=field(form,'Mostrar Challenges en Inicio','checkbox',displayPreferences.visible('challenges'));
+  const form=viewTemplates.clone("challenge-composer"),visible=field(form,'Mostrar Challenges en Inicio','checkbox',displayPreferences.visible('challenges'));
   const count=field(form,'Máximo de sugerencias Discovery por día','number',settings.proactive);count.min='0';count.max='5';count.step='1';
-  viewTemplates.place(form, "challenge-screen-forge-form-append", "append", sectionTitle('Premios reutilizables','Gem'),viewTemplates.node("challenge-screen-forge-cut-context"));
+  const prizes=viewTemplates.fragment("challenge-forge-prizes");hook(prizes,"heading").replaceWith(sectionTitle("Premios reutilizables","Gem"));form.append(prizes);
   const awards=collection(form,settings.rewards,{positiveOnly:true});
-  const save=action('Guardar configuración',null,'Check','primary');save.type='submit';viewTemplates.place(form, "challenge-screen-forge-form-append-2", "append", save);viewTemplates.place(host, "challenge-screen-forge-content-append", "append", form);
+  const save=action('Guardar configuración',null,'Check','primary');save.type='submit';form.append(save);host.append(form);
   const saveSettings=safe(form,async()=>{
    const current=D.config(await store.readAll());
    await D.saveConfig({...current,proactive:count.valueAsNumber,rewards:awards()});
@@ -415,9 +407,8 @@ window.challengeScreen=(()=>{
  }
  function mount(main){
   const [section]=page();
-  root=viewTemplates.node("challenge-screen-mount-root");host=viewTemplates.node("challenge-screen-mount-host");
-  root.append(pageHeader(labels[section]||(section==='forge'?'Challenges · The Forge':'Challenges'),glyphs[section]||'Flag',back,
-   [button('Ayuda de Challenges',()=>helpCenter.contextual('challenges'),'CircleHelp')]),host);
+  root=viewTemplates.clone("challenge-page");host=hook(root,"body");hook(root,"header").replaceWith(pageHeader(labels[section]||(section==='forge'?'Challenges · The Forge':'Challenges'),glyphs[section]||'Flag',back,
+   [button('Ayuda de Challenges',()=>helpCenter.contextual('challenges'),'CircleHelp')]));
   main.replaceChildren(root);draw().catch(e=>showError(host,e));
  }
  function refresh(){

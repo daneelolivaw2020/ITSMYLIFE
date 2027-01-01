@@ -77,7 +77,7 @@ window.cutData = (() => {
       require((kind?find(rows,kind,row.sourceId):row.sourceType==='objective'&&dailyPlan.identity(row.sourceId))&&validCategory(row.categoryId),'Origen o categoría de regla inválidos');
       require(conditions.includes(row.condition)&&times.includes(row.timing)&&operators.includes(row.operator)&&number(row.target)&&number(row.points)&&number(row.penalty)&&number(row.cap)&&Number.isSafeInteger(row.gold)&&row.gold>=0&&row.gold<=999&&typeof row.active==='boolean','Condición o recompensa inválida');
       if(row.sourceType==='block')require(row.timing==='manual'&&row.condition==='checked','Los bloques se resuelven mediante Apply o Deny');
-      if(row.sourceType==='objective')require(row.condition==='checked'&&row.timing==='immediate','Los objetivos se registran al marcar y penalizan al cierre');
+      if(row.sourceType==='objective')require(row.condition==='checked'&&row.timing==='immediate','Los objetivos se evalúan al marcar y los pendientes al cierre');
       if(row.sourceType==='action'){
         const ref=find(rows,'cutAction',row.sourceId),sleep=find(rows,'cutTracker',ref.trackerId)?.mode==='time';
         require(row.timing!=='manual'&&(row.condition==='checked'||sleep&&row.condition==='bedtime'&&Number.isInteger(row.target)&&row.target<1440&&row.timing==='next'),'Acción incompatible con la condición');
@@ -107,6 +107,7 @@ window.cutData = (() => {
     if(row.kind==='cutEvent'){
       require(text(row.description)&&validId(row.trackerId)&&number(row.amount)&&
         (row.time===null||/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.time))&&typeof row.necessary==='boolean','Evento inválido');
+      if(row.trashFood!==undefined)require(typeof row.trashFood==='boolean','Indicador Trash Food inválido');
       if(row.at!==undefined)require(validInstant(row.at),'Fecha de captura inválida');
       if(row.voidedAt!==undefined)require(validInstant(row.voidedAt),'Fecha de borrado inválida');
       if(row.reversedAmount!==undefined)require(number(row.reversedAmount)&&row.amount>=row.reversedAmount&&validInstant(row.reversedAt),'Reversión de evento inválida');
@@ -183,7 +184,7 @@ window.cutData = (() => {
   function eventRow(tracker,day,entry,previous){
     return {...previous,kind:'cutEvent',key:key('cutEvent',entry.id),id:entry.id,trackerId:tracker.id,day,
       time:entry.time||null,description:text(entry.description||tracker.name),amount:entry.amount,
-      necessary:entry.necessary??false,at:previous?.at||new Date().toISOString()};
+      necessary:entry.necessary??previous?.necessary??false,...(tracker.mode==='food'&&(entry.trashFood!==undefined||previous?.trashFood!==undefined)?{trashFood:entry.trashFood??previous?.trashFood}:{}),at:previous?.at||new Date().toISOString()};
   }
   function trackerForDate(rows,id,day){
     const tracker=find(scoreHistory.forDay(rows,day),'cutTracker',id);
@@ -272,7 +273,7 @@ window.cutData = (() => {
       require(!previous?.voidedAt,'El evento ya fue borrado');
       validateRecord(row,rows);
       require(tracker.mode==='food'||row.amount>0,'Indica un importe o cantidad mayor que cero');
-      if(previous&&['amount','necessary','time','description'].every(field=>previous[field]===row[field]))return {result:previous};
+      if(previous&&['amount','necessary','trashFood','time','description'].every(field=>previous[field]===row[field]))return {result:previous};
       const reset=tracker.mode==='expense'?unconfirm(rows,id,day):[];
       return {put:[row,...reset],result:row};
     });

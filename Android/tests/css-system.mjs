@@ -7,6 +7,11 @@ const web = path.resolve('Android/web');
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(dir,entry.name)):[path.join(dir,entry.name)]);
 const webFiles=walk(web).map(file=>path.relative(web,file).split(path.sep).join('/'));
 const files = webFiles.filter(f => f.endsWith('.css'));
+const templates=webFiles.filter(file=>/^(?:core|components|modules)\//.test(file)&&file.endsWith('.html'));
+for(const file of templates)assert(!/data-(?:view|place|order)=|data-view-template/.test(fs.readFileSync(path.join(web,file),'utf8')),'Plantilla antigua: '+file);
+const allScripts=webFiles.filter(file=>/^(?:core|components|modules)\//.test(file)&&file.endsWith('.js')).map(file=>fs.readFileSync(path.join(web,file),'utf8')).join('\n');
+assert(!/viewTemplates\.(?:node|place)\s*\(/.test(allScripts),'Cargador anterior en uso');
+
 const palette = fs.readFileSync(path.join(web,'design-system/colors.css'),'utf8');
 const names = [...palette.matchAll(/^\s*(--color-[\w-]+):/gm)].map(m=>m[1]);
 assert.equal(names.length,new Set(names).size,'Color duplicado');
@@ -28,6 +33,25 @@ try { require = createRequire(path.join(runtime, 'playwright/package.json')); re
 catch { require = createRequire(import.meta.url); }
 const { chromium } = require('playwright');
 const chrome = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+async function checkFinalMigrated(page,origin){
+  // Newly migrated modules: isolated records, no native integration or network writes.
+  await page.goto(origin+'#/settings');await page.locator('.ui-settings-panel').waitFor();
+  await page.getByRole('switch',{name:'Sound Effects'}).uncheck();await page.getByRole('button',{name:'Guardar',exact:true}).click();
+  assert.equal(await page.evaluate(()=>cutFeedback.settings().enabled),false);
+  await page.goto(origin+'#/backlog');await page.getByRole('button',{name:'Capturar asunto'}).click();
+  await page.getByRole('textbox',{name:'Asunto o información'}).fill('Synthetic backlog');await page.getByRole('button',{name:'Guardar',exact:true}).click();await page.getByText('Synthetic backlog',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Editar asunto'}).click();await page.getByRole('textbox',{name:'Asunto o información'}).fill('Synthetic updated');await page.getByRole('button',{name:'Guardar',exact:true}).click();await page.getByText('Synthetic updated',{exact:true}).waitFor();
+  await page.goto(origin+'#/gem-hunting');await page.locator('.cut-hunt-category').first().waitFor();assert.equal(await page.locator('.cut-hunt-category').count(),27);await page.locator('.cut-hunt-category summary').first().click();await page.getByRole('button',{name:'Explicar resultados'}).first().click();await page.locator('dialog[open]').waitFor();await page.keyboard.press('Escape');
+  await page.evaluate(async()=>{const now=new Date().toISOString(),message={id:'synthetic-donna',mode:'manual',slot:null,day:cutData.today(),createdAt:now,sourcePublishedAt:now,title:'Synthetic Donna',body:'Synthetic body',suggestions:['Synthetic suggestion'],sections:[{kind:'analytical',items:[{id:'synthetic-item',kind:'observation',title:'Synthetic item',body:'Synthetic observation'}]}]};const row={...donnaData.empty(),messages:donnaData.messages({schema:'itsmylife.donna.output',messages:[message]}).map(m=>({...m,read:false}))};await cutData.store.change(()=>({put:[row]}));});
+  await page.goto(origin+'#/donna');await page.reload();await page.getByText('Synthetic observation',{exact:true}).waitFor();await page.locator('.donna-rating-buttons [data-rating="accurate"]').click();await page.locator('.donna-comment').fill('Synthetic feedback');await page.locator('.donna-save').click();await page.getByText('Pendiente',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(async()=>donnaFeedback.rowOf(await cutData.store.readAll()).events.at(-1).comment),'Synthetic feedback');
+  await page.goto(origin+'#/');await page.locator('.home-rows').waitFor();
+  await page.evaluate(()=>{const day=document.querySelector('.home-rows').dataset.day,base={day,categories:{'01':{net:0,normal:false,gold:0},'02':{net:0,normal:false,gold:0}},momentum:0,resistance:0};cutFeedback.change(base,{...base, categories:{'01':{net:5,normal:true,gold:0},'02':{net:0,normal:false,gold:0}},momentum:5});});
+  await page.locator('.ui-gem-takeover[open]').waitFor();assert(await page.locator('.ui-takeover-category').textContent());await page.evaluate(()=>cutFeedback.close());
+  await page.evaluate(()=>{const day=document.querySelector('.home-rows').dataset.day,base={day,categories:{'01':{net:0,normal:false,gold:0},'02':{net:0,normal:false,gold:0}},momentum:0,resistance:0};cutFeedback.change(base,{...base,categories:{'01':{net:5,normal:true,gold:0},'02':{net:5,normal:true,gold:0}},momentum:10});});await page.locator('.ui-gem-group[open]').waitFor();assert.equal(await page.locator('.cut-gem-card').count(),2);await page.evaluate(()=>cutFeedback.close());
+  await page.evaluate(()=>cutFeedback.evolution({key:'synthetic-level',categoryId:'01',level:2,previousLevel:1,name:'Synthetic level',description:'Synthetic achievement',results:[]}));await page.getByText('Synthetic level',{exact:true}).waitFor();await page.getByRole('button',{name:'Continue'}).click();
+  console.log('Tools, Donna y Settings: edición, evaluación, preferencias y tres celebraciones sintéticas.');
+}
 const browser = await chromium.launch({...(fs.existsSync(chrome) ? {executablePath:chrome} : {}),headless:true});
 try {
   // An isolated, disposable context: never use the user's persistent design profile.
@@ -35,21 +59,24 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   const origin = process.env.ITSMYLIFE_TEST_URL || 'http://127.0.0.1:5577/';
+  if(process.argv.includes('--final-migrated')){
+    await checkFinalMigrated(page,origin);assert.deepEqual(errors,[]);
+  }else{
   // Prove that editing the HTML alone changes the live HUD, without changing JS.
   await page.route('**/view-home-hud.html', async route => {
     const response = await route.fetch();
     const html = (await response.text()).replace('>SCORE</span>', '>SCORE TEST</span>');
     await route.fulfill({response,body:html});
   });
-  // Swap two controls from different render groups in the HTML (not JavaScript).
+  // Swap two complete-template controls in the HTML (not JavaScript).
   await page.route('**/view-backup-screen.html', async route => {
     const response=await route.fetch(),html=await response.text();
-    const save=html.match(/<button data-view="backup-screen-mount-save"[^>]*>[^<]*<\/button>/)?.[0];
-    const pick=html.match(/<button data-view="backup-screen-mount-pick"[^>]*>[^<]*<\/button>/)?.[0];
+    const save=html.match(/<button data-hook="save"[^>]*>[^<]*<\/button>/)?.[0];
+    const pick=html.match(/<button data-hook="pick"[^>]*>[^<]*<\/button>/)?.[0];
     assert(save&&pick);
     await route.fulfill({response,body:html.replace(save,'<!--SWAP-->').replace(pick,save).replace('<!--SWAP-->',pick)});
   });
-  const routes = {'/':'marcador','/board':'tablero','/board/R01/01':'ficha','/board/R01/01?tab=tareas':'ficha','/board/R01/01?tab=notas':'ficha','/campaigns':'campaigns','/challenges':'challenges','/challenges/discovery':'challenges','/challenges/ignition':'challenges','/challenges/forge':'challenges','/forge':'forge','/forge/blocks':'forge','/forge/trackers':'forge','/forge/objectives':'forge','/forge/evolution':'forge','/forge/template':'forge','/forge/tree':'forge','/forge/wins':'forge','/forge/celebrations':'forge','/forge/gems':'forge','/lists':'lists','/lists/manage':'lists','/backup':'backup','/display':'display','/journal':'journal','/donna':'donna','/sleep-log':'sleep','/huawei':'huawei','/settings':'settings','/gem-hunting':'tool','/backlog':'tool','/ayuda':'documentation','/log/expenses':'tracker-log','/log/food-log':'tracker-log','/daily/history/expenses':'daily'};
+  const routes = {'/':'marcador','/board':'tablero','/board/R01/01':'ficha','/board/R01/01?tab=ficha':'ficha','/board/R01/01?tab=acciones':'ficha','/board/R01/01?tab=progreso':'ficha','/board/R01/01?tab=tareas':'ficha','/board/R01/01?tab=notas':'ficha','/campaigns':'campaigns','/challenges':'challenges','/challenges/discovery':'challenges','/challenges/ignition':'challenges','/challenges/forge':'challenges','/forge':'forge','/forge/blocks':'forge','/forge/trackers':'forge','/forge/objectives':'forge','/forge/evolution':'forge','/forge/template':'forge','/forge/tree':'forge','/forge/wins':'forge','/forge/celebrations':'forge','/forge/gems':'forge','/lists':'lists','/lists/manage':'lists','/backup':'backup','/display':'display','/journal':'journal','/donna':'donna','/sleep-log':'sleep','/huawei':'huawei','/settings':'settings','/gem-hunting':'tool','/backlog':'tool','/ayuda':'documentation','/log/expenses':'tracker-log','/log/food-log':'tracker-log','/daily/history/expenses':'daily'};
   for (const [route,screen] of Object.entries(routes)) {
     await page.goto(origin+'#'+route);
     await page.waitForFunction(screen => document.body.dataset.screen===screen && document.querySelector('#main').children.length>0,screen);
@@ -57,26 +84,37 @@ try {
     await page.waitForTimeout(150);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1), route+' desborda el viewport');
     assert(await page.evaluate(()=>[...document.styleSheets].every(s=>s.cssRules.length>0)), route+' contiene una hoja sin reglas');
+    if (['/huawei','/journal','/lists','/lists/manage','/sleep-log'].includes(route)) {
+      const cards=await page.evaluate(()=>{
+        const probe=document.createElement('div');probe.style.backgroundColor='var(--color-panel-light)';probe.style.borderRadius='var(--radius-control)';probe.style.boxShadow='var(--shadow-outset)';document.body.append(probe);
+        const ref=getComputedStyle(probe),nodes=[...document.querySelectorAll('.ui-page-card:not([data-done=true])')].filter(el=>el.getClientRects().length&&!el.closest('[hidden]'));
+        const invalid=nodes.filter(el=>{const css=getComputedStyle(el);return css.backgroundColor!==ref.backgroundColor||css.borderRadius!==ref.borderRadius||css.boxShadow!==ref.boxShadow;}).map(el=>el.className);probe.remove();return invalid;
+      });
+      assert.deepEqual(cards,[],route+': superficie de tarjeta compartida');
+    }
     if (route==='/') {
       assert.equal(await page.locator('.hud-score-label').textContent(),'SCORE TEST');
       const map=await page.evaluate(async()=>{
-        const files=[...document.querySelectorAll('meta[name="view-template"]')].map(meta=>meta.content),nodes=[],groups={};
+        const files=[...document.querySelectorAll('meta[name="view-template"]')].map(meta=>meta.content),layouts=[];
         for(const file of files){
           const response=await fetch(file);if(!response.ok)throw Error(file);
           const doc=new DOMParser().parseFromString(await response.text(),'text/html');
-          for(const template of doc.querySelectorAll('template[data-view-template]')){
-            for(const node of template.content.querySelectorAll('[data-view]'))nodes.push(node.dataset.view);
-            for(const slot of template.content.querySelectorAll('[data-place]')){const [id,index]=slot.dataset.place.split(':');(groups[id]??=[]).push(Number(index));}
-          }
+          for(const template of doc.querySelectorAll('template[id]'))layouts.push(template.id);
         }
-        return {files,nodes,groups};
+        return {files,layouts};
       });
       assert.deepEqual(map.files.sort(),webFiles.filter(file=>/^(?:core|components|modules)\/.*\.html$/.test(file)).sort());
-      assert.equal(map.nodes.length,new Set(map.nodes).size,'data-view duplicado');
+      assert.equal(map.layouts.length,new Set(map.layouts).size,'Plantilla completa duplicada');
       const scripts=webFiles.filter(file=>/^(core|components|modules)\//.test(file)&&file.endsWith('.js')).map(file=>fs.readFileSync(path.join(web,file),'utf8')).join('\n');
-      for(const [,id] of scripts.matchAll(/viewTemplates\.node\("([^"]+)"/g))assert(map.nodes.includes(id),'No existe data-view '+id);
-      for(const [,id] of scripts.matchAll(/viewTemplates\.place\([^\n]*?, "([^"]+)", "(?:append|prepend|replaceChildren)"/g))assert(map.groups[id],'No existe data-place '+id);
-      for(const [id,slots] of Object.entries(map.groups))assert.deepEqual(slots.sort((a,b)=>a-b),Array.from({length:slots.length},(_,i)=>i),'Grupo incompleto '+id);
+      for(const [,id] of scripts.matchAll(/viewTemplates\.(?:clone|fragment)\(['"]([^'"]+)['"]/g))assert(map.layouts.includes(id),'No existe plantilla completa '+id);
+      const common=await page.evaluate(()=>{
+        let activated=0;const extra=document.createElement('strong');extra.textContent='42%';
+        const row=components.navRow('Demo','Map',()=>activated++,'Synthetic',{trailing:extra});row.click();
+        const states=['pending','done','failed'].map(state=>{const control=components.completionButton('Demo',state,()=>activated++);control.click();return [control.dataset.state,control.getAttribute('aria-pressed'),control.querySelectorAll('svg').length];});
+        const table=components.dataTable('Demo',['Date','Value'],[['2027-01-01','3']]);
+        return {activated,trail:row.children[2]===extra,states,table:[table.querySelectorAll('th[scope=col]').length,table.querySelectorAll('th[scope=row]').length,table.querySelector('td')?.textContent]};
+      });
+      assert.deepEqual(common,{activated:4,trail:true,states:[['pending','false',1],['done','true',1],['failed','false',1]],table:[2,1,'3']});
       assert.equal(await page.locator('.hud-realm').count(),5);
       assert.equal(await page.locator('.hud-sprite').count(),27);
       const hud=await page.evaluate(async()=>{
@@ -131,7 +169,7 @@ try {
         const day=cutData.today();
         for(const kind of ['due','future'])await taskRecords.save(day,{name:'UI test '+kind,description:'',rewards:[],reserve:{kind,...(kind==='due'?{day}:{})}});
         await cutData.writeEvent('expenses',day,{time:'08:00',description:'UI test',amount:68,necessary:true});
-        await cutData.writeEvent('food-log',day,{time:'08:00',description:'UI test',amount:0});
+        await cutData.writeEvent('food-log',day,{time:'08:00',description:'UI test',amount:0,trashFood:true});
         window.dispatchEvent(new Event('gamify-daily-changed'));
       });
       await page.waitForFunction(()=>document.querySelector('[data-module="due-tasks"] .cut-task')&&document.querySelector('[data-module="future-tasks"] .cut-task')&&[...document.querySelectorAll('.ui-quick-record-total')].some(el=>el.textContent.includes('68')));
@@ -144,7 +182,7 @@ try {
           opened.forEach(([el])=>el.open=true);
           const progress=[...document.querySelectorAll('.cut-section>summary>progress')];
           const rail=progress.length>0&&progress.every(el=>css(el).height==='12px'&&css(el).padding==='4px'&&css(el).boxShadow.includes('inset'));
-          const row=document.querySelector('.daily-plan-row'),toggle=row.querySelector('.plan-complete'),previous=row.dataset.done,pressed=toggle.getAttribute('aria-pressed');
+          const row=document.querySelector('.daily-plan-row'),toggle=row.querySelector('.ui-completion'),previous=row.dataset.done,pressed=toggle.getAttribute('aria-pressed');
           toggle.setAttribute('aria-pressed','false');
           const empty=css(toggle).borderRadius==='50%'&&css(toggle).boxShadow.includes('inset')&&css(toggle.querySelector('svg')).visibility==='hidden';
           toggle.setAttribute('aria-pressed','true');row.dataset.done='true';
@@ -156,12 +194,12 @@ try {
           if(condition)condition.checked=original;
           const rows=['todo','due-tasks','future-tasks'].map(id=>document.querySelector('[data-module="'+id+'"] .cut-task'));
           const boxes=rows.map(row=>row.getBoundingClientRect());
-          const aligned=boxes.every(box=>box.x===boxes[0].x&&box.width===boxes[0].width)&&rows.every(row=>css(row.querySelector('.ui-sort-handle')).position==='static'&&css(row.querySelector('.lists-check')).boxShadow.includes('inset')&&css(row.querySelector('.lists-check')).width==='20px');
+          const aligned=boxes.every(box=>box.x===boxes[0].x&&box.width===boxes[0].width)&&rows.every(row=>css(row.querySelector('.ui-sort-handle')).position==='static'&&css(row.querySelector('.ui-completion')).boxShadow.includes('inset')&&css(row.querySelector('.ui-completion')).width==='20px');
           const adds=[...document.querySelectorAll('.ui-add-task')],sizes=adds.map(el=>el.getBoundingClientRect());
           const buttons=adds.length===2&&sizes.every(r=>r.width===sizes[0].width&&r.height===sizes[0].height)&&adds.every(el=>css(el).backgroundImage.includes('linear-gradient')&&css(el).color===white);
           const totals=[...document.querySelectorAll('.ui-quick-record-total')].map(el=>el.textContent);
           const dividerHandles=[...document.querySelectorAll('.cut-divider .ui-sort-handle')];const flatHandles=dividerHandles.length>0&&dividerHandles.every(el=>css(el).backgroundColor==='rgba(0, 0, 0, 0)'&&css(el).boxShadow==='none');
-          return {rail,empty,completed,conditions,aligned,buttons,flatHandles,totals:totals.some(s=>s.includes('68.00'))&&totals.includes('1 registro')};
+          return {rail,empty,completed,conditions,aligned,buttons,flatHandles,totals:totals.some(s=>s.includes('68.00'))&&totals.includes('1 reg')};
         }finally{opened.forEach(([el,open])=>el.open=open);}
       });
       for(const [role,ok] of Object.entries(homeDetails))assert(ok,'Detalle Home incorrecto: '+role);
@@ -205,7 +243,7 @@ try {
       await page.waitForFunction(()=>document.body.dataset.screen==='tablero');
     }
     if (route==='/backup') {
-      const changedOrder=await page.evaluate(()=>Boolean(document.querySelector('[data-view="backup-screen-mount-pick"]').compareDocumentPosition(document.querySelector('[data-view="backup-screen-mount-save"]'))&Node.DOCUMENT_POSITION_FOLLOWING));
+      const changedOrder=await page.evaluate(()=>Boolean(document.querySelector('[data-hook="pick"]').compareDocumentPosition(document.querySelector('[data-hook="save"]'))&Node.DOCUMENT_POSITION_FOLLOWING));
       assert(changedOrder,'El orden de la plantilla HTML no llegó a la pantalla');
     }
     if (route==='/board') {
@@ -247,6 +285,96 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),action+': desborda');
   }
   console.log('Drawer: 16 destinos reales, superficies compartidas y sin desbordamiento.');
+  await page.goto(origin+'#/display');
+  const realms=page.getByRole('switch',{name:'Reinos',exact:true});await realms.waitFor();
+  const initialRealms=await realms.isChecked();await realms.click();assert.equal(await page.evaluate(()=>displayPreferences.read().realms),!initialRealms);await realms.click();
+  const objectives=page.getByRole('switch',{name:'Objectives',exact:true});await objectives.waitFor();const initialVisible=await objectives.isChecked();await objectives.click();assert.equal(await page.evaluate(()=>displayPreferences.visible('objectives')),!initialVisible);await objectives.click();
+  await page.goto(origin+'#/ayuda');const helpSearch=page.getByPlaceholder('Buscar en la ayuda');await helpSearch.fill('zzzzzzzzzz');await page.getByText('Sin coincidencias.',{exact:false}).waitFor();await helpSearch.fill('');await page.locator('.help-groups .ui-nav-row').first().click();await page.locator('.help-article').waitFor();await page.locator('.help-content nav[aria-label="Temas relacionados"] .ui-nav-row').first().click();await page.locator('.help-article').waitFor();
+  console.log('Display: preferencias reversibles; Help: búsqueda, lectura y temas relacionados.');
+  await page.goto(origin+'#/lists/manage');await page.waitForSelector('.lists-header');
+  const listId=await page.evaluate(async()=>{const list=await listEngine.saveList({name:'Synthetic list',icon:'ListChecks',mode:'record',showDate:true});await listEngine.saveEntry(list.id,{title:'First entry',body:'Synthetic note'});return list.id;});
+  await page.goto(origin+'#/lists/'+listId);await page.waitForSelector('.lists-entry');
+  const first=page.locator('.lists-entry').first();
+  await first.locator('.ui-completion').click();await page.waitForSelector('.lists-entry[data-done="true"]');
+  assert.equal(await page.evaluate(async id=>(await listEngine.entries(id))[0].done,listId),true);
+  await first.locator('.ui-completion').click();await page.waitForSelector('.lists-entry[data-done="false"]');
+  await page.getByRole('textbox',{name:'Nueva entrada'}).fill('Second entry');
+  await page.locator('.lists-composer button[type=submit]').click();await page.waitForFunction(()=>document.querySelectorAll('.lists-entry').length===2);
+  await page.getByRole('button',{name:'Eliminar entrada Second entry'}).click();
+  await page.getByRole('button',{name:'Deshacer',exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll('.lists-entry').length===2);
+  const entryId=await page.evaluate(async id=>{const entry=(await listEngine.entries(id)).find(r=>r.title==='Second entry');await listEngine.archive('listEntry',entry.id,false);return entry.id;},listId);
+  await page.reload();await page.locator('.lists-legacy-entries summary').click();assert(await page.locator('[data-entry-id="'+entryId+'"] .ui-completion').isDisabled());
+  console.log('Lists: agregar, marcar, desmarcar, deshacer y consultar archivo.');
+  await page.goto(origin+'#/huawei/steps');await page.waitForSelector('.health-filters .ui-picker');
+  await page.locator('.health-filters .ui-picker').click();await page.getByRole('button',{name:'7 días',exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll('.ui-data-table tbody tr').length===7);
+  await page.getByRole('button',{name:'Registrar',exact:true}).click();await page.waitForSelector('dialog[open] input[type=number]');await page.keyboard.press('Escape');
+  console.log('Huawei: filtros, tabla y registro.');
+  await page.goto(origin+'#/sleep-log');await page.waitForSelector('.sleep-results .ui-reading-copy');
+  await page.evaluate(async()=>{const day=cutData.today(),header=sleepData.fields.map(([,label])=>label).join(',');await sleepData.apply(header+'\n'+[day,'23:00','07:00',445,82,2,20,55,25,80,90].join(','));});
+  await page.reload();await page.waitForSelector('.sleep-results .ui-nav-row');
+  await page.locator('.sleep-results .ui-nav-row').click();await page.waitForSelector('dialog[open] .sleep-detail');assert.equal(await page.locator('dialog[open] .sleep-detail dt').count(),11);await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Estadísticas',exact:true}).click();await page.waitForSelector('.sleep-chart');assert.equal(await page.locator('.sleep-chart').count(),6);assert.equal(await page.locator('.sleep-chart').first().locator('.sleep-chart-day').count(),14);
+  await page.locator('.sleep-chart').first().locator('.sleep-chart-day').last().click();await page.waitForSelector('dialog[open] .sleep-detail');await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Tabla',exact:true}).click();await page.waitForSelector('.sleep-results .ui-data-table tbody tr');
+  assert.equal(await page.locator('.sleep-results .ui-data-table tbody tr').count(),1);
+  console.log('Sleep: registro sintetico, detalle, graficas, tabla.');
+  await page.goto(origin+'#/journal');await page.waitForSelector('.journal-summary');
+  await page.locator('.journal-summary>summary').click();assert(await page.locator('.journal-summary').evaluate(el=>el.open));
+  await page.locator('.journal-metric').first().locator('summary').click();assert(await page.locator('.journal-metric-items li').first().isVisible());
+  await page.locator('.journal-header').getByRole('button',{name:'Añadir entrada'}).click();await page.waitForSelector('dialog[open]');
+  await page.getByRole('textbox',{name:'Texto'}).fill('Synthetic journal entry');
+  await page.getByRole('button',{name:'Guardar entrada'}).click();await page.locator('.journal-entry').filter({hasText:'Synthetic journal entry'}).waitFor();
+  await page.locator('.journal-entry').filter({hasText:'Synthetic journal entry'}).getByRole('button').click();await page.waitForSelector('dialog[open]');
+  await page.getByRole('textbox',{name:'Texto'}).fill('Updated synthetic entry');await page.getByRole('button',{name:'Guardar entrada'}).click();await page.locator('.journal-entry').filter({hasText:'Updated synthetic entry'}).waitFor();
+  await page.getByRole('button',{name:'Día anterior'}).click();await page.waitForFunction(()=>!document.querySelector('.journal-entry')?.textContent.includes('Updated synthetic entry'));
+  console.log('Journal: resumen, alta y edicion de entradas, navegacion diaria.');
+  await page.goto(origin+'#/board/R01/01?tab=notas');await page.waitForSelector('.category-panel .category-list',{state:'attached'});
+  await page.getByRole('button',{name:'Nueva nota',exact:true}).click();await page.getByRole('textbox',{name:'Título'}).fill('Synthetic category note');
+  await page.getByRole('textbox',{name:'Contenido',exact:true}).fill('Editable note');await page.getByRole('button',{name:'Guardar',exact:true}).click();await page.locator('.category-list li').filter({hasText:'Synthetic category note'}).waitFor();
+  await page.locator('.category-list li').filter({hasText:'Synthetic category note'}).getByRole('button',{name:'Editar',exact:true}).click();await page.getByRole('textbox',{name:'Contenido',exact:true}).fill('Updated note');await page.getByRole('button',{name:'Guardar',exact:true}).click();await page.locator('.category-list li').filter({hasText:'Updated note'}).waitFor();
+  await page.evaluate(async()=>{const branch=await developmentData.saveBranch({categoryId:'01',name:'Synthetic branch',description:''});await developmentData.saveNode({categoryId:'01',branchId:branch.id,type:'future',ref:null,title:'Synthetic node',note:'Future direction',links:[]});await taskRecords.save(cutData.today(),{id:'refactor-strategic-test',name:'Synthetic strategic task',description:'',categoryId:'01',scope:'strategic',rewards:[]});});
+  await page.goto(origin+'#/board/R01/01?tab=tareas');const strategic=page.locator('.strategic-task[data-sort-id="refactor-strategic-test"]');await strategic.waitFor();await strategic.locator('.ui-completion').click();
+  await page.waitForSelector('.strategic-task[data-sort-id="refactor-strategic-test"][data-done=true]',{state:'attached'});
+  const activeTask=await page.evaluate(async()=> (await cutData.store.readAll()).find(r=>r.kind==='cutTask'&&r.id==='refactor-strategic-test').done);assert.equal(activeTask,true);
+  await page.goto(origin+'#/board/R01/01?tab=overview');await page.locator('.dev-tree-root').waitFor();await page.locator('.dev-tree-branch button').filter({hasText:'Synthetic node'}).click();await page.waitForSelector('dialog[open] .dev-tree-root');
+  await page.locator('dialog[open] .dev-tree-branch button').filter({hasText:'Synthetic node'}).click();await page.locator('dialog[open] .dev-tree-selection').filter({hasText:'Future direction'}).waitFor();
+  await page.getByRole('button',{name:'Administrar árbol'}).click();await page.locator('dialog[open] .cut-manager-row').filter({hasText:'Synthetic node'}).waitFor();await page.keyboard.press('Escape');
+  await page.goto(origin+'#/board/R01/01?tab=progreso');await page.waitForSelector('.category-calendar');await page.getByRole('button',{name:'Mes anterior'}).click();await page.waitForSelector('.category-calendar');
+  assert.equal(await page.locator('.category-error').count(),0);
+  console.log('Categorias: notas, tarea estrategica, mapa y administrador de desarrollo, calendario.');
+  // Synthetic Challenge fixtures: never send Donna requests to external services.
+  await page.evaluate(async()=>{
+    const D=challengeData,now=new Date().toISOString(),request={...D.draft('discovery'),id:'synthetic-challenge-request',purpose:'Synthetic request',state:'error',transportError:true};
+    request.key=D.requestKey(request.id);
+    const common={kind:'challenge',state:'running',day:null,createdAt:now,startedAt:now,proactive:false,categories:['01'],minutes:5,steps:['First synthetic step','Second synthetic step'],suggestions:[{categoryId:'01',points:2}],revealed:0,rewards:[{id:'synthetic-challenge-prize',categoryId:'01',points:2,penalty:0,normal:false,gold:0}],...Object.fromEntries(Object.keys(D.texts).map(k=>[k,'']))};
+    const discovery={...common,id:'synthetic-mystery',key:D.challengeKey('synthetic-mystery'),family:'discovery',modeId:'mystery',title:'Synthetic mystery',purpose:'Practice',description:'Synthetic hidden experience',success:'Complete the test',requirements:'Five minutes',requestId:request.id};
+    const ignition={...common,id:'synthetic-ignition',key:D.challengeKey('synthetic-ignition'),family:'ignition',modeId:'clock',title:'Synthetic ignition',description:'Synthetic timer',success:'Finish test',start:'Start test',startCriterion:'Timer on',steps:[],rewards:[]};
+    for(const row of [request,discovery,ignition])D.validate(row);
+    await D.change(()=>({put:[request,discovery,ignition]}));
+  });
+  await page.goto(origin+'#/challenges/discovery');
+  await page.locator('.challenge-queue-row').filter({hasText:'Synthetic request'}).waitFor();
+  assert(await page.locator('.challenge-queue-row').filter({hasText:'Synthetic request'}).getByRole('button',{name:'Reintentar'}).isVisible());
+  await page.getByRole('button',{name:'Abrir Synthetic mystery'}).click();
+  await page.locator('.challenge-detail h2').filter({hasText:'Synthetic mystery'}).waitFor();
+  assert.equal(await page.locator('.challenge-detail ol li').count(),0);
+  await page.getByRole('button',{name:'Revelar siguiente paso'}).click();
+  await page.locator('.challenge-detail ol li').filter({hasText:'First synthetic step'}).waitFor();
+  assert.equal(await page.locator('.challenge-detail ol li').count(),1);
+  await page.getByRole('button',{name:'Completar',exact:true}).click();
+  await page.getByRole('button',{name:'Deshacer',exact:true}).waitFor();
+  assert.equal(await page.evaluate(async()=> (await cutData.store.get(challengeData.challengeKey('synthetic-mystery'))).state),'completed');
+  await page.getByRole('button',{name:'Deshacer',exact:true}).click();
+  await page.getByRole('button',{name:'Completar',exact:true}).waitFor();
+  assert.equal(await page.evaluate(async()=> (await cutData.store.get(challengeData.challengeKey('synthetic-mystery'))).state),'running');
+  await page.goto(origin+'#/challenges/item/synthetic-ignition');
+  await page.getByRole('button',{name:'Iniciar temporizador'}).click();
+  await page.locator('.challenge-timer').waitFor();
+  await page.getByRole('button',{name:'Cancelar temporizador'}).click();
+  await page.getByRole('button',{name:'Iniciar temporizador'}).waitFor();
+  await page.getByRole('button',{name:'Conseguí empezar',exact:true}).click();
+  await page.waitForFunction(async()=> (await cutData.store.get(challengeData.challengeKey('synthetic-ignition'))).outcome==='started');
+  console.log('Challenges: tarjetas, solicitudes, revelado, completar/deshacer y temporizador.');
   // Check every Forge destination and its principal editor without saving changes.
   async function forgeCheck(route,selector,click=null){
     await page.goto(origin+'#'+route);await page.waitForSelector(selector);
@@ -272,6 +400,7 @@ try {
   await forgeCheck('/challenges/forge','.challenge-form','.ui-nav-row');
   await forgeCheck('/campaigns?edit=1','.campaign-page','button[aria-label="Nueva campaña"]');
   console.log('Forge: 11 destinos y editores principales, casillas redondas, tarjetas elevadas e iconos planos.');
+  await checkFinalMigrated(page,origin);
   await page.goto(origin+'laboratory/index.html');
   await page.waitForFunction(count=>document.querySelectorAll('.lab-swatch').length===count,names.length);
   assert.equal(await page.locator('#lab-status').textContent(),'');
@@ -296,4 +425,5 @@ try {
   console.log('Laboratorio: '+names.length+' colores, plantillas compartidas y diálogo funcional.');
   assert.deepEqual(errors,[]);
   console.log('Chrome: '+Object.keys(routes).length+' rutas, 411 px, edición de texto y orden en HTML, cinco títulos de reino legibles, sin errores JS ni desbordamiento horizontal.');
+  }
 } finally { await browser.close(); }

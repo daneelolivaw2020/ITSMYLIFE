@@ -1,35 +1,27 @@
-<!-- score-insights — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+<template id="score-insight-totals">
+  <strong data-hook="title"></strong>
+  <dl class="ui-score-values" data-hook="values"></dl>
+</template>
 
-<!-- show -->
-<template id="score-insights-show-content-append" data-view-template>
-  <strong data-view="score-insights-show-strong" data-place="score-insights-show-content-append:0" data-order="1"></strong>
+<template id="score-insight-value">
+  <div><dt data-hook="label"></dt><dd data-hook="value"></dd></div>
 </template>
-<template id="score-insights-show-content-append-2" data-view-template>
-  <dl data-view="score-insights-show-values" data-place="score-insights-show-content-append-2:0" data-order="2" class="ui-score-values">
-    <div data-view="score-insights-show-slot" data-place="score-insights-show-values-append:0" data-order="3">
-      <dt data-view="score-insights-show-dt" data-place="score-insights-show-slot-append:0" data-order="4"></dt>
-      <dd data-view="score-insights-show-dd" data-place="score-insights-show-slot-append:1" data-order="5"></dd>
-    </div>
-  </dl>
-</template>
-<template id="score-insights-show-content-append-3" data-view-template>
-  <p data-view="score-insights-show-cut-context" data-place="score-insights-show-content-append-3:0" data-order="6" class="cut-context"></p>
-</template>
-<template id="score-insights-show-content-append-4" data-view-template>
-  <details data-view="score-insights-show-section" data-place="score-insights-show-content-append-4:0" data-order="7" class="ui-insight">
-    <summary data-view="score-insights-show-summary" data-place="score-insights-show-section-append:0" data-order="8"></summary>
-    <p data-view="score-insights-show-p" data-place="score-insights-show-section-append-2:0" data-order="9"></p>
-    <p data-view="score-insights-show-row" data-place="score-insights-show-section-append-3:0" data-order="10" class="cut-row-copy">
-      <strong data-view="score-insights-show-strong-2" data-place="score-insights-show-row-append:0" data-order="11"></strong>
-      <small data-view="score-insights-show-small" data-place="score-insights-show-row-append:1" data-order="12"></small>
-    </p>
+
+<template id="score-insight-context"><p class="cut-context"></p></template>
+
+<template id="score-insight-category">
+  <details class="ui-insight">
+    <summary data-hook="title"></summary>
+    <p data-hook="normal"></p>
+    <template data-hook="entries"></template>
   </details>
 </template>
-<template id="score-insights-show-content-append-5" data-view-template>
-  <p data-view="score-insights-show-p-2" data-place="score-insights-show-content-append-5:0" data-order="13">Sin movimientos en la jornada.</p>
+
+<template id="score-insight-origin">
+  <p class="cut-row-copy"><strong data-hook="title"></strong><small data-hook="evidence"></small></p>
 </template>
-<template id="score-insights-show-content-append-6" data-view-template>
-  <small data-view="score-insights-show-cut-context-2" data-place="score-insights-show-content-append-6:0" data-order="14" class="cut-context">Al corregir un hecho se recalculan sus aportes. La normal se conserva mientras quede una regla directa o se alcance el umbral.</small>
+
+<template id="score-insight-empty"><p>Sin movimientos en la jornada.</p></template>
+<template id="score-insight-explanation">
+  <small class="cut-context">Al corregir un hecho se recalculan sus aportes. La normal se conserva mientras quede una regla directa o se alcance el umbral.</small>
 </template>

@@ -1,31 +1,25 @@
-<!-- display-screen — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
-
-<!-- mount -->
-<template id="display-screen-mount-content-replace-children" data-view-template>
-  <section data-view="display-screen-mount-root" data-place="display-screen-mount-content-replace-children:0" data-order="1" class="display-screen">
-    <div data-view="display-screen-mount-header" data-place="display-screen-mount-root-append:0" data-order="2" class="display-header">
-      <button data-view="display-screen-mount-go-back" data-place="display-screen-mount-header-append:0" data-order="3" type="button" aria-label="Volver a Inicio">
-        <template data-slot="icon-arrow-left" data-place="display-screen-mount-go-back-append:0" data-order="4"></template>
-      </button>
-      <template data-slot="icon-eye" data-place="display-screen-mount-header-append:1" data-order="5"></template>
-      <h1 data-view="display-screen-mount-h1" data-place="display-screen-mount-header-append:2" data-order="6">DISPLAY</h1>
-      <template data-slot="button-men" data-place="display-screen-mount-header-append-2:0" data-order="7"></template>
-    </div>
-    <label data-view="display-screen-mount-row" data-place="display-screen-mount-root-append-2:0" data-order="8" class="display-toggle">
-      <span data-view="display-screen-mount-span" data-place="display-screen-mount-row-append:0" data-order="9"></span>
-      <input data-view="display-screen-mount-input" data-place="display-screen-mount-row-append:1" data-order="10" type="checkbox" role="switch">
-    </label>
-    <p data-view="display-screen-mount-status" data-place="display-screen-mount-root-append-3:0" data-order="11" class="display-error" role="status"></p>
-    <div data-view="display-screen-mount-group" data-place="display-screen-mount-root-append-4:0" data-order="12" class="display-module-list">
-      <div data-view="display-screen-mount-row-2" data-place="display-screen-mount-group-append:0" data-order="13" class="display-toggle ui-display-module">
-        <label data-view="display-screen-mount-control" data-place="display-screen-mount-row-2-append:0" data-order="14" class="display-module-control">
-          <input data-view="display-screen-mount-input-2" data-place="display-screen-mount-control-append:0" data-order="15" type="checkbox" role="switch">
-          <template data-slot="icon" data-place="display-screen-mount-control-append:1" data-order="16"></template>
-          <span data-view="display-screen-mount-span-2" data-place="display-screen-mount-control-append:2" data-order="17"></span>
-        </label>
-      </div>
-    </div>
+<!-- Display: estructura y orden editables. data-hook conecta los datos y acciones. -->
+<template id="display-page">
+  <section class="display-screen">
+    <template data-hook="header"></template>
+    <template data-hook="preferences"></template>
+    <p data-hook="status" class="display-error" role="status"></p>
+    <template data-hook="heading"></template>
+    <div data-hook="modules" class="display-module-list"></div>
   </section>
+</template>
+<template id="display-preference">
+  <label class="display-toggle">
+    <span data-hook="label"></span>
+    <input data-hook="input" type="checkbox" role="switch">
+  </label>
+</template>
+<template id="display-module">
+  <div class="display-toggle ui-display-module">
+    <label class="display-module-control">
+      <input data-hook="input" type="checkbox" role="switch">
+      <template data-hook="icon"></template>
+      <span data-hook="label"></span>
+    </label>
+  </div>
 </template>

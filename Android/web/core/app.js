@@ -72,7 +72,7 @@ async function renderMarker(days) {
   if (token === renderToken && !route().realm && !dailyModules.isRoute() && !displayScreen.isRoute()) {
     renderHomeRows(main, catalog, model);
     await dailyModules.mountHome(main, catalog, {day:date.toISOString().slice(0,10),onDay:selectHomeDay});
-    if(token===renderToken){await cutHome.mountHome(main,{day:date.toISOString().slice(0,10),onDay:selectHomeDay});scoreUI.renderStrip(main,model.balance);await cutFeedback.summarizeClosure();}
+    if(token===renderToken){await cutHome.mountHome(main,{day:date.toISOString().slice(0,10),onDay:selectHomeDay});scoreUI.renderStrip(main,model.balance);toolsDrawer.homeBar(main);await cutFeedback.summarizeClosure();}
   }
 }
 async function renderBoard(realm, options) {
@@ -117,7 +117,7 @@ async function render() {
   if(displayScreen.isRoute()){document.body.dataset.screen='display';await displayScreen.mount(main);return;}
   if(extraTools.isRoute()){document.body.dataset.screen='tool';await extraTools.mount(main);return;}
   if(bulletJournal.isRoute()){document.body.dataset.screen='journal';await bulletJournal.mount(main);return;}
-  if (listScreen.isRoute()) {document.body.dataset.screen='lists';try{await listScreen.mount(main);finish();}catch(e){viewTemplates.place(main, "app-render-content-append", "append", viewTemplates.node("app-render-error", { text: e.message }));}return;}
+  if (listScreen.isRoute()) {document.body.dataset.screen='lists';try{await listScreen.mount(main);finish();}catch(e){const error=viewTemplates.clone('app-error');error.textContent=e.message;main.append(error);}return;}
   if (backupScreen.isRoute()) { document.body.dataset.screen='backup'; backupScreen.mount(main,catalog); return; }
   if(cutFeedback.isSettings()){document.body.dataset.screen='settings';cutFeedback.mountSettings(main);return;}
   if(cutForge.isRoute()){document.body.dataset.screen='forge';await cutForge.mount(main);return;}
@@ -134,7 +134,7 @@ async function render() {
   if (!r.category) {
     await renderBoard(r.realm, { selectedDay: r.selectedDay, fromHome: previousScreen === 'marcador' || !previousScreen }); finish(); return;
   }
-  const loading = viewTemplates.node("app-render-loading");  viewTemplates.place(main, "app-render-content-append-2", "append", loading);
+  const loading = viewTemplates.clone('app-loading');main.append(loading);
   try {
     const response = await fetch('fichas/' + encodeURIComponent(r.category.file));
     if (!response.ok) throw new Error('No se pudo abrir');
@@ -154,9 +154,7 @@ async function render() {
     finish();
   } catch (_) {
     if (token !== renderToken) return;
-    const box = viewTemplates.node("app-render-box");
-    viewTemplates.place(box, "app-render-box-append", "append", viewTemplates.node("app-render-p"));
-    const retry = viewTemplates.node("app-render-retry"); retry.onclick = render; viewTemplates.place(box, "app-render-box-append-2", "append", retry); viewTemplates.place(main, "app-render-content-replace-children", "replaceChildren", box);
+    const box=viewTemplates.clone('app-retry');viewTemplates.hook(box,'retry').onclick=render;main.replaceChildren(box);
   }
 }
 window.addEventListener('hashchange', render);

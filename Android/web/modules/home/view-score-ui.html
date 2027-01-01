@@ -1,36 +1,30 @@
-<!-- score-ui — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
-
-<!-- button -->
-<template id="score-ui-button-b" data-view-template>
-  <button data-view="score-ui-button-b" type="button"></button>
+<template id="score-bar-segment">
+  <span class="hud-score-segment" aria-hidden="true"><span data-hook="value"></span></span>
 </template>
 
-<!-- paint-bar-callback -->
-<template id="score-ui-paint-bar-callback-content-append" data-view-template>
-  <span data-view="score-ui-paint-bar-callback-part" data-place="score-ui-paint-bar-callback-content-append:0" data-order="1" class="hud-score-segment" aria-hidden="true">
-    <span data-view="score-ui-paint-bar-callback-label" data-place="score-ui-paint-bar-callback-part-append:0" data-order="2"></span>
-  </span>
-</template>
-
-<!-- category-panel -->
-<template id="score-ui-category-panel-content-append" data-view-template>
-  <section data-view="score-ui-category-panel-section" data-place="score-ui-category-panel-content-append:0" data-order="3" class="category-score-history">
-    <h3 data-view="score-ui-category-panel-h3" data-place="score-ui-category-panel-section-append:0" data-order="4">Momentum, Resistance, gemas y Wins · diario canónico</h3>
-    <table data-view="score-ui-category-panel-table" data-place="score-ui-category-panel-section-append-2:0" data-order="5" class="category-stats-values">
-      <tr data-view="score-ui-category-panel-head" data-place="score-ui-category-panel-table-append:0" data-order="6">
-        <th data-view="score-ui-category-panel-th" data-place="score-ui-category-panel-head-append:0" data-order="7"></th>
-      </tr>
-      <tr data-view="score-ui-category-panel-tr" data-place="score-ui-category-panel-table-append-2:0" data-order="8">
-        <td data-view="score-ui-category-panel-td" data-place="score-ui-category-panel-tr-append:0" data-order="9"></td>
-      </tr>
+<template id="category-score-panel">
+  <section class="category-score-history">
+    <h3>Momentum, Resistance, gemas y Wins · diario canónico</h3>
+    <table class="category-stats-values">
+      <thead>
+        <tr>
+          <th>Fecha</th><th>Estado</th><th>Momentum</th><th>Resistance</th><th>Neto</th><th>Normal</th><th>Dorada</th><th>Wins</th>
+        </tr>
+      </thead>
+      <tbody data-hook="rows"></tbody>
     </table>
-    <details data-view="score-ui-category-panel-details" data-place="score-ui-category-panel-section-append-2:1" data-order="10" class="category-stats-values">
-      <summary data-view="score-ui-category-panel-summary" data-place="score-ui-category-panel-details-append:0" data-order="11">Orígenes y Wins fechados</summary>
-      <p data-view="score-ui-category-panel-p" data-place="score-ui-category-panel-details-append-2:0" data-order="12"></p>
-      <p data-view="score-ui-category-panel-p-2" data-place="score-ui-category-panel-details-append-3:0" data-order="13"></p>
+    <details class="category-stats-values" data-hook="details">
+      <summary>Orígenes y Wins fechados</summary>
+      <template data-hook="entries"></template>
     </details>
-    <p data-view="score-ui-category-panel-category-muted" data-place="score-ui-category-panel-section-append-2:2" data-order="14" class="category-muted">Sin Wins fechados/categorizados significa cero registros; no se interpreta texto documental. Orígenes disponibles en la proyección local.</p>
+    <p class="category-muted">Sin Wins fechados/categorizados significa cero registros; no se interpreta texto documental. Orígenes disponibles en la proyección local.</p>
   </section>
 </template>
+
+<template id="category-score-row">
+  <tr>
+    <td data-hook="date"></td><td data-hook="status"></td><td data-hook="momentum"></td><td data-hook="resistance"></td><td data-hook="net"></td><td data-hook="normal"></td><td data-hook="gold"></td><td data-hook="wins"></td>
+  </tr>
+</template>
+
+<template id="category-score-evidence"><p></p></template>

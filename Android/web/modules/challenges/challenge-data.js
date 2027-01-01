@@ -208,7 +208,7 @@ window.challengeData=(()=>{
   if(['complete','undo'].includes(action)&&current.destination){
    require(current.state!=='cancelled','El desafío está cancelado');
    const d=current.destination;
-   if(d.type==='objective')return dailyPlan.write(d.role,d.day,{value:action==='complete',challengeId:id});
+   if(d.type==='objective')return dailyPlan.write(d.role,d.day,{value:action==='complete'?true:null,challengeId:id});
    const task=await store.get('cutTask:'+d.id);
    require(task&&!task.deleted,'La tarea vinculada ya no está disponible');
    return taskRecords.toggle(d.id,task.day||today(),action==='complete');

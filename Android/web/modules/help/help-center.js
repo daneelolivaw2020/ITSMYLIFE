@@ -3,7 +3,7 @@ window.helpCenter=(()=>{
  const {n,dialog}=cutUI;
  const topics=[
   ['inicio','Inicio rápido, jornada y Display','La fecha de Inicio usa la jornada civil de Ciudad de México. Cambiarla consulta registros de ese día. Abre Display desde el menú lateral para mostrar, ocultar y arrastrar los bloques para ordenarlos. En la cabecera, el número discreto junto al balance estima el cierre con los registros actuales. Las flechas y el selector de fecha no trasladan tareas automáticamente.',['objetivos','bloques','puntos']],
-  ['objetivos','Objectives','Hay seis espacios diarios. Toca el texto para editar y marca el check para completar. Forge cambia recompensas generales. Una configuración guardada en la jornada es una excepción. Un objetivo vacío no suma Pending. Una casilla vacía y sin completar se muestra como «Sin registro» en Journal y no genera Due ni penalización por omisión en el flujo vigente.\n'+dailyPlan.slots.slice(0,4).map(([,name,help])=>name+' · '+help).join('\n'),['tareas','forge']],
+  ['objetivos','Objectives','Hay seis espacios diarios. Toca el texto para editar. Cada pulsación de la casilla alterna pendiente → completado (premio) → fallido (retira el premio y aplica la penalización) → pendiente (retira la penalización). Los pendientes siguen evaluándose al cierre del día. Los objetivos enlazados en Today comparten ese mismo estado. Forge cambia recompensas generales. Una configuración guardada en la jornada es una excepción. Un objetivo vacío no suma Pending. Una casilla sin marcar se muestra como pendiente; la evaluación de cierre y la generación de Due siguen las reglas del día.\n'+dailyPlan.slots.slice(0,4).map(([,name,help])=>name+' · '+help).join('\n'),['tareas','forge']],
   ['bloques','Bloques, rutinas y Daily Actions','Marca una acción para guardar su cumplimiento. Apply y Deny resuelven el premio o penalización configurada del bloque. Undo corrige esa resolución sin desmarcar automáticamente sus acciones. Daily Actions agrupa acciones y no tiene premio propio de bloque.',['trackers','puntos']],
   ['trackers','Allies & Enemies','Toca el centro para registrar y usa el menos para corregir incrementos. Mantén pulsado el centro o toca el nombre para editar. Los tipos y reglas se configuran en Forge. Cero es un dato; Sin registro es ausencia. Los umbrales compatibles pueden combinar evaluación inmediata y al cierre. Pasos y sueño se consultan en Datos Huawei.',['forge','salud','puntos']],
   ['tareas','Today, Due, Future y Strategic To-Do','Today contiene tareas puntuales y referencias a objetivos. Due conserva compromisos no completados al cierre. Future guarda tareas voluntarias sin fecha. Restablecer requiere confirmar su editor. Strategic To-Do vive en la ficha y Add to Today comparte la misma tarea. Completar y deshacer recalcula un único hecho. Los separadores se pueden arrastrar; Done no mueve tareas automáticamente.',['objetivos','evolucion','wins']],
@@ -17,7 +17,7 @@ window.helpCenter=(()=>{
   ['listas','Lists y su gestor','En la cabecera de Listas, Eliminar completados y Vaciar lista piden confirmación con la cantidad. Vaciar conserva la configuración. El engranaje abre Administrar listas. Puedes crear listas y editar, ordenar o quitar entradas. Los checklists permiten marcar; los registros conservan la captura. El botón Copiar toma los textos en orden.',['backlog','respaldo']],
   ['backlog','Backlog','El botón + captura un asunto. Puedes editarlo, descartarlo o procesarlo como nota de categoría, tarea estratégica o entrada de una lista activa. La conversión retira el asunto cuando crea el destino. La tarea convertida trae sus premios vacíos. Si no hay asuntos pendientes, la vista queda vacía.',['listas','tareas','fichas']],
   ['journal','Bullet Journal y Revisión de ayer','Bullet Journal muestra el resumen y las entradas de una fecha. Revisión de ayer abre el mismo diario preseleccionando ayer en Ciudad de México, con acceso a la revisión de esa fecha. Daily Win registra o edita el mismo Win que Wins Manager. La captura rápida permite indicar texto y hora opcional; administra los vínculos, evidencias y premios en Wins Manager. Todavía no hay un flujo separado de planificación.',['inicio','wins','backlog']],
-  ['salud','Food Log, Expenses y Datos Huawei','Food Log y Expenses abren pantallas completas desde el menú, conservan la fecha seleccionada y permiten consultar un día, copiarlo en TSV y exportar el histórico. En el alta, Siguiente guarda y conserva la fecha para otra captura. Guardar termina. En Datos Huawei puedes registrar los pasos y el estrés de hoy directamente y ver la última noche disponible.\nRegistro diario abre en ayer y permite guardar pasos, frecuencia cardíaca o estrés juntos para la fecha elegida. Completa solo los campos disponibles.\nAbre Sleep Log desde Datos Huawei. Sincroniza el sueño desde la hoja configurada y después consúltalo sin conexión. En el histórico puedes elegir otra fecha, corregir valores y consultar estadísticas. Los registros Huawei son independientes del motor de premios.',['respaldo','solucion']],
+  ['salud','Food Log, Expenses y Datos Huawei','Food Log y Expenses abren pantallas completas desde el menú, conservan la fecha seleccionada y permiten consultar un día, copiarlo en TSV y exportar el histórico. Food Log registra también la casilla Trash Food y la incluye en las tablas y exportaciones. En el alta, Siguiente guarda y conserva la fecha para otra captura. Guardar termina. En Datos Huawei puedes registrar los pasos y el estrés de hoy directamente y ver la última noche disponible.\nRegistro diario abre en ayer y permite guardar pasos, frecuencia cardíaca o estrés juntos para la fecha elegida. Completa solo los campos disponibles.\nAbre Sleep Log desde Datos Huawei. Sincroniza el sueño desde la hoja configurada y después consúltalo sin conexión. En el histórico puedes elegir otra fecha, corregir valores y consultar estadísticas. Los registros Huawei son independientes del motor de premios.',['respaldo','solucion']],
   ['respaldo','Exportaciones, respaldo y restauración','Abre Respaldo local desde Settings. CSV y ZIP sirven para análisis. El respaldo JSON conserva registros, configuraciones, evidencias y preferencias compatibles. Valida una vista previa antes de restaurar. Restaurar reemplaza la base actual. El APK aporta fichas y recursos base, por lo que el JSON guarda ediciones y referencias a esos recursos.',['salud','listas','solucion']],
   ['solucion','Settings y solución de problemas','Settings guarda sonido y volumen, y permite abrir Respaldo local. Display se abre desde el menú lateral. Display y Overview controlan la presentación; las metas de pasos y sueño se editan en sus pantallas. Si Sync falla, revisa la conexión y el acceso lector a la hoja; el caché permanece. Si no ves un bloque, consulta Display. Un día sin medición no equivale a cero.',['inicio','salud','respaldo']]
  ];
@@ -46,47 +46,43 @@ window.helpCenter=(()=>{
  function back(){if(!isRoute())return false;location.hash=route()?history.pop()||'/ayuda':origin||'/';return true;}
  const normalize=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
  function content(host,id,go,searchText,remember){
-  const {sectionTitle,navRow,search}=components;
+  const {sectionTitle,navRow,search}=components,{clone,fragment,hook}=viewTemplates;
   host.replaceChildren();
   if(map.has(id)){
-   const [,title,text,links]=map.get(id);
-   const [group]=groupFor(id),article=viewTemplates.node("help-center-content-article"),reading=viewTemplates.node("help-center-content-reading");
-   const titleBlock=viewTemplates.node("help-center-content-title-block");viewTemplates.place(titleBlock, "help-center-content-title-block-append", "append", viewTemplates.node("help-center-content-p", { text: group }),viewTemplates.node("help-center-content-h2", { text: title }));
-   viewTemplates.place(article, "help-center-content-article-append", "append", titleBlock,reading);
-   viewTemplates.place(reading, "help-center-content-reading-append", "append", markdownFragment(text));
-   const nav=viewTemplates.node("help-center-content-nav");
-   for(const link of links)viewTemplates.place(nav, "help-center-content-nav-append", "append", navRow(map.get(link)[1],topicGlyphs[link],()=>go(link)));
-   viewTemplates.place(host, "help-center-content-content-append", "append", article,sectionTitle('Temas relacionados','Link'),nav);return;
+   const [,title,text,links]=map.get(id),[group]=groupFor(id),article=fragment('help-article');
+   hook(article,'group').textContent=group;hook(article,'title').textContent=title;hook(article,'reading').append(markdownFragment(text));
+   const nav=hook(article,'related');
+   for(const link of links)nav.append(navRow(map.get(link)[1],topicGlyphs[link],()=>go(link)));
+   hook(article,'related-heading').replaceWith(sectionTitle('Temas relacionados','Link'));host.append(article);return;
   }
-  const list=viewTemplates.node("help-center-content-list"),count=viewTemplates.node("help-center-content-count");
+  const index=fragment('help-index'),list=hook(index,'list'),count=hook(index,'count');
   const draw=value=>{
    remember(value);
    const words=normalize(value.trim()).split(/\s+/);list.replaceChildren();let matches=0;
    for(const [label,glyph,ids] of groups){
-    const nav=viewTemplates.node("help-center-draw-nav");nav.setAttribute('aria-label',label);
+    const nav=clone('help-group');nav.setAttribute('aria-label',label);
     for(const id of ids){
      const [,name,text]=map.get(id);
-     if(words.every(word=>normalize(name+' '+text+' '+label).includes(word))){viewTemplates.place(nav, "help-center-draw-nav-append", "append", navRow(name,topicGlyphs[id],()=>go(id)));matches++;}
+     if(words.every(word=>normalize(name+' '+text+' '+label).includes(word))){nav.append(navRow(name,topicGlyphs[id],()=>go(id)));matches++;}
     }
-    if(nav.childElementCount)viewTemplates.place(list, "help-center-content-list-append", "append", sectionTitle(label,glyph),nav);
+    if(nav.childElementCount)list.append(sectionTitle(label,glyph),nav);
    }
    count.textContent=value.trim()?matches+' de '+topics.length+' temas':topics.length+' temas';
-   if(!matches)viewTemplates.place(list, "help-center-content-list-append-2", "append", viewTemplates.node("help-center-draw-ui-reading-copy"));
+   if(!matches)list.append(clone('help-empty'));
   };
   const searchBox=search('Buscar en la ayuda',draw);searchBox.input.value=searchText;
-  viewTemplates.place(host, "help-center-content-content-append-2", "append", searchBox.wrap,count,list);draw(searchText);
+  hook(index,'search').replaceWith(searchBox.wrap);host.append(index);draw(searchText);
  }
  function contextual(id){
-  const form=dialog('Documentación',{glyph:'BookOpen',nested:true}),body=viewTemplates.node("help-center-contextual-body"),trail=[];
+  const form=dialog('Documentación',{glyph:'BookOpen',nested:true}),{clone,hook}=viewTemplates,trail=[];
   let localQuery='';
-  viewTemplates.place(form, "help-center-contextual-content-append", "append", body);
   const go=key=>{trail.push(key);draw();};
+  let body=null;
   function draw(){
-   body.replaceChildren();
-   const previous=components.action('Volver en la ayuda',()=>{trail.pop();draw();},'ArrowLeft');previous.disabled=trail.length<2;
-   const bar=viewTemplates.node("help-center-draw-bar"),page=viewTemplates.node("help-center-draw-page");
-   viewTemplates.place(bar, "help-center-draw-bar-append", "append", previous,components.action('Índice',()=>go(null),'BookOpen'));viewTemplates.place(body, "help-center-contextual-body-append", "append", bar,page);
-   content(page,trail.at(-1),go,localQuery,value=>{localQuery=value;});
+   const next=clone('help-contextual'),previous=components.action('Volver en la ayuda',()=>{trail.pop();draw();},'ArrowLeft');previous.disabled=trail.length<2;
+   hook(next,'previous').replaceWith(previous);hook(next,'index').replaceWith(components.action('Índice',()=>go(null),'BookOpen'));
+   if(body)body.replaceWith(next);else form.append(next);body=next;
+   content(hook(body,'page'),trail.at(-1),go,localQuery,value=>{localQuery=value;});
   }
   go(id);
  }
@@ -106,8 +102,8 @@ window.helpCenter=(()=>{
   return null;
  }
  function mount(host){
-  const shell=viewTemplates.node("help-center-mount-shell"),top=components.pageHeader('Documentación','BookOpen',back);
-  const main=viewTemplates.node("help-center-mount-main");viewTemplates.place(shell, "help-center-mount-shell-append", "append", top,main);viewTemplates.place(host, "help-center-mount-content-replace-children", "replaceChildren", shell);
+  const shell=viewTemplates.clone('help-page'),top=components.pageHeader('Documentación','BookOpen',back);
+  const main=viewTemplates.hook(shell,'main');viewTemplates.hook(shell,'header').replaceWith(top);host.replaceChildren(shell);
   content(main,route(),id=>{history.push(location.hash);location.hash='/ayuda/'+id;},query,value=>{query=value;});
  }
  return {open,back,isRoute,mount,contextual,topic,topics};

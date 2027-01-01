@@ -1,130 +1,49 @@
-<!-- bullet-journal — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
-
-<!-- summary -->
-<template id="bullet-journal-summary-details" data-view-template>
-  <details data-view="bullet-journal-summary-details" class="journal-summary">
-    <summary data-view="bullet-journal-summary-head" data-place="bullet-journal-summary-details-append:0" data-order="1">
-      <strong data-view="bullet-journal-summary-strong" data-place="bullet-journal-summary-head-append:0" data-order="2">Daily Summary</strong>
-      <b data-view="bullet-journal-summary-journal-net" data-place="bullet-journal-summary-head-append:1" data-order="3" class="journal-net"></b>
-      <template data-slot="icon-chevron-down" data-place="bullet-journal-summary-head-append:2" data-order="4"></template>
-    </summary>
-    <div data-view="bullet-journal-summary-body" data-place="bullet-journal-summary-details-append-2:0" data-order="5" class="journal-summary-body">
-      <span data-view="bullet-journal-summary-indicators" data-place="bullet-journal-summary-body-append:0" data-order="6" class="journal-indicators">
-        <span data-view="bullet-journal-summary-metric" data-place="bullet-journal-summary-indicators-append:0" data-order="7">
-          <template data-slot="content" data-place="bullet-journal-summary-metric-prepend-2:0" data-order="8"></template>
-          <template data-slot="icon" data-place="bullet-journal-summary-metric-prepend:0" data-order="9"></template>
-        </span>
-      </span>
-      <details data-view="bullet-journal-summary-line" data-place="bullet-journal-summary-body-append-2:0" data-order="10" class="journal-metric">
-        <summary data-view="bullet-journal-summary-summary" data-place="bullet-journal-summary-line-append:0" data-order="11"></summary>
-        <ul data-view="bullet-journal-summary-items" data-place="bullet-journal-summary-line-append:1" data-order="12" class="journal-metric-items"></ul>
-      </details>
-      <template data-slot="objective-list" data-place="bullet-journal-summary-body-append-3:0" data-order="13"></template>
-      <template data-slot="button-explicar-resultados" data-place="bullet-journal-summary-body-append-3:1" data-order="14"></template>
+<template id="journal-page">
+  <section class="bullet-journal">
+    <template data-hook="header"></template>
+    <div class="journal-date-nav" data-hook="nav">
+      <template data-hook="previous"></template>
+      <label class="cut-field" data-component="field" data-hook="date-field">
+        <template data-hook="label"></template>
+        <input type="date" data-hook="control">
+        <span class="journal-date-label" aria-hidden="true" data-hook="formatted"></span>
+        <template data-hook="calendar"></template>
+      </label>
+      <template data-hook="next"></template>
+    </div>
+    <div class="journal-body" data-hook="body"></div>
+  </section>
+</template>
+<template id="journal-summary">
+  <details class="journal-summary">
+    <summary><strong>Daily Summary</strong><b class="journal-net" data-hook="net"></b><template data-hook="chevron"></template></summary>
+    <div class="journal-summary-body">
+      <span class="journal-indicators" data-hook="indicators"></span>
+      <template data-hook="groups"></template>
+      <template data-hook="objectives"></template>
+      <template data-hook="explain"></template>
     </div>
   </details>
 </template>
-
-<!-- section -->
-<template id="bullet-journal-section-box" data-view-template>
-  <section data-view="bullet-journal-section-box" class="journal-section">
-    <div data-view="bullet-journal-section-head" data-place="bullet-journal-section-box-append:0" data-order="15" class="journal-entries-header">
-      <template data-slot="toggle" data-place="bullet-journal-section-head-append:0" data-order="16"></template>
-      <template data-slot="button-a-adir-entrada" data-place="bullet-journal-section-head-append-2:0" data-order="17"></template>
-      <template data-slot="chevron" data-place="bullet-journal-section-head-append-3:0" data-order="18"></template>
-    </div>
-    <ul data-view="bullet-journal-section-ul" data-place="bullet-journal-section-box-append:1" data-order="19" class="journal-inline-list"></ul>
+<template id="journal-indicator"><span><template data-hook="label"></template><template data-hook="value"></template></span></template>
+<template id="journal-metric">
+  <details class="journal-metric ui-page-card"><summary data-hook="label"></summary><ul class="journal-metric-items" data-hook="items"></ul></details>
+</template>
+<template id="journal-metric-item"><li></li></template>
+<template id="journal-section">
+  <section class="journal-section">
+    <div class="journal-entries-header"><template data-hook="toggle"></template><template data-hook="add"></template><template data-hook="chevron"></template></div>
+    <ul class="journal-inline-list" data-hook="items"></ul>
   </section>
 </template>
-
-<!-- draw -->
-<template id="bullet-journal-draw-row" data-view-template>
-  <div data-view="bullet-journal-draw-row" class="journal-review"></div>
+<template id="journal-section-label"><template data-hook="icon"></template><h2 data-hook="title"></h2></template>
+<template id="journal-category-line">
+  <li class="journal-line ui-page-card"><template data-hook="avatar"></template><span><small data-hook="label"></small><span data-hook="text"></span></span><template data-hook="mark"></template></li>
 </template>
-
-<!-- edit -->
-<template id="bullet-journal-edit-content-append" data-view-template>
-  <div data-view="bullet-journal-edit-actions" data-place="bullet-journal-edit-content-append:0" data-order="20" class="ui-toolbar">
-    <template data-slot="action" data-place="bullet-journal-edit-actions-append:0" data-order="21"></template>
-  </div>
+<template id="journal-task-line"><li class="journal-line ui-page-card"><template data-hook="mark"></template><template data-hook="task"></template></li></template>
+<template id="journal-entry">
+  <li class="journal-entry ui-page-card"><p><span class="journal-time" data-hook="time"></span><template data-hook="icon"></template><strong data-hook="type"></strong><template data-hook="text"></template></p><template data-hook="edit"></template></li>
 </template>
-
-<!-- section -->
-<template id="bullet-journal-section-content-replace-children" data-view-template>
-  <template data-slot="icon" data-place="bullet-journal-section-content-replace-children:0" data-order="22"></template>
-  <h2 data-view="bullet-journal-section-h2" data-place="bullet-journal-section-content-replace-children:1" data-order="23"></h2>
-</template>
-
-<!-- objective-list -->
-<template id="bullet-journal-objective-list-content-append" data-view-template>
-  <li data-view="bullet-journal-objective-list-li" data-place="bullet-journal-objective-list-content-append:0" data-order="24" class="journal-line">
-    <template data-slot="avatar" data-place="bullet-journal-objective-list-li-append:0" data-order="25"></template>
-    <span data-view="bullet-journal-objective-list-copy" data-place="bullet-journal-objective-list-li-append:1" data-order="26">
-      <small data-view="bullet-journal-objective-list-small" data-place="bullet-journal-objective-list-copy-append:0" data-order="27"></small>
-      <span data-view="bullet-journal-objective-list-span" data-place="bullet-journal-objective-list-copy-append:1" data-order="28"></span>
-    </span>
-    <template data-slot="mark" data-place="bullet-journal-objective-list-li-append:2" data-order="29"></template>
-  </li>
-</template>
-
-<!-- gold-list -->
-<template id="bullet-journal-gold-list-content-append" data-view-template>
-  <li data-view="bullet-journal-gold-list-li" data-place="bullet-journal-gold-list-content-append:0" data-order="30" class="journal-line">
-    <template data-slot="avatar" data-place="bullet-journal-gold-list-li-append:0" data-order="31"></template>
-    <span data-view="bullet-journal-gold-list-copy" data-place="bullet-journal-gold-list-li-append:1" data-order="32">
-      <small data-view="bullet-journal-gold-list-small" data-place="bullet-journal-gold-list-copy-append:0" data-order="33"></small>
-      <span data-view="bullet-journal-gold-list-span" data-place="bullet-journal-gold-list-copy-append:1" data-order="34"></span>
-    </span>
-    <template data-slot="icon-gold" data-place="bullet-journal-gold-list-li-append:2" data-order="35"></template>
-  </li>
-</template>
-
-<!-- tasks-list -->
-<template id="bullet-journal-tasks-list-content-append" data-view-template>
-  <li data-view="bullet-journal-tasks-list-li" data-place="bullet-journal-tasks-list-content-append:0" data-order="36" class="journal-line">
-    <template data-slot="mark" data-place="bullet-journal-tasks-list-li-append:0" data-order="37"></template>
-    <template data-slot="link" data-place="bullet-journal-tasks-list-li-append:1" data-order="38"></template>
-  </li>
-</template>
-
-<!-- entries -->
-<template id="bullet-journal-entries-content-append" data-view-template>
-  <li data-view="bullet-journal-entries-li" data-place="bullet-journal-entries-content-append:0" data-order="39" class="journal-entry">
-    <p data-view="bullet-journal-entries-paragraph" data-place="bullet-journal-entries-li-append:0" data-order="40">
-      <span data-view="bullet-journal-entries-journal-time" data-place="bullet-journal-entries-paragraph-append:0" data-order="41" class="journal-time"></span>
-      <template data-slot="icon" data-place="bullet-journal-entries-paragraph-append:1" data-order="42"></template>
-      <strong data-view="bullet-journal-entries-strong" data-place="bullet-journal-entries-paragraph-append:2" data-order="43"></strong>
-      <template data-slot="create-text-node" data-place="bullet-journal-entries-paragraph-append:3" data-order="44"></template>
-    </p>
-    <template data-slot="button" data-place="bullet-journal-entries-li-append:1" data-order="45"></template>
-  </li>
-</template>
-<template id="bullet-journal-entries-content-append-2" data-view-template>
-  <p data-view="bullet-journal-entries-journal-empty" data-place="bullet-journal-entries-content-append-2:0" data-order="46" class="journal-empty">Sin entradas manuales.</p>
-</template>
-
-<!-- mount -->
-<template id="bullet-journal-mount-content-append" data-view-template>
-  <span data-view="bullet-journal-mount-formatted" data-place="bullet-journal-mount-content-append:0" data-order="47" class="journal-date-label" aria-hidden="true"></span>
-  <template data-slot="icon-calendar-days" data-place="bullet-journal-mount-content-append:1" data-order="48"></template>
-</template>
-<template id="bullet-journal-mount-content-replace-children" data-view-template>
-  <section data-view="bullet-journal-mount-root" data-place="bullet-journal-mount-content-replace-children:0" data-order="49" class="bullet-journal">
-    <div data-view="bullet-journal-mount-head" data-place="bullet-journal-mount-root-append:0" data-order="50" class="journal-header">
-      <template data-slot="button-volver" data-place="bullet-journal-mount-head-append:0" data-order="51"></template>
-      <template data-slot="icon-book-open" data-place="bullet-journal-mount-head-append:1" data-order="52"></template>
-      <h1 data-view="bullet-journal-mount-h1" data-place="bullet-journal-mount-head-append:2" data-order="53">Bullet Journal</h1>
-      <template data-slot="button-a-adir-entrada" data-place="bullet-journal-mount-head-append:3" data-order="54"></template>
-      <template data-slot="button-men" data-place="bullet-journal-mount-head-append:4" data-order="55"></template>
-    </div>
-    <div data-view="bullet-journal-mount-nav" data-place="bullet-journal-mount-root-append:1" data-order="56" class="journal-date-nav">
-      <template data-slot="previous" data-place="bullet-journal-mount-nav-prepend:0" data-order="57"></template>
-      <template data-slot="next" data-place="bullet-journal-mount-nav-append:0" data-order="58"></template>
-    </div>
-    <div data-view="bullet-journal-mount-body" data-place="bullet-journal-mount-root-append:2" data-order="59" class="journal-body"></div>
-  </section>
-</template>
-
-<template id="bullet-journal-summary-item" data-view-template><li data-view="bullet-journal-summary-item"></li></template>
+<template id="journal-empty"><p class="journal-empty">Sin entradas manuales.</p></template>
+<template id="journal-review"><div class="journal-review"></div></template>
+<template id="journal-edit-actions"><div class="ui-toolbar"></div></template>

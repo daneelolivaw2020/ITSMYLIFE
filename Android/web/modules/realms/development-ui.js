@@ -5,12 +5,9 @@ window.developmentUI=(()=>{
   const engine=characterEvolution,data=developmentData;
   const scopeChoices=[['new','Desde la última evolución'],['all','Histórico']];
   const cat=id=>scoreEngine.catalog().categories.find(c=>c.id===id);
-  const label=(text,glyph,action)=>{
-    const el=button(text,action,glyph);el.classList.add('cut-labeled');
-    viewTemplates.place(el, "development-ui-label-content-append", "append", viewTemplates.node("development-ui-label-span", { text: text }));return el;
-  };
+  const label=(text,glyph,action)=>cutUI.labeledButton(text,action,glyph);
   const redraw=()=>dailyEngine.notifyChanged('changed',{kind:'development'});
-  const empty=(host,text)=>viewTemplates.place(host, "development-ui-empty-content-append", "append", viewTemplates.node("development-ui-empty-cut-context", { text: text }));
+  const empty=(host,text)=>{const note=viewTemplates.clone('dev-context');note.textContent=text;host.append(note);return note;};
   function fieldsForRequirements(host,config,rows,categoryId){
     const measures=group(host,'Requisitos', {columns:2}),values={};
     for(const [key,title] of Object.entries(engine.units)){
@@ -25,10 +22,10 @@ window.developmentUI=(()=>{
     }
     const checks=group(host,'Condiciones manuales'),items=[];
     const add=(item={})=>{
-      const line=viewTemplates.node("development-ui-add-line"),input=field(line,'Condición','textarea',item.label);input.required=true;
+      const line=viewTemplates.clone('dev-condition'),input=field(line,'Condición','textarea',item.label);input.required=true;
       const row={input,id:item.id||crypto.randomUUID()};
-      items.push(row);viewTemplates.place(line, "development-ui-add-line-append", "append", button('Quitar condición',()=>{items.splice(items.indexOf(row),1);line.remove();},'X'));
-      viewTemplates.place(checks, "development-ui-add-content-append", "append", line);if(!item.id)input.focus();
+      items.push(row);viewTemplates.hook(line,'field').replaceWith(input.closest('.cut-field'));viewTemplates.hook(line,'remove').replaceWith(button('Quitar condición',()=>{items.splice(items.indexOf(row),1);line.remove();},'X'));
+      checks.append(line);if(!item.id)input.focus();
     };
     config.special.forEach(add);checks.append(label('Añadir condición','Plus',()=>add()));
     let specific=()=>({specific:[],specificScope:'new'});
@@ -78,40 +75,30 @@ window.developmentUI=(()=>{
     });
   }
   function history(host,model){
-    const details=viewTemplates.node("development-ui-history-details");viewTemplates.place(details, "development-ui-history-details-append", "append", viewTemplates.node("development-ui-history-summary", { text: 'Evoluciones · '+model.conquered.length }));
+    const details=viewTemplates.clone('dev-history'),items=viewTemplates.hook(details,'items');viewTemplates.hook(details,'title').textContent='Evoluciones · '+model.conquered.length;
     for(const row of [...model.conquered].reverse()){
-      const item=viewTemplates.node("development-ui-history-item");
-      viewTemplates.place(item, "development-ui-history-item-append", "append", viewTemplates.node("development-ui-history-summary-2", { text: row.day+' · '+(row.name||'Nivel '+row.level) }));
-      if(row.description)viewTemplates.place(item, "development-ui-history-item-append-2", "append", viewTemplates.node("development-ui-history-p", { text: row.description }));
-      for(const r of row.results||[])empty(item,r.label||engine.units[r.kind]+' '+r.current+'/'+r.value);
-      viewTemplates.place(details, "development-ui-history-details-append-2", "append", item);
+      const item=viewTemplates.clone('dev-record'),h=name=>viewTemplates.hook(item,name);h('title').textContent=row.day+' · '+(row.name||'Nivel '+row.level);
+      if(row.description)h('description').textContent=row.description;else h('description').remove();
+      const results=document.createDocumentFragment();for(const r of row.results||[])empty(results,r.label||engine.units[r.kind]+' '+r.current+'/'+r.value);h('details').replaceWith(results);h('edit').remove();h('remove').remove();items.before(item);
     }
-    viewTemplates.place(host, "development-ui-history-content-append", "append", details);
+    items.remove();host.append(details);
   }
   function evolution(host,id,model,refresh,{showEditor=true}={}){
-    const next=model.next,controls=viewTemplates.node("development-ui-evolution-controls");
-    viewTemplates.place(host, "development-ui-evolution-content-append", "append", viewTemplates.node("development-ui-evolution-strong", { text: 'Nivel '+next.level+' · '+next.name }));
-    if(next.description)viewTemplates.place(host, "development-ui-evolution-content-append-2", "append", viewTemplates.node("development-ui-evolution-p", { text: next.description }));
-    if(model.eligible){
-      const marker='development-ready:'+id+':'+next.level;
-      if(!localStorage.getItem(marker)){
-        const status=viewTemplates.node("development-ui-evolution-status");
-        viewTemplates.place(host, "development-ui-evolution-content-append-3", "append", status);localStorage.setItem(marker,'1');
-      }
-    }
+    const next=model.next,layout=viewTemplates.fragment('dev-evolution'),h=name=>viewTemplates.hook(layout,name),controls=h('controls');
+    h('title').textContent='Nivel '+next.level+' · '+next.name;
+    if(next.description)h('description').textContent=next.description;else h('description').remove();
+    const marker='development-ready:'+id+':'+next.level;
+    if(model.eligible&&!localStorage.getItem(marker))localStorage.setItem(marker,'1');else h('status').remove();
+    const requirements=document.createDocumentFragment();
     for(const r of model.requirements){
-      if(r.kind==='special'){
-        const check=field(host,r.label,'checkbox',r.done);check.onchange=run(host,async()=>{await engine.check(id,r.id,check.checked,next.level);await refresh();});continue;
-      }
-      const result=r.label||(engine.units[r.kind]+' · '+r.current+'/'+r.value);
-      viewTemplates.place(host, "development-ui-evolution-content-append-4", "append", viewTemplates.node("development-ui-evolution-dev-requirement", { text: (r.done?'✓ ':'○ ')+result+' · '+(r.scope==='all'?'Histórico':'Desde la última evolución') }));
+      if(r.kind==='special'){const check=field(requirements,r.label,'checkbox',r.done);check.onchange=run(host,async()=>{await engine.check(id,r.id,check.checked,next.level);await refresh();});continue;}
+      const result=r.label||(engine.units[r.kind]+' · '+r.current+'/'+r.value),line=viewTemplates.clone('dev-requirement');line.textContent=(r.done?'✓ ':'○ ')+result+' · '+(r.scope==='all'?'Histórico':'Desde la última evolución');requirements.append(line);
     }
-    if(!model.requirements.length)empty(host,'Activa al menos un requisito.');
-    if(showEditor)viewTemplates.place(controls, "development-ui-evolution-controls-append", "append", label('Editar evolución','Settings',()=>evolutionEditor(id,refresh)));
-    if(model.eligible)viewTemplates.place(controls, "development-ui-evolution-controls-append-2", "append", label('Evolve','TrendingUp',()=>confirm('Evolve',next.name+' · Nivel '+next.level,async()=>{
-      await engine.levelUp(id,next.level);await refresh();
-    },'Confirmar evolución')));
-    if(controls.childElementCount)viewTemplates.place(host, "development-ui-evolution-content-append-5", "append", controls);
+    if(!model.requirements.length)empty(requirements,'Activa al menos un requisito.');
+    h('requirements').replaceWith(requirements);
+    if(showEditor)h('edit').replaceWith(label('Editar evolución','Settings',()=>evolutionEditor(id,refresh)));else h('edit').remove();
+    if(model.eligible)h('evolve').replaceWith(label('Evolve','TrendingUp',()=>confirm('Evolve',next.name+' · Nivel '+next.level,async()=>{await engine.levelUp(id,next.level);await refresh();},'Confirmar evolución')));else h('evolve').remove();
+    if(!controls.childElementCount)controls.remove();host.append(layout);
   }
 
   function branchEditor(id,branch={},refresh=redraw,nested=true){
@@ -128,7 +115,7 @@ window.developmentUI=(()=>{
     const box=group(form,'Development Tree');
     const branch=field(box,'Development Branch','select',value||'',branchOptions(rows,id));
     box.append(label('Añadir rama','GitBranch',row=>branchEditor(id,{},saved=>{
-      const option=viewTemplates.node("development-ui-branch-fields-callback-callback-option", { text: saved.name });option.value=saved.id;viewTemplates.place(branch, "development-ui-branch-fields-callback-callback-content-append", "append", option);
+      const option=viewTemplates.clone('dev-option');option.textContent=saved.name;option.value=saved.id;branch.append(option);
       branch.value=saved.id;branch.dispatchEvent(new Event('change'));
     })));
     return {box,branch};
@@ -149,22 +136,16 @@ window.developmentUI=(()=>{
       reader.onload=()=>resolve({name:file.name,data:reader.result});reader.readAsDataURL(file);
     });
   }
-  function showEvidence(host,win){
-    const item=win.evidence;
-    if(!item)return;
-    if(item.note)viewTemplates.place(host, "development-ui-show-evidence-content-append", "append", viewTemplates.node("development-ui-show-evidence-dev-note", { text: item.note }));
-    if(item.link){
-      const link=viewTemplates.node("development-ui-show-evidence-link");link.href=noteLinks.href(item.link);viewTemplates.place(host, "development-ui-show-evidence-content-append-2", "append", link);
-    }
+  function showEvidence(host,win,errorHost=host){
+    const item=win.evidence;if(!item)return;
+    const layout=viewTemplates.fragment('dev-evidence'),h=name=>viewTemplates.hook(layout,name);
+    if(item.note)h('note').textContent=item.note;else h('note').remove();
+    if(item.link)h('link').href=noteLinks.href(item.link);else h('link').remove();
     if(item.file){
-      if(item.file.data.startsWith('data:image/')){
-        const img=viewTemplates.node("development-ui-show-evidence-img");img.src=item.file.data;img.alt=item.file.name;viewTemplates.place(host, "development-ui-show-evidence-content-append-3", "append", img);
-      }
-      const save=button('Guardar adjunto '+item.file.name,run(host,async()=>{
-        await localBackupFiles.saveEvidence(item.file);
-      }),'Download');
-      viewTemplates.place(host, "development-ui-show-evidence-content-append-4", "append", save,viewTemplates.node("development-ui-show-evidence-small", { text: item.file.name }));
-    }
+      if(item.file.data.startsWith('data:image/')){const img=h('image');img.src=item.file.data;img.alt=item.file.name;}else h('image').remove();
+      h('download').replaceWith(button('Guardar adjunto '+item.file.name,run(errorHost,async()=>{await localBackupFiles.saveEvidence(item.file); }),'Download'));h('filename').textContent=item.file.name;
+    }else for(const name of ['image','download','filename'])h(name).remove();
+    host.append(layout);
   }
   async function winEditor(id,original={},refresh=redraw,nested=false){
     const rows=await store.readAll(),form=dialog(original.id||original.key?'Editar Win':'Nuevo Win',{glyph:'Trophy',nested});
@@ -185,10 +166,8 @@ window.developmentUI=(()=>{
     const file=localBackupFiles.isNative()?null:field(evidence,'Adjuntar imagen o PDF','file');
     if(file)file.accept='image/jpeg,image/png,image/webp,image/gif,application/pdf';
     else{
-      const selectedName=viewTemplates.node("development-ui-win-editor-selected-name");
-      viewTemplates.place(evidence, "development-ui-win-editor-content-append", "append", label('Adjuntar imagen o PDF','Paperclip',run(evidence,async()=>{
-        selected=await localBackupFiles.pickEvidence();selectedName.textContent=selected.name;
-      })),selectedName);
+      const layout=viewTemplates.fragment('dev-attachment'),selectedName=viewTemplates.hook(layout,'name');
+      viewTemplates.hook(layout,'pick').replaceWith(label('Adjuntar imagen o PDF','Paperclip',run(evidence,async()=>{selected=await localBackupFiles.pickEvidence();selectedName.textContent=selected.name;})));evidence.append(layout);
     }
     const remove=original.evidence?.file?field(evidence,'Retirar adjunto','checkbox',false):null;
     if(original.evidence?.file)showEvidence(evidence,{evidence:{file:original.evidence.file}});
@@ -229,26 +208,22 @@ window.developmentUI=(()=>{
     confirm('Deshacer tarea y revertir Win','El Win asociado tiene edición o evidencia. Su registro se conservará como revertido.',proceed,'Deshacer');
   }
   function wins(host,id,rows,refresh=redraw,includeRetired=false,nested=false){
-    heading(host,'Wins & Conquests',label('Nuevo Win','Plus',()=>winEditor(id,{},refresh,nested)));
+    heading(host,'Wins & Conquests',button('Nuevo Win',()=>winEditor(id,{},refresh,nested),'Plus'));
     const items=data.wins(rows,id).filter(r=>includeRetired||data.winValid(rows,r));
     if(!items.length)empty(host,'Todavía no hay conquistas registradas.');
     for(const win of items){
-      const entry=viewTemplates.node("development-ui-wins-entry");viewTemplates.place(entry, "development-ui-wins-entry-append", "append", viewTemplates.node("development-ui-wins-summary", { text: win.day+' · '+(win.title||win.text)+(data.winValid(rows,win)?'':' · '+(win.state==='reversed'?'Revertido':'Retirado')) }));
-      if(win.description)viewTemplates.place(entry, "development-ui-wins-entry-append-2", "append", viewTemplates.node("development-ui-wins-p", { text: win.description }));
-      for(const taskId of win.taskIds||[]){
-        const task=data.task(rows,taskId);
-        empty(entry,(task?.name||'Tarea retirada')+' · '+(task?.done?'Completada':'Sin completar'));
-      }
-      showEvidence(entry,win);
-      if(win.rewards?.length)empty(entry,'Premio adicional · '+win.rewardReason);
-      for(const reward of win.rewards||[])cutUI.reward(entry,reward);
-      if(data.winValid(rows,win))viewTemplates.place(entry, "development-ui-wins-entry-append-3", "append", label('Editar Win','Pencil',()=>winEditor(id,win,refresh,nested)),
-        button('Retirar Win',()=>confirm('Retirar Win',win.title||win.text,async()=>{await data.withdrawWin(win.id||win.key);await refresh();},'Retirar'),'Trash2'));
-      viewTemplates.place(host, "development-ui-wins-content-append", "append", entry);
+      const entry=viewTemplates.clone('dev-record'),h=name=>viewTemplates.hook(entry,name);h('title').textContent=win.day+' · '+(win.title||win.text)+(data.winValid(rows,win)?'':' · '+(win.state==='reversed'?'Revertido':'Retirado'));
+      if(win.description)h('description').textContent=win.description;else h('description').remove();
+      const details=document.createDocumentFragment();for(const taskId of win.taskIds||[]){const task=data.task(rows,taskId);empty(details,(task?.name||'Tarea retirada')+' · '+(task?.done?'Completada':'Sin completar'));}
+      showEvidence(details,win,entry);if(win.rewards?.length)empty(details,'Premio adicional · '+win.rewardReason);
+      for(const reward of win.rewards||[])cutUI.reward(details,reward);h('details').replaceWith(details);
+      if(data.winValid(rows,win)){h('edit').replaceWith(label('Editar Win','Pencil',()=>winEditor(id,win,refresh,nested)));h('remove').replaceWith(button('Retirar Win',()=>confirm('Retirar Win',win.title||win.text,async()=>{await data.withdrawWin(win.id||win.key);await refresh();},'Retirar'),'Trash2'));}
+      else {h('edit').remove();h('remove').remove();}
+      host.append(entry);
     }
   }
   async function winsManager(id){
-    const form=dialog('Wins · '+cat(id).name,{glyph:'Trophy'}),body=viewTemplates.node("development-ui-wins-manager-body");viewTemplates.place(form, "development-ui-wins-manager-content-append", "append", body);
+    const form=dialog('Wins · '+cat(id).name,{glyph:'Trophy'}),body=viewTemplates.clone('dev-manager-content');form.append(body);
     const refresh=async()=>{const rows=await store.readAll();if(!body.isConnected)return;body.replaceChildren();wins(body,id,rows,refresh,true,true);};
     await refresh();
   }
@@ -286,27 +261,24 @@ window.developmentUI=(()=>{
   }
   function treeMap(host,rows,id,{compact=false,select=()=>{}}={}){
     const category=cat(id),realm=scoreEngine.catalog().realms.find(r=>r.id===category.realm);
-    const stage=viewTemplates.node("development-ui-tree-map-stage"),graph=viewTemplates.node("development-ui-tree-map-graph");
-    const root=viewTemplates.node("development-ui-tree-map-root");viewTemplates.place(root, "development-ui-tree-map-root-append", "append", components.avatar(id),viewTemplates.node("development-ui-tree-map-strong", { text: category.character }));
-    const columns=viewTemplates.node("development-ui-tree-map-columns");
+    const stage=viewTemplates.clone('dev-tree'),h=name=>viewTemplates.hook(stage,name),graph=h('graph'),root=h('root'),columns=h('columns'),svg=h('lines');
+    h('avatar').replaceWith(components.avatar(id));h('character').textContent=category.character;
     const all=data.nodes(rows,id),branches=data.branches(rows,id);
     const groups=[...branches.map(r=>[r.id,r.name]),...(all.some(r=>!r.branchId)?[[null,'Sin rama']]:[])];
     const elements=new Map(),joins=[];
     for(const [branchId,name] of groups){
-      const column=viewTemplates.node("development-ui-tree-map-column"),title=viewTemplates.node("development-ui-tree-map-title", { text: name });viewTemplates.place(column, "development-ui-tree-map-column-append", "append", title);joins.push([root,title]);
+      const column=viewTemplates.clone('dev-tree-branch'),title=viewTemplates.hook(column,'title'),nodes=viewTemplates.hook(column,'nodes');title.textContent=name;joins.push([root,title]);
       for(const item of all.filter(node=>node.branchId===branchId)){
-        const state=nodeState(rows,item),tile=button(nodeName(rows,item),()=>select(item));
+        const state=nodeState(rows,item),tile=viewTemplates.clone('dev-tree-node'),name=nodeName(rows,item);tile.setAttribute('aria-label',name);tile.onclick=()=>select(item);viewTemplates.hook(tile,'name').replaceWith(document.createTextNode(name));
         tile.dataset.state=state;
         const badges={pending:'Pendiente',done:'Tarea completada',win:'Win',future:'Dirección futura',retired:'Retirado'};
-        viewTemplates.place(tile, "development-ui-tree-map-content-append", "append", viewTemplates.node("development-ui-tree-map-small", { text: badges[state] }));
-        viewTemplates.place(column, "development-ui-tree-map-column-append-2", "append", tile);elements.set(item.id,tile);joins.push([title,tile]);
+        viewTemplates.hook(tile,'state').textContent=badges[state];
+        nodes.before(tile);elements.set(item.id,tile);joins.push([title,tile]);
       }
-      viewTemplates.place(columns, "development-ui-tree-map-columns-append", "append", column);
+      nodes.remove();columns.append(column);
     }
     for(const item of all)for(const to of item.links)if(elements.has(to))joins.push([elements.get(item.id),elements.get(to)]);
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.classList.add('dev-tree-lines');svg.setAttribute('aria-hidden','true');
-    viewTemplates.place(graph, "development-ui-tree-map-graph-append", "append", svg,root,columns);viewTemplates.place(stage, "development-ui-tree-map-stage-append", "append", graph);viewTemplates.place(host, "development-ui-tree-map-content-append-2", "append", stage);
+    host.append(stage);
     stage.style.setProperty('--dev-realm',realm.color);
     let scale=1;
     const lines=()=>{
@@ -328,18 +300,18 @@ window.developmentUI=(()=>{
     return {fit,increase:()=>zoom(scale+.15),decrease:()=>zoom(scale-.15)};
   }
   async function treeManager(id,manage=false){
-    const form=dialog('Development Tree · '+cat(id).name,{glyph:'GitFork'}),body=viewTemplates.node("development-ui-tree-manager-body");viewTemplates.place(form, "development-ui-tree-manager-content-append", "append", body);
+    const form=dialog('Development Tree · '+cat(id).name,{glyph:'GitFork'}),body=viewTemplates.clone('dev-tree-manager');form.append(body);
     let manager=manage;
     const refresh=async()=>{
       const rows=await store.readAll();if(!body.isConnected)return;
       body.replaceChildren();
-      const actions=viewTemplates.node("development-ui-refresh-actions");viewTemplates.place(body, "development-ui-tree-manager-body-append", "append", actions);
-      viewTemplates.place(actions, "development-ui-refresh-actions-append", "append", label(manager?'Ver árbol':'Administrar árbol',manager?'GitFork':'Settings',()=>{manager=!manager;refresh();}));
+      const layout=viewTemplates.fragment(manager?'dev-tree-admin':'dev-tree-view'),h=name=>viewTemplates.hook(layout,name);
+      h('mode').replaceWith(label(manager?'Ver árbol':'Administrar árbol',manager?'GitFork':'Settings',()=>{manager=!manager;refresh();}));
       if(manager){
-        const branches=data.branches(rows,id),nodes=data.nodes(rows,id);
-        const branchList=viewTemplates.node("development-ui-refresh-branch-list"),nodeList=viewTemplates.node("development-ui-refresh-node-list");
-        heading(body,'Ramas',button('Añadir rama',()=>branchEditor(id,{},refresh),'Plus'));viewTemplates.place(body, "development-ui-tree-manager-body-append-2", "append", branchList);
-        heading(body,'Nodos',button('Añadir nodo',()=>nodeEditor(id,{},refresh),'Plus'));viewTemplates.place(body, "development-ui-tree-manager-body-append-3", "append", nodeList);
+        const branches=data.branches(rows,id),nodes=data.nodes(rows,id),branchList=h('branches'),nodeList=h('nodes');
+        const headings=document.createDocumentFragment();
+        heading(headings,'Ramas',button('Añadir rama',()=>branchEditor(id,{},refresh),'Plus'));h('branches-heading').replaceWith(headings);
+        heading(headings,'Nodos',button('Añadir nodo',()=>nodeEditor(id,{},refresh),'Plus'));h('nodes-heading').replaceWith(headings);
         const removeBranch=branch=>{
           const panel=dialog('Quitar rama',{nested:true,glyph:'Trash2'});
           empty(panel,branch.name+' · Los nodos se pueden mover o dejar sin rama.');
@@ -348,33 +320,29 @@ window.developmentUI=(()=>{
         };
         const adds=(host,kind,items,getName,edit,remove)=>{
           for(const row of items){
-            const title=getName(row),line=viewTemplates.node("development-ui-adds-line");viewTemplates.place(line, "development-ui-adds-line-append", "append", button(title,edit(row)),button('Quitar '+title,remove(row),'Trash2'));
+            const title=getName(row),line=viewTemplates.clone('ui-manager-row');line.append(button(title,edit(row)),button('Quitar '+title,remove(row),'Trash2'));
             sortableRows.attach(line,{id:row.id,group:kind,label:title,move:async(target,after)=>{await data.move(kind,row.id,target,after);await refresh();},onError:error=>cutUI.showError(host,error)});
-            viewTemplates.place(host, "development-ui-adds-content-append", "append", line);
+            host.append(line);
           }
         };
         adds(branchList,'developmentBranch',branches,r=>r.name,r=>()=>branchEditor(id,r,refresh),r=>()=>removeBranch(r));
         adds(nodeList,'developmentNode',nodes,r=>nodeName(rows,r),r=>()=>nodeEditor(id,r,refresh),r=>()=>confirm('Quitar nodo',nodeName(rows,r),
           async()=>{await data.removeGraph('developmentNode',r.id);await refresh();},'Quitar'));
-        return;
+        body.append(layout);return;
       }
-      const selection=viewTemplates.node("development-ui-refresh-selection"),map=treeMap(body,rows,id,{select:item=>{
-        viewTemplates.place(selection, "development-ui-refresh-selection-replace-children", "replaceChildren", viewTemplates.node("development-ui-select-strong", { text: nodeName(rows,item) }));
-        if(item.note)viewTemplates.place(selection, "development-ui-refresh-selection-append", "append", viewTemplates.node("development-ui-select-p", { text: item.note }));
-        const origin=data.refOrigin(rows,item);
+      const selection=h('selection'),mapHost=document.createDocumentFragment(),map=treeMap(mapHost,rows,id,{select:item=>{
+        const detail=viewTemplates.fragment('dev-tree-detail'),h=name=>viewTemplates.hook(detail,name);h('title').textContent=nodeName(rows,item);
+        if(item.note)h('note').textContent=item.note;else h('note').remove();
+        const origin=data.refOrigin(rows,item),items=document.createDocumentFragment();
         if(origin&&nodeState(rows,item)!=='retired'){
           const view=item.type==='task'?()=>cutHome.editTask(today(),origin,refresh,false,true):()=>winEditor(id,origin,refresh,true);
-          viewTemplates.place(selection, "development-ui-refresh-selection-append-2", "append", label('Abrir '+(item.type==='task'?'tarea':'Win'),'ArrowRight',view));
-          if(item.type==='win')for(const id of origin.taskIds||[]){
-            const related=data.task(rows,id);empty(selection,(related?.name||'Tarea retirada')+' · '+(related?.done?'Completada':'Sin completar'));
-          }
-        }
-        for(const link of data.nodes(rows,id).filter(node=>item.links.includes(node.id)))empty(selection,'Conexión · '+nodeName(rows,link));
+          h('open').replaceWith(label('Abrir '+(item.type==='task'?'tarea':'Win'),'ArrowRight',view));
+          if(item.type==='win')for(const id of origin.taskIds||[]){const related=data.task(rows,id);empty(items,(related?.name||'Tarea retirada')+' · '+(related?.done?'Completada':'Sin completar'));}
+        }else h('open').remove();
+        for(const link of data.nodes(rows,id).filter(node=>item.links.includes(node.id)))empty(items,'Conexión · '+nodeName(rows,link));h('items').replaceWith(items);selection.replaceChildren(detail);
       }});
-      viewTemplates.place(actions, "development-ui-refresh-actions-append-2", "append", button('Alejar',map.decrease,'ZoomOut'),button('Acercar',map.increase,'ZoomIn'),label('Ajustar','Maximize',map.fit),
-        label('Añadir rama','GitBranch',()=>branchEditor(id,{},refresh)));
-      empty(body,'Pendiente · Tarea completada · Win · Dirección futura. El color del nodo no concede premios.');
-      viewTemplates.place(body, "development-ui-tree-manager-body-append-4", "append", selection);
+      h('map').replaceWith(mapHost);h('zoom-out').replaceWith(button('Alejar',map.decrease,'ZoomOut'));h('zoom-in').replaceWith(button('Acercar',map.increase,'ZoomIn'));h('fit').replaceWith(label('Ajustar','Maximize',map.fit));h('add').replaceWith(label('Añadir rama','GitBranch',()=>branchEditor(id,{},refresh)));
+      const legend=viewTemplates.clone('dev-context');legend.textContent='Pendiente · Tarea completada · Win · Dirección futura. El color del nodo no concede premios.';h('legend').replaceWith(legend);body.append(layout);
     };
     await refresh();
   }
@@ -390,14 +358,13 @@ window.developmentUI=(()=>{
   const overviewLabels={direction:'My Direction',evolution:'Next Evolution',daily:'Daily Conquest',strategic:'Strategic Development',tree:'Development Tree',legacy:'Golden Legacy'};
   function overview(host,sections,refresh,actions){
     const prefs=overviewPrefs();
-    const bar=viewTemplates.node("development-ui-overview-bar");
-    viewTemplates.place(bar, "development-ui-overview-bar-append", "append", button('Configurar bloques',()=>overviewEditor(refresh),'SlidersHorizontal'));viewTemplates.place(host, "development-ui-overview-content-append", "append", bar);
+    const bar=viewTemplates.clone('dev-overview-tools');viewTemplates.hook(bar,'configure').replaceWith(button('Configurar bloques',()=>overviewEditor(refresh),'SlidersHorizontal'));host.append(bar);
     const glyphs={direction:'Compass',evolution:'TrendingUp',daily:'Target',strategic:'ListChecks',tree:'GitFork',legacy:'Gem'};
     for(const id of prefs.order){
       if(prefs.hidden.includes(id))continue;
-      const details=viewTemplates.node("development-ui-overview-details");details.dataset.overviewBlock=id;details.open=!prefs.closed.includes(id);
+      const details=viewTemplates.clone('dev-overview-section');details.dataset.overviewBlock=id;details.open=!prefs.closed.includes(id);
       components.disclosure(details,{title:overviewLabels[id],glyph:glyphs[id],color:'var(--realm-current)',shortcut:actions[id]});
-      viewTemplates.place(details, "development-ui-overview-details-append", "append", sections[id]);viewTemplates.place(host, "development-ui-overview-content-append-2", "append", details);
+      viewTemplates.hook(details,'content').replaceWith(sections[id]);host.append(details);
       details.ontoggle=()=>{
         if(!details.isConnected)return;
         const live=overviewPrefs(),closed=new Set(live.closed);
@@ -407,16 +374,16 @@ window.developmentUI=(()=>{
     }
   }
   function overviewEditor(refresh){
-    const form=dialog('Character Development · Display',{glyph:'SlidersHorizontal'}),prefs=overviewPrefs(),body=viewTemplates.node("development-ui-overview-editor-body"),controls=new Map();
-    viewTemplates.place(form, "development-ui-overview-editor-content-append", "append", body);
+    const form=dialog('Character Development · Display',{glyph:'SlidersHorizontal'}),prefs=overviewPrefs(),body=viewTemplates.clone('dev-manager-content'),controls=new Map();
+    form.append(body);
     const redraw=()=>{
       body.replaceChildren();
       for(const id of prefs.order){
-        const row=viewTemplates.node("development-ui-redraw-row");viewTemplates.place(row, "development-ui-redraw-row-append", "append", controls.get(id).parentElement);
+        const row=viewTemplates.clone('ui-manager-row');row.append(controls.get(id).parentElement);
         sortableRows.attach(row,{id,group:'dev-overview',label:overviewLabels[id],
           move:(target,after)=>{prefs.order=sortableRows.relative(prefs.order.map(id=>({id})),id,target,after).map(row=>row.id);redraw();},
           onError:error=>cutUI.showError(body,error)});
-        viewTemplates.place(body, "development-ui-overview-editor-body-append", "append", row);
+        body.append(row);
       }
     };
     for(const id of prefs.order)controls.set(id,field(body,overviewLabels[id],'checkbox',!prefs.hidden.includes(id)));

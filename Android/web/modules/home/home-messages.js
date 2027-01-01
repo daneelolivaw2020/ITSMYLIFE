@@ -1,7 +1,7 @@
 'use strict';
 window.homeMessages=(()=>{
  const store=categoryRepository.daily;let host=null,currentId=null,revision=0,flush=async()=>{},queue=Promise.resolve();
- const n=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;},icon=name=>lucide.createElement(lucide[name],{'aria-hidden':'true'}),button=(label,glyph,action)=>{const b=viewTemplates.node("home-messages-button-b");b.setAttribute('aria-label',label);viewTemplates.place(b, "home-messages-button-b-append", "append", glyph?icon(glyph):document.createTextNode(label));b.onclick=action;return b;};
+ const button=(label,glyph,action)=>{const control=cutUI.button(label,action,glyph);control.className='';return control;};
  function validateRecord(r){if(!r||r.kind!=='localMessage'||typeof r.id!=='string'||!/^[a-zA-Z0-9_-]{1,200}$/.test(r.id)||r.key!=='local-message:'+r.id||Object.keys(r).some(k=>!['key','kind','id','text','order','createdAt','updatedAt'].includes(k))||typeof r.text!=='string'||!r.text.trim()||!Number.isFinite(r.order)||![r.createdAt,r.updatedAt].every(t=>typeof t==='string'&&Number.isFinite(Date.parse(t))))throw Error('Mensaje local inválido');}
  async function read(){return (await store.readAll()).filter(r=>r.kind==='localMessage').sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
  async function save(data){const result=await store.change(all=>{const old=data.id?all.find(r=>r.key==='local-message:'+data.id):null;if(data.id&&!old)throw Error('Mensaje no disponible');const id=old?.id||crypto.randomUUID(),now=new Date().toISOString(),row={key:'local-message:'+id,kind:'localMessage',id,text:String(data.text||''),order:old?.order??Math.max(-1,...all.filter(r=>r.kind==='localMessage').map(r=>r.order))+1,createdAt:old?.createdAt||now,updatedAt:now};validateRecord(row);return {put:[row],result:row};});return result;}
@@ -16,12 +16,12 @@ window.homeMessages=(()=>{
   const index=indexWanted===null?Math.max(0,found):Math.max(0,Math.min(indexWanted,rows.length));
   const message=rows[index];
   currentId=message?.id||null;
-  const editor=viewTemplates.node("home-messages-refresh-editor");
+  const layout=viewTemplates.fragment('home-message-content'),hook=name=>viewTemplates.hook(layout,name),editor=hook('editor');
 
   editor.enterKeyHint='done';
   editor.setAttribute('aria-label',message?'Editar mensaje actual':'Nuevo mensaje');
   editor.value=message?.text||'';
-  const status=viewTemplates.node("home-messages-refresh-status");
+  const status=hook('status');
 
   let saved=message,original=editor.value;
   const commit=()=>{
@@ -62,7 +62,7 @@ window.homeMessages=(()=>{
   const add=button('Agregar mensaje','Plus',async()=>{await commit();await refresh((await read()).length,true);});
   const erase=button('Eliminar mensaje actual','X',async()=>{await commit();if(saved)confirmRemove(saved);});
   erase.disabled=!message;
-  const count=viewTemplates.node("home-messages-refresh-count", { text: message?(index+1)+'/'+rows.length:rows.length?rows.length+' +':'0' });
+  const count=hook('count');count.textContent=message?(index+1)+'/'+rows.length:rows.length?rows.length+' +':'0';
   count.setAttribute('aria-label','Cantidad de mensajes locales: '+rows.length);
   let gesture=null,suppressClick=false;
   root.onpointerdown=event=>{
@@ -78,7 +78,7 @@ window.homeMessages=(()=>{
    move(x<0?1:-1).catch(error=>{status.textContent=error.message;});
   };
   root.onclick=event=>{if(suppressClick){event.preventDefault();event.stopPropagation();editor.blur();}};
-  viewTemplates.place(root, "home-messages-refresh-content-replace-children", "replaceChildren", previous,editor,add,erase,next,count,status);
+  hook('previous').replaceWith(previous);hook('add').replaceWith(add);hook('erase').replaceWith(erase);hook('next').replaceWith(next);root.replaceChildren(layout);
   if(focusDraft)editor.focus();
  }
  function mount(root){

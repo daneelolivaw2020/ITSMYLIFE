@@ -41,13 +41,13 @@ window.bulletJournal=(()=>{
     sync();
     if(entry){
       const label=win?'Retirar Win':'Eliminar entrada';
-      const actions=viewTemplates.node("bullet-journal-edit-actions");
-      viewTemplates.place(actions, "bullet-journal-edit-actions-append", "append", components.action(label,()=>confirm(label,entry.text,async()=>{
+      const actions=viewTemplates.clone('journal-edit-actions');
+      actions.append(components.action(label,()=>confirm(label,entry.text,async()=>{
         if(win)await developmentData.withdrawWin(entry.id||entry.key);
         else await scoreEngine.mutate(day,()=>store.change(()=>({remove:[entry.key]})),{silent:true});
         cutUI.close();cutUI.close();return false;
       },win?'Retirar':'Eliminar'),'Trash2'));
-      viewTemplates.place(form, "bullet-journal-edit-content-append", "append", actions);
+      form.append(actions);
     }
     submit(form,'Guardar entrada',()=>{
       const text=content.value.trim();
@@ -62,19 +62,16 @@ window.bulletJournal=(()=>{
     });
   }
   function summary(rows,day,balance){
-    const details=viewTemplates.node("bullet-journal-summary-details"),head=viewTemplates.node("bullet-journal-summary-head");
-    details.open=summaryOpen;
-    details.ontoggle=()=>{if(details.isConnected)summaryOpen=details.open;};
-    viewTemplates.place(head, "bullet-journal-summary-head-append", "append", viewTemplates.node("bullet-journal-summary-strong"),viewTemplates.node("bullet-journal-summary-journal-net", { text: scoreUI.formatBalance(balance.dailyScore) }),icon('ChevronDown'));
-    const indicators=viewTemplates.node("bullet-journal-summary-indicators");
+    const details=viewTemplates.clone('journal-summary'),hook=name=>viewTemplates.hook(details,name);
+    details.open=summaryOpen;details.ontoggle=()=>{if(details.isConnected)summaryOpen=details.open;};
+    hook('net').textContent=scoreUI.formatBalance(balance.dailyScore);hook('chevron').replaceWith(icon('ChevronDown'));
+    const indicators=hook('indicators');
     for(const [name,num] of [['Momentum',balance.momentum],['Resistance',balance.resistance],['normal',balance.normalGems],['gold',balance.goldenGems]]){
-      const metric=viewTemplates.node("bullet-journal-summary-metric", { text: String(num) });
-      if(['normal','gold'].includes(name)){viewTemplates.place(metric, "bullet-journal-summary-metric-prepend", "prepend", gemUI.icon(name));metric.setAttribute('aria-label',(name==='gold'?'Doradas ':'Normales ')+num);}
-      else viewTemplates.place(metric, "bullet-journal-summary-metric-prepend-2", "prepend", name+' ');
-      viewTemplates.place(indicators, "bullet-journal-summary-indicators-append", "append", metric);
+      const metric=viewTemplates.clone('journal-indicator'),label=viewTemplates.hook(metric,'label');
+      if(['normal','gold'].includes(name)){label.replaceWith(gemUI.icon(name));metric.setAttribute('aria-label',(name==='gold'?'Doradas ':'Normales ')+num);}
+      else label.replaceWith(document.createTextNode(name+' '));
+      viewTemplates.hook(metric,'value').replaceWith(document.createTextNode(String(num)));indicators.append(metric);
     }
-    viewTemplates.place(details, "bullet-journal-summary-details-append", "append", head);
-    const body=viewTemplates.node("bullet-journal-summary-body");viewTemplates.place(body, "bullet-journal-summary-body-append", "append", indicators);
     const gems=Object.entries(balance.categories).filter(([,result])=>result.normal||result.gold)
       .map(([id,c])=>scoreEngine.catalog().categories.find(category=>category.id===id).name+' '+[c.normal?c.normal+' normal':null,c.gold?c.gold+' dorada'+(c.gold>1?'s':''):null].filter(Boolean).join(' / '));
     const tasks=scoreEngine.taskRows(rows,day);
@@ -87,19 +84,19 @@ window.bulletJournal=(()=>{
       ['Bloques',blocks.length?blocks.map(b=>b.name+' '+b.completed+'/'+b.total+(b.state==='applied'?' Applied':b.state==='denied'?' Denied':'')):['Sin bloques para esta fecha.']],
       ['Trackers',[recorded.length+'/'+trackers.length+' con registro',...recorded.map(t=>t.name)]]
     ];
-    for(const [label,items] of groups){const line=viewTemplates.node("bullet-journal-summary-line"),list=viewTemplates.node("bullet-journal-summary-items");for(const text of items){const item=viewTemplates.node("bullet-journal-summary-item",{text});list.append(item);}viewTemplates.place(line, "bullet-journal-summary-line-append", "append", viewTemplates.node("bullet-journal-summary-summary", {text:label}),list);viewTemplates.place(body, "bullet-journal-summary-body-append-2", "append", line);}
-    viewTemplates.place(body, "bullet-journal-summary-body-append-3", "append", objectiveList(rows,day,true),button('Explicar resultados',()=>scoreInsights.show(day)));
-    viewTemplates.place(details, "bullet-journal-summary-details-append-2", "append", body);return details;
+    const groupSlot=hook('groups');
+    for(const [label,items] of groups){const line=viewTemplates.clone('journal-metric'),list=viewTemplates.hook(line,'items');viewTemplates.hook(line,'label').textContent=label;
+      for(const text of items){const item=viewTemplates.clone('journal-metric-item');item.textContent=text;list.append(item);}groupSlot.before(line);}
+    groupSlot.remove();hook('objectives').replaceWith(objectiveList(rows,day,true));hook('explain').replaceWith(button('Explicar resultados',()=>scoreInsights.show(day)));return details;
   }
   const folded=new Set();
   function section(title,glyph,add){
-    const box=viewTemplates.node("bullet-journal-section-box"),head=viewTemplates.node("bullet-journal-section-head"),ul=viewTemplates.node("bullet-journal-section-ul");
+    const box=viewTemplates.clone('journal-section'),hook=name=>viewTemplates.hook(box,name),ul=hook('items');
     const toggle=button(title,()=>{if(folded.has(title))folded.delete(title);else folded.add(title);sync();});
-    const chevron=button('Mostrar u ocultar '+title,toggle.onclick,'ChevronDown');
-    viewTemplates.place(toggle, "bullet-journal-section-content-replace-children", "replaceChildren", icon(glyph),viewTemplates.node("bullet-journal-section-h2", { text: title }));
+    const chevron=button('Mostrar u ocultar '+title,toggle.onclick,'ChevronDown'),label=viewTemplates.fragment('journal-section-label');
+    viewTemplates.hook(label,'icon').replaceWith(icon(glyph));viewTemplates.hook(label,'title').textContent=title;toggle.replaceChildren(label);
     function sync(){ul.hidden=folded.has(title);toggle.setAttribute('aria-expanded',String(!ul.hidden));chevron.setAttribute('aria-expanded',String(!ul.hidden));}
-    sync();viewTemplates.place(head, "bullet-journal-section-head-append", "append", toggle);if(add)viewTemplates.place(head, "bullet-journal-section-head-append-2", "append", button('Añadir entrada',add,'Plus'));viewTemplates.place(head, "bullet-journal-section-head-append-3", "append", chevron);
-    viewTemplates.place(box, "bullet-journal-section-box-append", "append", head,ul);return {box,ul};
+    sync();hook('toggle').replaceWith(toggle);if(add)hook('add').replaceWith(button('Añadir entrada',add,'Plus'));else hook('add').remove();hook('chevron').replaceWith(chevron);return {box,ul};
   }
   function mark(done,missed=false){
     const symbol=icon(done?'Check':missed?'X':'Circle');
@@ -115,30 +112,31 @@ window.bulletJournal=(()=>{
       const missed=defined&&!done&&day<today()&&(started&&day>=started||entry?.completed===false);
       const state=done?'Completado':!defined?'Sin registro':day===today()?'Pendiente':missed?'Incumplido':'Sin registro';
       const reward=(dailyPlan.rewardsFor(entry)||scoreEngine.defaultRewards(id,day,rows)).base;
-      const li=viewTemplates.node("bullet-journal-objective-list-li"),copy=viewTemplates.node("bullet-journal-objective-list-copy");li.dataset.role=id;li.dataset.done=String(done);
-      viewTemplates.place(copy, "bullet-journal-objective-list-copy-append", "append", viewTemplates.node("bullet-journal-objective-list-small", { text: name+(all?' · '+state:'') }),viewTemplates.node("bullet-journal-objective-list-span", { text: all?entry?.nextStep||'':entry?.text||'Sin texto' }));
-      viewTemplates.place(li, "bullet-journal-objective-list-li-append", "append", components.avatar(reward.categoryId),copy,mark(done,missed));li.setAttribute('aria-label',name+' · '+state);viewTemplates.place(ul, "bullet-journal-objective-list-content-append", "append", li);
+      const li=categoryLine(reward.categoryId,name+(all?' · '+state:''),all?entry?.nextStep||'':entry?.text||'Sin texto',mark(done,missed));
+      li.dataset.role=id;li.dataset.done=String(done);li.setAttribute('aria-label',name+' · '+state);ul.append(li);
     }
     box.hidden=!ul.childElementCount;return box;
+  }
+  function categoryLine(categoryId,label,text,mark){
+    const row=viewTemplates.clone('journal-category-line'),hook=name=>viewTemplates.hook(row,name);
+    hook('avatar').replaceWith(components.avatar(categoryId));hook('label').textContent=label;hook('text').textContent=text;hook('mark').replaceWith(mark);return row;
   }
   function goldList(rows,balance){
     const {box,ul}=section('Golden Gems','Diamond');
     const awards=balance.rewards.filter(r=>r.gem==='gold').map(r=>({...r,occurrence:scoreEngine.goldTime(rows,r)}));
     awards.sort((a,b)=>(a.occurrence?.local||'').localeCompare(b.occurrence?.local||'')||a.id.localeCompare(b.id));
     for(const item of awards){
-      const li=viewTemplates.node("bullet-journal-gold-list-li"),category=scoreEngine.catalog().categories.find(c=>c.id===item.categoryId);
-      const copy=viewTemplates.node("bullet-journal-gold-list-copy"),when=item.occurrence?.local.slice(11,16)||'Hora no registrada';
-      viewTemplates.place(copy, "bullet-journal-gold-list-copy-append", "append", viewTemplates.node("bullet-journal-gold-list-small", { text: category.id+'. '+category.name+' · '+when }),viewTemplates.node("bullet-journal-gold-list-span", { text: item.description||item.sourceName }));
-      viewTemplates.place(li, "bullet-journal-gold-list-li-append", "append", components.avatar(category.id),copy,gemUI.icon('gold'));viewTemplates.place(ul, "bullet-journal-gold-list-content-append", "append", li);
+      const category=scoreEngine.catalog().categories.find(c=>c.id===item.categoryId),when=item.occurrence?.local.slice(11,16)||'Hora no registrada';
+      ul.append(categoryLine(category.id,category.id+'. '+category.name+' · '+when,item.description||item.sourceName,gemUI.icon('gold')));
     }
     box.hidden=!awards.length;return box;
   }
   function tasksList(rows,day){
     const {box,ul}=section("Today's To-Do",'ListChecks');
     for(const task of scoreEngine.taskRows(rows,day).filter(t=>t.inJournal)){
-      const li=viewTemplates.node("bullet-journal-tasks-list-li"),link=button(task.name,()=>window.openJournalTask(day,task.id));
+      const li=viewTemplates.clone('journal-task-line'),link=button(task.name,()=>window.openJournalTask(day,task.id));
       link.setAttribute('aria-description',task.done?'Completada':'Pendiente');
-      viewTemplates.place(li, "bullet-journal-tasks-list-li-append", "append", mark(task.done),link);viewTemplates.place(ul, "bullet-journal-tasks-list-content-append", "append", li);
+      viewTemplates.hook(li,'mark').replaceWith(mark(task.done));viewTemplates.hook(li,'task').replaceWith(link);ul.append(li);
     }
     box.hidden=!ul.childElementCount;return box;
   }
@@ -148,12 +146,10 @@ window.bulletJournal=(()=>{
       .sort((a,b)=>(a.time||'').localeCompare(b.time||'')||a.id.localeCompare(b.id));
     for(const entry of items){
       const [label,glyph]=types[entry.kind==='categoryWin'?'win':entry.type]||types.note;
-      const li=viewTemplates.node("bullet-journal-entries-li"),paragraph=viewTemplates.node("bullet-journal-entries-paragraph");li.dataset.entryType=entry.kind==='categoryWin'?'win':entry.type;
-      viewTemplates.place(paragraph, "bullet-journal-entries-paragraph-append", "append", viewTemplates.node("bullet-journal-entries-journal-time", { text: entry.time||'Hora no registrada' }),icon(glyph),viewTemplates.node("bullet-journal-entries-strong", { text: label }),document.createTextNode(' · '+entry.text));
-      viewTemplates.place(li, "bullet-journal-entries-li-append", "append", paragraph,button('Editar entrada: '+label,()=>edit(day,entry),'Pencil') );
-      viewTemplates.place(listNode, "bullet-journal-entries-content-append", "append", li);
+      const li=viewTemplates.clone('journal-entry'),hook=name=>viewTemplates.hook(li,name);li.dataset.entryType=entry.kind==='categoryWin'?'win':entry.type;
+      hook('time').textContent=entry.time||'Hora no registrada';hook('icon').replaceWith(icon(glyph));hook('type').textContent=label;hook('text').replaceWith(document.createTextNode(' · '+entry.text));hook('edit').replaceWith(button('Editar entrada: '+label,()=>edit(day,entry),'Pencil'));listNode.append(li);
     }
-    if(!items.length)viewTemplates.place(listNode, "bullet-journal-entries-content-append-2", "append", viewTemplates.node("bullet-journal-entries-journal-empty"));
+    if(!items.length)listNode.append(viewTemplates.clone('journal-empty'));
     return box;
   }
   async function draw(){
@@ -163,7 +159,7 @@ window.bulletJournal=(()=>{
     const context=scoreHistory.forDay(rows,day),balance=scoreEngine.resultFor(rows,day);
     const content=[summary(context,day,balance),objectiveList(context,day),goldList(rows,balance),tasksList(context,day),entries(rows,day)];
     if(review){
-      const reviewRow=fact(rows,'cutReview','state',day),row=viewTemplates.node("bullet-journal-draw-row");
+      const reviewRow=fact(rows,'cutReview','state',day),row=viewTemplates.clone('journal-review');
       const checked=field(row,'Día revisado','checkbox',reviewRow?.reviewed===true);
       checked.onchange=()=>store.change(()=>({put:[{key:key('cutReview','state',day),kind:'cutReview',id:'state',day,reviewed:checked.checked}]})).catch(e=>showError(row,e));
       content.unshift(row);
@@ -173,16 +169,15 @@ window.bulletJournal=(()=>{
   async function mount(host){
     const params=new URLSearchParams(location.hash.split('?')[1]),requested=params.get('day');
     const day=validDay(requested)&&requested<=today()?requested:today(),review=params.get('review')==='1';
-    const root=viewTemplates.node("bullet-journal-mount-root"),head=viewTemplates.node("bullet-journal-mount-head"),nav=viewTemplates.node("bullet-journal-mount-nav"),body=viewTemplates.node("bullet-journal-mount-body");
-    viewTemplates.place(head, "bullet-journal-mount-head-append", "append", button('Volver',back,'ArrowLeft'),icon('BookOpen'),viewTemplates.node("bullet-journal-mount-h1"),button('Añadir entrada',()=>edit(day),'Plus'),button('Menú',e=>toolsDrawer.open(e.currentTarget),'Menu'));
+    const root=viewTemplates.clone('journal-page'),hook=name=>viewTemplates.hook(root,name),nav=hook('nav'),body=hook('body');
+    const head=components.pageHeader('Bullet Journal','BookOpen',back,[button('Añadir entrada',()=>edit(day),'Plus')]);head.className='journal-header';hook('header').replaceWith(head);
     const previous=button('Día anterior',()=>open(shift(day,-1),review),'ChevronLeft'),next=button('Día siguiente',()=>open(shift(day,1),review),'ChevronRight');
     next.disabled=day>=today();
-    const date=field(nav,'Fecha','date',day);date.max=today();
-    const formatted=viewTemplates.node("bullet-journal-mount-formatted", { text: dateText(day) });
-    viewTemplates.place(date.parentElement, "bullet-journal-mount-content-append", "append", formatted,icon('CalendarDays'));
+    const dateField=hook('date-field'),date=cutUI.bindField(dateField,'Fecha','date',day);date.max=today();
+    hook('formatted').textContent=dateText(day);hook('calendar').replaceWith(icon('CalendarDays'));
     date.onchange=()=>{if(validDay(date.value)&&date.value<=today())open(date.value,review);else date.value=day;};
-    viewTemplates.place(nav, "bullet-journal-mount-nav-prepend", "prepend", previous);viewTemplates.place(nav, "bullet-journal-mount-nav-append", "append", next);nav.setAttribute('aria-label','Fecha del Journal '+dateText(day));
-    viewTemplates.place(root, "bullet-journal-mount-root-append", "append", head,nav,body);viewTemplates.place(host, "bullet-journal-mount-content-replace-children", "replaceChildren", root);active={root,body,day,review};await draw();
+    hook('previous').replaceWith(previous);hook('next').replaceWith(next);nav.setAttribute('aria-label','Fecha del Journal '+dateText(day));
+    host.replaceChildren(root);active={root,body,day,review};await draw();
   }
   window.addEventListener('gamify-daily-changed',()=>draw().catch(e=>{if(active?.root.isConnected)showError(active.root,e);}));
   return {open,back,mount,isRoute};

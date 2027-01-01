@@ -1,43 +1,25 @@
-<!-- backup-screen — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
-
-<!-- mount -->
-<template id="backup-screen-mount-content-replace-children" data-view-template>
-  <section data-view="backup-screen-mount-root" data-place="backup-screen-mount-content-replace-children:0" data-order="1" class="backup-screen">
-    <div data-view="backup-screen-mount-header" data-place="backup-screen-mount-root-append:0" data-order="2" class="backup-header">
-      <button data-view="backup-screen-mount-go-back" data-place="backup-screen-mount-header-append:0" data-order="3" type="button" aria-label="Volver a la vista de origen">
-        <template data-slot="create-element" data-place="backup-screen-mount-go-back-append:0" data-order="4"></template>
-      </button>
-      <h1 data-view="backup-screen-mount-h1" data-place="backup-screen-mount-header-append:1" data-order="5">Respaldo local</h1>
-      <template data-slot="button-ayuda-de-respaldo" data-place="backup-screen-mount-header-append-2:0" data-order="6"></template>
-      <template data-slot="button-men" data-place="backup-screen-mount-header-append-2:1" data-order="7"></template>
-    </div>
-    <p data-view="backup-screen-mount-p" data-place="backup-screen-mount-root-append-2:0" data-order="8">Guarda y recupera tus datos locales: configuraciones, valores diarios, notas, tareas y ediciones de fichas. Los originales incluidos en la app permanecen intactos.</p>
-    <p data-view="backup-screen-mount-backup-muted" data-place="backup-screen-mount-root-append-2:1" data-order="9" class="backup-muted">El archivo contiene tus datos personales, sin cifrar. Elige dónde guardarlo; esta función no envía archivos a ningún servicio.</p>
-    <button data-view="backup-screen-mount-save" data-place="backup-screen-mount-root-append-3:0" data-order="10" type="button">Crear y guardar respaldo</button>
-    <p data-view="backup-screen-mount-status" data-place="backup-screen-mount-root-append-3:1" data-order="11" class="backup-status" role="status"></p>
-    <h2 data-view="backup-screen-mount-title" data-place="backup-screen-mount-root-append-4:0" data-order="12">Recuperar un respaldo
-      <template data-slot="icon-archive-restore" data-place="backup-screen-mount-title-prepend:0" data-order="13"></template>
-    </h2>
-    <p data-view="backup-screen-mount-backup-muted-2" data-place="backup-screen-mount-root-append-4:1" data-order="14" class="backup-muted">Primero selecciona el archivo y revisa su integridad. Elegirlo no modifica los datos actuales.</p>
-    <input data-view="backup-screen-mount-input" data-place="backup-screen-mount-root-append-5:0" data-order="15" type="file" accept=".json,application/json" aria-label="Archivo de respaldo">
-    <button data-view="backup-screen-mount-pick" data-place="backup-screen-mount-root-append-6:0" data-order="16" type="button">Seleccionar respaldo</button>
-    <div data-view="backup-screen-mount-preview" data-place="backup-screen-mount-root-append-6:1" data-order="17" class="backup-preview">
-      <p data-view="backup-screen-mount-callback-p" data-place="backup-screen-mount-preview-append:0" data-order="18"></p>
-      <ul data-view="backup-screen-mount-callback-list" data-place="backup-screen-mount-preview-append-2:0" data-order="19">
-        <li data-view="backup-screen-mount-callback-li" data-place="backup-screen-mount-callback-list-append:0" data-order="20"></li>
-      </ul>
-      <p data-view="backup-screen-mount-callback-p-2" data-place="backup-screen-mount-preview-replace-children:0" data-order="21"></p>
-    </div>
-    <label data-view="backup-screen-mount-ack-label" data-place="backup-screen-mount-root-append-6:2" data-order="22" class="backup-ack">
-      <input data-view="backup-screen-mount-ack" data-place="backup-screen-mount-ack-label-append:0" data-order="23" type="checkbox">
-      <template data-slot="create-text-node-entiendo-que-restaurar-reemplaza-los-d" data-place="backup-screen-mount-ack-label-append:1" data-order="24"></template>
-    </label>
-    <button data-view="backup-screen-mount-restore" data-place="backup-screen-mount-root-append-6:3" data-order="25" type="button">Restaurar y reemplazar datos locales</button>
-    <p data-view="backup-screen-mount-backup-muted-3" data-place="backup-screen-mount-root-append-6:4" data-order="26" class="backup-muted"></p>
+<!-- Respaldo local: el orden y el contenido fijo se editan aquí. -->
+<template id="backup-page">
+  <section class="backup-screen">
+    <template data-hook="header"></template>
+    <p>Guarda y recupera tus datos locales: configuraciones, valores diarios, notas, tareas y ediciones de fichas. Los originales incluidos en la app permanecen intactos.</p>
+    <p class="backup-muted">El archivo contiene tus datos personales, sin cifrar. Elige dónde guardarlo; esta función no envía archivos a ningún servicio.</p>
+    <button data-hook="save" type="button">Crear y guardar respaldo</button>
+    <p data-hook="status" class="backup-status" role="status"></p>
+    <h2><template data-hook="restore-icon"></template>Recuperar un respaldo</h2>
+    <p class="backup-muted">Primero selecciona el archivo y revisa su integridad. Elegirlo no modifica los datos actuales.</p>
+    <input data-hook="input" type="file" accept=".json,application/json" aria-label="Archivo de respaldo" hidden>
+    <button data-hook="pick" type="button">Seleccionar respaldo</button>
+    <div data-hook="preview" class="backup-preview"></div>
+    <label data-hook="ack-label" class="backup-ack" hidden><input data-hook="ack" type="checkbox">Entiendo que restaurar reemplaza los datos locales actuales.</label>
+    <button data-hook="restore" type="button" hidden disabled>Restaurar y reemplazar datos locales</button>
+    <p data-hook="compatibility" class="backup-muted"></p>
+    <template data-hook="reset"></template>
   </section>
 </template>
+<template id="backup-preview"><p data-hook="summary"></p><ul data-hook="list"></ul></template>
+<template id="backup-preview-row"><li></li></template>
+<template id="backup-result"><p></p></template>
 
 <template id="backup-reset-panel">
   <section class="backup-reset">

@@ -1,164 +1,142 @@
-<!-- challenge-screen — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+<!-- Challenges: reusable cards, detail, request queue and forms. -->
 
-<!-- home -->
-<template id="challenge-screen-home-details" data-view-template>
-  <details data-view="challenge-screen-home-details" class="cut-section">
-    <div data-view="challenge-screen-home-body" data-place="challenge-screen-home-details-append:0" data-order="1" class="cut-body challenge-home">
-      <p data-view="challenge-screen-home-ui-muted-text" data-place="challenge-screen-home-body-append:0" data-order="2" class="ui-muted-text">Sin desafíos activos.</p>
-      <template data-slot="card" data-place="challenge-screen-home-body-append-2:0" data-order="3"></template>
-    </div>
-  </details>
+<template id="challenge-page">
+  <section class="ui-page"><div data-hook="header"></div><div class="ui-page-body" data-hook="body"></div></section>
 </template>
 
-<!-- edit-proposal -->
-<template id="challenge-screen-edit-proposal-reward-host" data-view-template>
-  <div data-view="challenge-screen-edit-proposal-reward-host"></div>
+<template id="challenge-home">
+  <details class="cut-section"><div class="cut-body challenge-home" data-hook="body"></div></details>
 </template>
 
-<!-- detail -->
-<template id="challenge-screen-detail-span" data-view-template>
-  <span data-view="challenge-screen-detail-span"></span>
+<template id="challenge-toolbar">
+  <div class="ui-toolbar challenges-tools"></div>
 </template>
 
-<!-- mount -->
-<template id="challenge-screen-mount-root" data-view-template>
-  <section data-view="challenge-screen-mount-root" class="ui-page"></section>
-</template>
-<template id="challenge-screen-mount-host" data-view-template>
-  <div data-view="challenge-screen-mount-host" class="ui-page-body"></div>
+<template id="challenge-category-picker">
+  <details class="challenge-categories"><summary data-hook="summary"></summary></details>
 </template>
 
-<!-- button-bar -->
-<template id="challenge-screen-button-bar-content-append" data-view-template>
-  <div data-view="challenge-screen-button-bar-bar" data-place="challenge-screen-button-bar-content-append:0" data-order="4" class="ui-toolbar challenges-tools"></div>
-</template>
-
-<!-- selected-categories -->
-<template id="challenge-screen-selected-categories-content-append" data-view-template>
-  <details data-view="challenge-screen-selected-categories-box" data-place="challenge-screen-selected-categories-content-append:0" data-order="5" class="challenge-categories">
-    <summary data-view="challenge-screen-selected-categories-summary" data-place="challenge-screen-selected-categories-box-append:0" data-order="6"></summary>
-  </details>
-</template>
-
-<!-- card -->
-<template id="challenge-screen-card-content-replace-children" data-view-template>
-  <div data-view="challenge-screen-card-avatars" data-place="challenge-screen-card-content-replace-children:0" data-order="7" class="challenge-avatars">
-    <template data-slot="avatar" data-place="challenge-screen-card-avatars-append:0" data-order="8"></template>
-    <template data-slot="icon" data-place="challenge-screen-card-avatars-append-2:0" data-order="9"></template>
+<template id="challenge-card">
+  <div class="challenge-avatars" data-hook="avatars"></div>
+  <div class="challenge-card-copy">
+    <strong data-hook="title"></strong>
+    <small data-hook="status"></small>
+    <small data-hook="categories"></small>
+    <p data-hook="description"></p>
+    <div class="challenge-prizes" data-hook="rewards"></div>
   </div>
-  <div data-view="challenge-screen-card-copy" data-place="challenge-screen-card-content-replace-children:1" data-order="10" class="challenge-card-copy">
-    <strong data-view="challenge-screen-card-strong" data-place="challenge-screen-card-copy-append:0" data-order="11"></strong>
-    <small data-view="challenge-screen-card-small" data-place="challenge-screen-card-copy-append:1" data-order="12"></small>
-    <small data-view="challenge-screen-card-small-2" data-place="challenge-screen-card-copy-append:2" data-order="13"></small>
-    <p data-view="challenge-screen-card-p" data-place="challenge-screen-card-copy-append:3" data-order="14"></p>
-    <div data-view="challenge-screen-card-tokens" data-place="challenge-screen-card-copy-append-2:0" data-order="15" class="challenge-prizes"></div>
-  </div>
-  <template data-slot="icon-chevron-right" data-place="challenge-screen-card-content-replace-children:2" data-order="16"></template>
+  <span data-hook="arrow"></span>
 </template>
 
-<!-- all-cards -->
-<template id="challenge-screen-all-cards-content-append" data-view-template>
-  <p data-view="challenge-screen-all-cards-ui-muted-text" data-place="challenge-screen-all-cards-content-append:0" data-order="17" class="ui-muted-text challenge-empty">Las propuestas guardadas aparecerán aquí.</p>
-</template>
-<template id="challenge-screen-all-cards-content-append-2" data-view-template>
-  <div data-view="challenge-screen-all-cards-stack" data-place="challenge-screen-all-cards-content-append-2:0" data-order="18" class="challenge-cards">
-    <section data-view="challenge-screen-all-cards-batch" data-place="challenge-screen-all-cards-stack-append:0" data-order="19" class="challenge-alternatives">
-      <p data-view="challenge-screen-all-cards-challenge-batch-title" data-place="challenge-screen-all-cards-batch-append:0" data-order="20" class="challenge-batch-title"></p>
-      <p data-view="challenge-screen-all-cards-ui-muted-text-2" data-place="challenge-screen-all-cards-batch-append-2:0" data-order="21" class="ui-muted-text"></p>
-      <template data-slot="action-pedir-m-s" data-place="challenge-screen-all-cards-batch-append-2:1" data-order="22"></template>
-      <template data-slot="card" data-place="challenge-screen-all-cards-batch-append-3:0" data-order="23"></template>
-    </section>
-  </div>
+<template id="challenge-card-stack">
+  <div class="challenge-cards"></div>
 </template>
 
-<!-- request-composer -->
-<template id="challenge-screen-request-composer-content-append" data-view-template>
-  <form data-view="challenge-screen-request-composer-form" data-place="challenge-screen-request-composer-content-append:0" data-order="24" class="challenge-form ui-block-form">
-    <p data-view="challenge-screen-request-composer-cut-context" data-place="challenge-screen-request-composer-form-append:0" data-order="25" class="cut-context"></p>
-    <template data-slot="send" data-place="challenge-screen-request-composer-form-append-2:0" data-order="26"></template>
-    <p data-view="challenge-screen-request-composer-status" data-place="challenge-screen-request-composer-form-append-2:1" data-order="27" class="cut-context" role="status"></p>
-  </form>
+<template id="challenge-alternatives">
+  <section class="challenge-alternatives"><p class="challenge-batch-title" data-hook="title"></p><p class="ui-muted-text" data-hook="incomplete"></p></section>
 </template>
 
-<!-- request-list -->
-<template id="challenge-screen-request-list-content-append" data-view-template>
-  <section data-view="challenge-screen-request-list-queue" data-place="challenge-screen-request-list-content-append:0" data-order="28" class="challenge-queue">
-    <template data-slot="section-title-solicitudes" data-place="challenge-screen-request-list-queue-append:0" data-order="29"></template>
-    <p data-view="challenge-screen-request-list-ui-muted-text" data-place="challenge-screen-request-list-queue-append:1" data-order="30" class="ui-muted-text">Pide a Dany que procese tus solicitudes de Challenges. La respuesta llega al leer el buzón.</p>
-    <template data-slot="read-button" data-place="challenge-screen-request-list-queue-append-2:0" data-order="31"></template>
-    <div data-view="challenge-screen-request-list-row" data-place="challenge-screen-request-list-queue-append-3:0" data-order="32" class="challenge-queue-row">
-      <strong data-view="challenge-screen-request-list-strong" data-place="challenge-screen-request-list-row-append:0" data-order="33"></strong>
-      <small data-view="challenge-screen-request-list-small" data-place="challenge-screen-request-list-row-append:1" data-order="34"></small>
-      <small data-view="challenge-screen-request-list-small-2" data-place="challenge-screen-request-list-row-append-2:0" data-order="35">El buzón rechazó el envío o no estaba disponible.</small>
-      <template data-slot="action-reintentar" data-place="challenge-screen-request-list-row-append-3:0" data-order="36"></template>
-      <template data-slot="action-cancelar-solicitud" data-place="challenge-screen-request-list-row-append-4:0" data-order="37"></template>
-    </div>
-  </section>
+<template id="challenge-composer">
+  <form class="challenge-form ui-block-form"></form>
 </template>
 
-<!-- accept-proposal -->
-<template id="challenge-screen-accept-proposal-content-append" data-view-template>
-  <p data-view="challenge-screen-accept-proposal-impact" data-place="challenge-screen-accept-proposal-content-append:0" data-order="38" class="cut-context"></p>
+<template id="challenge-composer-footer">
+  <p class="cut-context" data-hook="link"></p>
+  <span data-hook="send"></span>
+  <p class="cut-context" role="status" data-hook="status"></p>
 </template>
 
-<!-- revise -->
-<template id="challenge-screen-revise-content-append" data-view-template>
-  <p data-view="challenge-screen-revise-cut-context" data-place="challenge-screen-revise-content-append:0" data-order="39" class="cut-context">La propuesta anterior quedará disponible.</p>
+<template id="challenge-queue">
+  <section class="challenge-queue"><span data-hook="heading"></span><p class="ui-muted-text">Pide a Dany que procese tus solicitudes de Challenges. La respuesta llega al leer el buzón.</p><span data-hook="read"></span></section>
 </template>
 
-<!-- ignition -->
-<template id="challenge-screen-ignition-content-append" data-view-template>
-  <output data-view="challenge-screen-ignition-timer" data-place="challenge-screen-ignition-content-append:0" data-order="40" class="challenge-timer" aria-label="Tiempo restante"></output>
-  <template data-slot="action-cancelar-temporizador" data-place="challenge-screen-ignition-content-append:1" data-order="41"></template>
-</template>
-<template id="challenge-screen-ignition-content-append-2" data-view-template>
-  <section data-view="challenge-screen-ignition-area" data-place="challenge-screen-ignition-content-append-2:0" data-order="42" class="challenge-result">
-    <template data-slot="section-title-resultado" data-place="challenge-screen-ignition-area-append:0" data-order="43"></template>
-  </section>
+<template id="challenge-queue-row">
+  <div class="challenge-queue-row"><strong data-hook="title"></strong><small data-hook="status"></small><small data-hook="error">El buzón rechazó el envío o no estaba disponible.</small></div>
 </template>
 
-<!-- detail -->
-<template id="challenge-screen-detail-content-append" data-view-template>
-  <p data-view="challenge-screen-detail-ui-muted-text" data-place="challenge-screen-detail-content-append:0" data-order="44" class="ui-muted-text">La propuesta no está disponible.</p>
+<template id="challenge-reward-editor">
+  <div></div>
 </template>
-<template id="challenge-screen-detail-content-append-2" data-view-template>
-  <p data-view="challenge-screen-detail-ui-muted-text-2" data-place="challenge-screen-detail-content-append-2:0" data-order="45" class="ui-muted-text">Propuesta descartada.</p>
+
+<template id="challenge-result">
+  <section class="challenge-result"><span data-hook="heading"></span></section>
 </template>
-<template id="challenge-screen-detail-content-append-3" data-view-template>
-  <article data-view="challenge-screen-detail-intro" data-place="challenge-screen-detail-content-append-3:0" data-order="46" class="challenge-detail ui-reading-copy">
-    <div data-view="challenge-screen-detail-cats" data-place="challenge-screen-detail-intro-append:0" data-order="47" class="challenge-category-line">
-      <span data-view="challenge-screen-detail-part" data-place="challenge-screen-detail-cats-append:0" data-order="48">
-        <template data-slot="avatar" data-place="challenge-screen-detail-part-append:0" data-order="49"></template>
-        <span data-view="challenge-screen-detail-span-2" data-place="challenge-screen-detail-part-append:1" data-order="50"></span>
-      </span>
-    </div>
-    <h2 data-view="challenge-screen-detail-h2" data-place="challenge-screen-detail-intro-append-2:0" data-order="51"></h2>
-    <p data-view="challenge-screen-detail-ui-muted-text-3" data-place="challenge-screen-detail-intro-append-2:1" data-order="52" class="ui-muted-text"></p>
-    <p data-view="challenge-screen-detail-ui-muted-text-4" data-place="challenge-screen-detail-intro-append-3:0" data-order="53" class="ui-muted-text"></p>
-    <p data-view="challenge-screen-detail-ui-muted-text-5" data-place="challenge-screen-detail-intro-append-4:0" data-order="54" class="ui-muted-text"></p>
-    <p data-view="challenge-screen-detail-ui-muted-text-6" data-place="challenge-screen-detail-intro-append-5:0" data-order="55" class="ui-muted-text"></p>
-    <p data-view="challenge-screen-detail-ui-muted-text-7" data-place="challenge-screen-detail-intro-append-6:0" data-order="56" class="ui-muted-text"></p>
-    <p data-view="challenge-screen-detail-ui-muted-text-8" data-place="challenge-screen-detail-intro-append-7:0" data-order="57" class="ui-muted-text">Sugerencia opcional de AutoDonna</p>
-    <p data-view="challenge-screen-detail-p" data-place="challenge-screen-detail-intro-append-8:0" data-order="58"></p>
-    <h3 data-view="challenge-screen-detail-h3" data-place="challenge-screen-detail-intro-append-9:0" data-order="59"></h3>
-    <p data-view="challenge-screen-detail-p-2" data-place="challenge-screen-detail-intro-append-9:1" data-order="60"></p>
-    <ol data-view="challenge-screen-detail-list" data-place="challenge-screen-detail-intro-append-10:0" data-order="61">
-      <li data-view="challenge-screen-detail-li" data-place="challenge-screen-detail-list-append:0" data-order="62"></li>
-    </ol>
-    <p data-view="challenge-screen-detail-ui-muted-text-9" data-place="challenge-screen-detail-intro-append-11:0" data-order="63" class="ui-muted-text">Los pasos se revelan al avanzar. Revisa las condiciones antes de aceptar.</p>
-    <template data-slot="action-revelar-siguiente-paso" data-place="challenge-screen-detail-intro-append-12:0" data-order="64"></template>
-    <p data-view="challenge-screen-detail-ui-muted-text-10" data-place="challenge-screen-detail-intro-append-13:0" data-order="65" class="ui-muted-text"></p>
-    <div data-view="challenge-screen-detail-awards" data-place="challenge-screen-detail-intro-append-14:0" data-order="66" class="challenge-prizes"></div>
+
+<template id="challenge-timer">
+  <output class="challenge-timer" aria-label="Tiempo restante"></output>
+</template>
+
+<template id="challenge-detail">
+  <article class="challenge-detail ui-reading-copy">
+    <div class="challenge-category-line" data-hook="categories"></div>
+    <h2 data-hook="title"></h2>
+    <p class="ui-muted-text" data-hook="status"></p>
+    <span data-hook="fields"></span>
+    <ol data-hook="steps"></ol>
+    <span data-hook="reveal"></span>
+    <p class="ui-muted-text" data-hook="suggestions"></p>
+    <div class="challenge-prizes" data-hook="rewards"></div>
   </article>
 </template>
 
-<!-- forge -->
-<template id="challenge-screen-forge-content-append" data-view-template>
-  <form data-view="challenge-screen-forge-form" data-place="challenge-screen-forge-content-append:0" data-order="67" class="challenge-form ui-block-form">
-    <template data-slot="section-title-premios-reutilizables" data-place="challenge-screen-forge-form-append:0" data-order="68"></template>
-    <p data-view="challenge-screen-forge-cut-context" data-place="challenge-screen-forge-form-append:1" data-order="69" class="cut-context">Puedes elegir estos premios al editar una propuesta.</p>
-    <template data-slot="save" data-place="challenge-screen-forge-form-append-2:0" data-order="70"></template>
-  </form>
+<template id="challenge-category-label">
+  <span><span data-hook="avatar"></span><span data-hook="name"></span></span>
+</template>
+
+<template id="challenge-detail-field">
+  <h3 data-hook="title"></h3>
+  <p data-hook="text"></p>
+</template>
+
+<template id="challenge-step">
+  <li></li>
+</template>
+
+<template id="challenge-pager-count">
+  <span></span>
+</template>
+
+<template id="challenge-muted">
+  <p class="ui-muted-text"></p>
+</template>
+
+<template id="challenge-context">
+  <p class="cut-context"></p>
+</template>
+
+<template id="challenge-plain">
+  <p></p>
+</template>
+
+<template id="challenge-forge-prizes">
+  <span data-hook="heading"></span>
+  <p class="cut-context">Puedes elegir estos premios al editar una propuesta.</p>
+</template>
+
+<template id="challenge-home-empty">
+  <p class="ui-muted-text">Sin desafíos activos.</p>
+</template>
+
+<template id="challenge-all-empty">
+  <p class="ui-muted-text challenge-empty">Las propuestas guardadas aparecerán aquí.</p>
+</template>
+
+<template id="challenge-revise-note">
+  <p class="cut-context">La propuesta anterior quedará disponible.</p>
+</template>
+
+<template id="challenge-detail-missing">
+  <p class="ui-muted-text">La propuesta no está disponible.</p>
+</template>
+
+<template id="challenge-detail-discarded">
+  <p class="ui-muted-text">Propuesta descartada.</p>
+</template>
+
+<template id="challenge-detail-proactive">
+  <p class="ui-muted-text">Sugerencia opcional de AutoDonna</p>
+</template>
+
+<template id="challenge-detail-mystery">
+  <p class="ui-muted-text">Los pasos se revelan al avanzar. Revisa las condiciones antes de aceptar.</p>
 </template>

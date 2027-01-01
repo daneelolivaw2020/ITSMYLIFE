@@ -77,23 +77,23 @@ window.donnaFeedback=(()=>{
   return {...empty(),events,receipts:[...new Set([...current.receipts,...restored.receipts])]};
  }
  function editor(host,target,row){
-  const {n,field,button}=cutUI;const box=viewTemplates.node("donna-feedback-editor-box"),old=latest(row,target),kind=target.targetType==='donnaItem'?target.itemKind:'challengeProposal';
+  const {field,button}=cutUI,{clone,hook}=viewTemplates;const box=clone('donna-feedback-editor'),old=latest(row,target),kind=target.targetType==='donnaItem'?target.itemKind:'challengeProposal';
   let rating=old?.rating||null;
-  const choices=viewTemplates.node("donna-feedback-editor-choices");
+  const choices=hook(box,'choices');
   for(const [value,label] of ratings[kind]){
    const choice=button(label,()=>{rating=rating===value?null:value;for(const b of choices.children)b.setAttribute('aria-pressed',String(b.dataset.rating===rating));});
    choice.textContent=value==='partial'?'Parcial':label;choice.dataset.rating=value;
    choice.dataset.tone=['accurate','useful','plausible','interested'].includes(value)?'positive':['partial','revise'].includes(value)?'middle':['incorrect','discard','implausible'].includes(value)?'negative':'neutral';
-   choice.setAttribute('aria-pressed',String(rating===value));viewTemplates.place(choices, "donna-feedback-editor-choices-append", "append", choice);
-  }viewTemplates.place(box, "donna-feedback-editor-box-append", "append", choices);
-  const reason=kind==='challengeProposal'?field(box,'Motivo','select',old?.reason||'',[['','Sin motivo'],...reasons]):null;
-  const comment=viewTemplates.node("donna-feedback-editor-comment");comment.value=old?.comment||'';viewTemplates.place(box, "donna-feedback-editor-box-append-2", "append", comment);
-  const status=viewTemplates.node("donna-feedback-editor-status");
+   choice.setAttribute('aria-pressed',String(rating===value));choices.append(choice);
+  }
+  const reasonHost=document.createDocumentFragment(),reason=kind==='challengeProposal'?field(reasonHost,'Motivo','select',old?.reason||'',[['','Sin motivo'],...reasons]):null;hook(box,'reason').replaceWith(reasonHost);
+  const comment=hook(box,'comment');comment.value=old?.comment||'';
+  const status=hook(box,'status');
   const refresh=event=>{status.textContent=event?.ack?'Procesada · '+event.ack.summary:event?.sentAt?'Enviada':event?'Pendiente':'';};refresh(old);
   const updateStatus=async()=>{if(box.isConnected)refresh(latest(rowOf(await store.readAll()),target));};
   const listener=()=>{if(!box.isConnected){window.removeEventListener('gamify-donna-feedback-status',listener);return;}updateStatus();};window.addEventListener('gamify-donna-feedback-status',listener);
   const saveButton=button('Guardar evaluación',async()=>{saveButton.disabled=true;try{const saved=await save(target,{rating,reason:reason?.value,comment:comment.value});refresh(saved);}catch(e){status.textContent=e.message;}finally{saveButton.disabled=false;}});
-  saveButton.textContent='Save';saveButton.className='ui-action ui-action-field donna-save';viewTemplates.place(box, "donna-feedback-editor-box-append-3", "append", status,saveButton);viewTemplates.place(host, "donna-feedback-editor-content-append", "append", box);
+  saveButton.textContent='Save';saveButton.className='ui-action ui-action-field donna-save';hook(box,'save').replaceWith(saveButton);host.append(box);
  }
  return {sections,parseSections,itemTarget,proposalTarget,rowOf,latest,save,prepare,sent,ingest,validateRecord,merge,editor};
 })();

@@ -10,6 +10,7 @@ window.cutUI=(()=>{
     if(glyph)hook(b,'icon').replaceWith(icon(glyph));else b.textContent=label;
     if(glyph==='Plus')b.classList.add('ui-plus');b.onclick=action;return b;
   }
+  function labeledButton(label,action,glyph){const control=button(label,action,glyph);control.classList.add('cut-labeled');const text=clone('ui-action-label');text.textContent=label;control.append(text);return control;}
   function field(host,label,type,value,choices=[]){
     const variant={checkbox:'check',select:'select',textarea:'textarea'}[type]||'input';
     const wrap=clone('ui-field-'+variant),el=bindField(wrap,label,type,value,choices);
@@ -117,8 +118,8 @@ window.cutUI=(()=>{
     catch(error){if(host?.isConnected)showError(host,error);}
     finally{if(button?.tagName==='BUTTON'&&button.isConnected)button.disabled=false;}
   };
-  function heading(host,title,action){
-    const bar=clone('ui-section-heading');hook(bar,'icon').replaceWith(icon(({'Notas':'NotebookPen','My Direction':'Compass','Character Evolution':'TrendingUp','Golden Legacy':'Gem','To-Do estratégico':'ListChecks','Requisitos especiales':'ListChecks','Reglas y recompensas':'Gift'}[title])||'List'));hook(bar,'title').textContent=title;
+  function heading(host,title,action,glyph){
+    const bar=clone('ui-section-heading');hook(bar,'icon').replaceWith(icon(glyph||({'Notas':'NotebookPen','My Direction':'Compass','Character Evolution':'TrendingUp','Golden Legacy':'Gem','To-Do estratégico':'ListChecks','Requisitos especiales':'ListChecks','Reglas y recompensas':'Gift'}[title])||'List'));hook(bar,'title').textContent=title;
     if(action)hook(bar,'action').replaceWith(action);else hook(bar,'action').remove();
     host.append(bar);return bar;
   }
@@ -146,5 +147,5 @@ window.cutUI=(()=>{
     if(!navigator.clipboard?.writeText)throw Error('Portapapeles no disponible');
     await navigator.clipboard.writeText(text);
   }
-  return {copyText,n,icon,button,field,bindField,categories,close,dialog,submit,confirm,group,iconPicker,run,heading,reward,time,showError,tooltip};
+  return {copyText,n,icon,button,labeledButton,field,bindField,categories,close,dialog,submit,confirm,group,iconPicker,run,heading,reward,time,showError,tooltip};
 })();

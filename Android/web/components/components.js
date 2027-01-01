@@ -5,7 +5,7 @@ window.components=(()=>{
   function avatar(id){
     const c=category(id);
     if(!c)return icon('UserRound');
-    const img=viewTemplates.node("components-avatar-img");img.src=c.avatar;return img;
+    const img=viewTemplates.clone('ui-avatar');img.src=c.avatar;return img;
   }
   // The form control remains the single source for value, change and disabled state.
   function picker(control,compact=false){
@@ -16,7 +16,7 @@ window.components=(()=>{
     function content(el,opt){
       if(cat&&(!compact||el!==trigger))el.append(avatar(opt.value));
       if(label==='Gema')el.append(!opt.value?icon('Diamond'):gemUI.icon(opt.value==='both'?'gold':opt.value));
-      viewTemplates.place(el, "components-content-content-append", "append", viewTemplates.node("components-content-span", { text: opt.text }));
+      const text=viewTemplates.clone('ui-choice-label');text.textContent=opt.text;el.append(text);
     }
     function sync(){
       trigger.disabled=control.disabled;trigger.replaceChildren();
@@ -39,7 +39,7 @@ window.components=(()=>{
     control.addEventListener('change',sync);sync();
   }
   function amounts(host,data,{single=false,positiveOnly=false}={}){
-    const grid=viewTemplates.node("components-amounts-grid");viewTemplates.place(host, "components-amounts-content-append", "append", grid);
+    const grid=viewTemplates.clone('ui-award-amounts');host.append(grid);
     const points=field(grid,'Momentum','number',data.points??data.score??0),penalty=positiveOnly?null:field(grid,'Resistance','number',data.penalty??0);
     const gems=[['','Ninguna'],['normal','Normal'],['gold','Dorada']];
     if(!single||positiveOnly)gems.push(['both','Ambas']);
@@ -54,8 +54,8 @@ window.components=(()=>{
       normal:['normal','both'].includes(type.value),gold:gold&&!gold.disabled?gold.valueAsNumber:Number(['gold','both'].includes(type.value))})};
   }
   function award(host,title,data={},options={}){
-    const box=viewTemplates.node("components-award-box"),head=viewTemplates.node("components-award-head");
-    viewTemplates.place(host, "components-award-content-append", "append", box);viewTemplates.place(box, "components-award-box-append", "append", viewTemplates.node("components-award-strong", { text: title }),head);
+    const box=viewTemplates.clone('ui-award'),head=viewTemplates.hook(box,'category');
+    viewTemplates.hook(box,'title').textContent=title;host.append(box);
     const cat=field(head,options.classification?'Categoría de clasificación':'Categoría','select',data.categoryId||'',[['','Seleccionar categoría'],...categories()]);
     cat.parentElement.firstChild.remove();
     const amount=amounts(box,data,options);
@@ -70,7 +70,7 @@ window.components=(()=>{
     return {box,head,cat,read,points:amount.points};
   }
   function collection(host,items,{objectives=false,locked=false,general=false,positiveOnly=false}={}){
-    const stack=viewTemplates.node("components-collection-stack"),entries=[];
+    const layout=viewTemplates.fragment('ui-award-collection'),stack=viewTemplates.hook(layout,'stack'),entries=[];
     function add(data={},base=false){
       const item=award(stack,objectives?(base?'Base':'Adicional'):'Recompensa '+(entries.length+1),data,{single:positiveOnly||objectives&&!general,optional:!objectives,positiveOnly});
       item.id=data.id||crypto.randomUUID();item.box.disabled=locked;entries.push(item);
@@ -82,7 +82,7 @@ window.components=(()=>{
     }
     (items.length?items:[{}]).forEach((x,i)=>add(x,objectives&&!i));
     const plus=button(objectives?'Añadir adicional':'Añadir recompensa',()=>add().head.querySelector('button').focus());
-    plus.prepend(icon('Plus'));plus.className='ui-more';plus.disabled=locked;viewTemplates.place(host, "components-collection-content-append", "append", stack,plus);
+    plus.prepend(icon('Plus'));plus.className='ui-more';plus.disabled=locked;viewTemplates.hook(layout,'add').replaceWith(plus);host.append(layout);
     return ()=>entries.flatMap(item=>{
       const value=item.read();if(!value)return [];
       if(!objectives||general)return [{id:item.id,...value}];
@@ -113,22 +113,23 @@ window.components=(()=>{
   }
   window.visualViewport?.addEventListener('resize',viewport);viewport();
   function disclosure(details,{title,glyph,color,done=0,total=null,countOnly=false,settings,help,shortcut}){
-    const summary=viewTemplates.node("components-disclosure-summary");
+    const summary=viewTemplates.clone('ui-disclosure'),hook=name=>viewTemplates.hook(summary,name);
     details.style.setProperty('--cut-color',color);
-    const text=viewTemplates.node("components-disclosure-text", { className: countOnly?'cut-count-title':total===null?'cut-wide-title':'', text: title });
-    viewTemplates.place(summary, "components-disclosure-summary-append", "append", icon(glyph),text);
-    if(countOnly)viewTemplates.place(summary, "components-disclosure-summary-append-2", "append", viewTemplates.node("components-disclosure-cut-count", { text: String(total??0) }));
+    hook('icon').replaceWith(icon(glyph));
+    const text=hook('title');text.textContent=title;
+    if(countOnly)text.className='cut-count-title';
+    else if(total===null)text.className='cut-wide-title';
+    const progress=hook('progress'),count=hook('count');
+    if(countOnly){progress.remove();count.textContent=String(total??0);}
     else if(total!==null){
-      const progress=viewTemplates.node("components-disclosure-progress");progress.value=done;progress.max=Math.max(1,total);
-      progress.setAttribute('aria-label','Progreso de '+title);
-      viewTemplates.place(summary, "components-disclosure-summary-append-3", "append", progress,viewTemplates.node("components-disclosure-cut-count-2", { text: done+'/'+total }));
-    }
-    const control=(label,action,glyph)=>action?button(label,event=>{event.preventDefault();action();},glyph):viewTemplates.node("components-control-span");
-    viewTemplates.place(summary, "components-disclosure-summary-append-4", "append", control('Configurar '+title,settings,'Settings'),shortcut?
-      control(shortcut.label,shortcut.action,shortcut.glyph):control('Ayuda de '+title,help,'CircleHelp'));
-    const chevron=icon('ChevronDown');chevron.classList.add('cut-chevron');viewTemplates.place(summary, "components-disclosure-summary-append-5", "append", chevron);
-    viewTemplates.place(details, "components-disclosure-content-prepend", "prepend", summary);
-    return summary;
+      progress.value=done;progress.max=Math.max(1,total);progress.setAttribute('aria-label','Progreso de '+title);
+      count.textContent=done+'/'+total;
+    }else{progress.remove();count.remove();}
+    const control=(label,action,glyph)=>action?button(label,event=>{event.preventDefault();action();},glyph):n('span');
+    hook('settings').replaceWith(control('Configurar '+title,settings,'Settings'));
+    hook('help').replaceWith(shortcut?control(shortcut.label,shortcut.action,shortcut.glyph):control('Ayuda de '+title,help,'CircleHelp'));
+    const chevron=icon('ChevronDown');chevron.classList.add('cut-chevron');hook('chevron').replaceWith(chevron);
+    details.prepend(summary);return summary;
   }
   let openModule='objectives';
   function homeDisclosure(details,id){
@@ -148,36 +149,46 @@ window.components=(()=>{
   function action(label,handler,glyph,variant='quiet'){
     const control=button(label,handler,glyph);
     control.classList.add('ui-action','ui-action-'+variant);
-    if(glyph)viewTemplates.place(control, "components-action-content-append", "append", viewTemplates.node("components-action-span", { text: label }));
+    if(glyph){const text=viewTemplates.clone('ui-action-label');text.textContent=label;control.append(text);}
     return control;
   }
-  function pageHeader(title,glyph,back,extras=[]){
+  function pageHeader(title,glyph,back,extras=[],menu=e=>toolsDrawer.open(e.currentTarget)){
     const bar=viewTemplates.clone('ui-page-header'),hook=name=>viewTemplates.hook(bar,name);
     hook('back').replaceWith(button('Volver',back,'ArrowLeft'));hook('icon').replaceWith(icon(glyph));hook('title').textContent=title;
-    hook('extras').replaceWith(...extras);hook('menu').replaceWith(button('Menú',e=>toolsDrawer.open(e.currentTarget),'Menu'));
+    hook('extras').replaceWith(...extras);hook('menu').replaceWith(button('Menú',menu,'Menu'));
     return bar;
   }
-  function sectionTitle(title,glyph){
-    const head=viewTemplates.node("components-section-title-head");
-    viewTemplates.place(head, "components-section-title-head-append", "append", icon(glyph),viewTemplates.node("components-section-title-h2", { text: title }));return head;
+  // One visual/accessibility contract; the caller owns the domain transition.
+  function completionButton(label,state,handler,{className='',disabled=false}={}){
+    const control=button(label,handler,state==='failed'?'X':'Check');
+    control.className=['ui-completion',className].filter(Boolean).join(' ');control.dataset.state=state;
+    control.setAttribute('aria-pressed',String(state==='done'));control.disabled=disabled;
+    return control;
   }
-  function navRow(label,glyph,handler,description){
+  function sectionTitle(title,glyph){
+    const head=viewTemplates.clone('ui-section-title');
+    viewTemplates.hook(head,'icon').replaceWith(icon(glyph));
+    viewTemplates.hook(head,'title').textContent=title;return head;
+  }
+  function navRow(label,glyph,handler,description,{trailing}={}){
     const row=button(label,handler);row.className='ui-nav-row';
-    const text=viewTemplates.node("components-nav-row-text");viewTemplates.place(text, "components-nav-row-text-append", "append", viewTemplates.node("components-nav-row-strong", { text: label }));
-    if(description)viewTemplates.place(text, "components-nav-row-text-append-2", "append", viewTemplates.node("components-nav-row-small", { text: description }));
-    viewTemplates.place(row, "components-nav-row-content-replace-children", "replaceChildren", icon(glyph),text,icon('ChevronRight'));return row;
+    const content=viewTemplates.fragment('ui-nav-row-content'),hook=name=>viewTemplates.hook(content,name);
+    hook('icon').replaceWith(icon(glyph));hook('label').textContent=label;
+    const detail=hook('description');if(description)detail.textContent=description;else detail.remove();
+    hook('trailing').replaceWith(...(trailing?[trailing]:[]));
+    hook('chevron').replaceWith(icon('ChevronRight'));row.replaceChildren(content);return row;
   }
   function segments(label,options,active,select){
-    const nav=viewTemplates.node("components-segments-nav");nav.setAttribute('aria-label',label);
+    const nav=viewTemplates.clone('ui-segments');nav.setAttribute('aria-label',label);
     for(const [id,name] of options){
-      const item=button(name,()=>select(id));item.setAttribute('aria-pressed',String(active===id));viewTemplates.place(nav, "components-segments-nav-append", "append", item);
+      const item=button(name,()=>select(id));item.setAttribute('aria-pressed',String(active===id));nav.append(item);
     }
     return nav;
   }
   function search(label,onInput){
-    const wrap=viewTemplates.node("components-search-wrap"),input=viewTemplates.node("components-search-input");
+    const wrap=viewTemplates.clone('ui-search'),input=viewTemplates.hook(wrap,'input');
     input.placeholder=label;input.setAttribute('aria-label',label);
-    input.oninput=()=>onInput(input.value);viewTemplates.place(wrap, "components-search-wrap-append", "append", icon('Search'),input);return {wrap,input};
+    input.oninput=()=>onInput(input.value);viewTemplates.hook(wrap,'icon').replaceWith(icon('Search'));return {wrap,input};
   }
   function dateButton(label,day,latest,onChange){
     const dayFormat=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
@@ -195,25 +206,25 @@ window.components=(()=>{
       const form=dialog(label,{nested:true,glyph:'CalendarDays'});
       const at=new Date((day||latest)+'T12:00:00Z');
       let year=at.getUTCFullYear(),month=at.getUTCMonth();
-      const bar=viewTemplates.node("components-choose-bar"),caption=viewTemplates.node("components-choose-caption"),grid=viewTemplates.node("components-choose-grid");
+      const layout=viewTemplates.fragment('ui-calendar-content'),hook=name=>viewTemplates.hook(layout,name),caption=hook('caption'),grid=hook('grid');
       function change(delta){const next=new Date(Date.UTC(year,month+delta,1));year=next.getUTCFullYear();month=next.getUTCMonth();draw();}
       const earlier=button('Año anterior',()=>change(-12),'ChevronsLeft');
       const previous=button('Mes anterior',()=>change(-1),'ChevronLeft');
       const next=button('Mes siguiente',()=>change(1),'ChevronRight');
       const later=button('Año siguiente',()=>change(12),'ChevronsRight');
-      viewTemplates.place(bar, "components-choose-bar-append", "append", earlier,previous,caption,next,later);viewTemplates.place(form, "components-choose-content-append", "append", bar,grid);
+      hook('earlier').replaceWith(earlier);hook('previous').replaceWith(previous);hook('next').replaceWith(next);hook('later').replaceWith(later);form.append(layout);
       function draw(){
         const first=new Date(Date.UTC(year,month,1)),count=new Date(Date.UTC(year,month+1,0)).getUTCDate();
         caption.textContent=monthFormat.format(first);next.disabled=iso(new Date(Date.UTC(year,month+1,1)))>latest;
         later.disabled=iso(new Date(Date.UTC(year+1,month,1)))>latest;
         grid.replaceChildren();
-        for(const title of ['L','M','X','J','V','S','D'])viewTemplates.place(grid, "components-choose-grid-append", "append", viewTemplates.node("components-draw-span", { text: title }));
-        for(let i=0;i<(first.getUTCDay()+6)%7;i++)viewTemplates.place(grid, "components-choose-grid-append-2", "append", viewTemplates.node("components-draw-span-2"));
+        for(const title of ['L','M','X','J','V','S','D']){const cell=viewTemplates.clone('ui-calendar-label');cell.textContent=title;grid.append(cell);}
+        for(let i=0;i<(first.getUTCDay()+6)%7;i++)grid.append(viewTemplates.clone('ui-calendar-label'));
         for(let i=1;i<=count;i++){
           const value=iso(new Date(Date.UTC(year,month,i)));
           const key=button(String(i),()=>{day=value;sync(value);close();onChange(value);});
           key.setAttribute('aria-label',show(value));key.setAttribute('aria-pressed',String(day===value));key.disabled=value>latest;
-          viewTemplates.place(grid, "components-choose-grid-append-3", "append", key);
+          grid.append(key);
         }
       }
       draw();
@@ -221,27 +232,26 @@ window.components=(()=>{
     return trigger;
   }
   function dataTable(label,columns,rows){
-    const wrap=viewTemplates.node("components-data-table-wrap"),table=viewTemplates.node("components-data-table-table"),head=viewTemplates.node("components-data-table-head"),title=viewTemplates.node("components-data-table-title"),body=viewTemplates.node("components-data-table-body");
+    const wrap=viewTemplates.clone('ui-data-table'),head=viewTemplates.hook(wrap,'columns'),body=viewTemplates.hook(wrap,'rows');
     wrap.setAttribute('aria-label',label);
-    for(const column of columns){const cell=viewTemplates.node("components-data-table-cell", { text: column });viewTemplates.place(title, "components-data-table-title-append", "append", cell);}
-    viewTemplates.place(head, "components-data-table-head-append", "append", title);viewTemplates.place(table, "components-data-table-table-append", "append", head,body);viewTemplates.place(wrap, "components-data-table-wrap-append", "append", table);
+    for(const column of columns){const cell=viewTemplates.clone('ui-data-table-header');cell.textContent=column;head.append(cell);}
     for(const values of rows){
-      const row=viewTemplates.node("components-data-table-row");
+      const row=viewTemplates.clone('ui-data-table-row');
       values.forEach((value,index)=>{
-        const cell=n(index===0?'th':'td');if(index===0)cell.scope='row';
-        cell.append(value);viewTemplates.place(row, "components-data-table-row-append", "append", cell);
+        const cell=viewTemplates.clone(index===0?'ui-data-table-row-header':'ui-data-table-cell');
+        cell.append(value);row.append(cell);
       });
-      viewTemplates.place(body, "components-data-table-body-append", "append", row);
+      body.append(row);
     }
     return wrap;
   }
   function dateNavigator(label,day,latest,select){
-    const bar=viewTemplates.node("components-date-navigator-bar");
+    const bar=viewTemplates.clone('ui-date-navigator'),hook=name=>viewTemplates.hook(bar,name);
     const move=delta=>()=>select(cutData.shift(day,delta));
     const next=button('Día siguiente',move(1),'ChevronRight');next.disabled=day>=latest;
-    viewTemplates.place(bar, "components-date-navigator-bar-append", "append", button('Día anterior',move(-1),'ChevronLeft'),dateButton(label,day,latest,select),next);
+    hook('previous').replaceWith(button('Día anterior',move(-1),'ChevronLeft'));hook('date').replaceWith(dateButton(label,day,latest,select));hook('next').replaceWith(next);
     return bar;
   }
   return {avatar,picker,amounts,award,collection,disclosure,homeDisclosure,
-    action,pageHeader,sectionTitle,navRow,segments,search,dateButton,dateNavigator,dataTable};
+    action,pageHeader,completionButton,sectionTitle,navRow,segments,search,dateButton,dateNavigator,dataTable};
 })();

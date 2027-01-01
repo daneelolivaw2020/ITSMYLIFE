@@ -2,6 +2,7 @@
 window.cutForge=(()=>{
   const {n,button,icon,field,categories,dialog,submit,close,confirm,showError,group,heading}=cutUI;
   const {list,find,save,store,remove,reorder}=cutData;
+  const textNode=(id,text)=>{const el=viewTemplates.clone(id);el.textContent=text;return el;};
   const sections={
     blocks:['Bloques','cutBlock','PanelsTopLeft'],trackers:['Trackers','cutTracker','Activity'],
     objectives:['Objetivos · recompensas',null,'Target'],evolution:['Character Evolution',null,'TrendingUp'],
@@ -24,7 +25,7 @@ window.cutForge=(()=>{
       :tracker?.mode==='time'?[['bedtime','Hora de inicio de sueño anterior a…'],['checked','Cumplimiento']]
       :[['checked','Cumplimiento']];
     if(row.condition==='none')choices.unshift(['none','Sin evaluación']);
-    viewTemplates.place(form, "cut-forge-rule-editor-content-append", "append", viewTemplates.node("cut-forge-rule-editor-cut-context", { text: source.name }));
+    form.append(textNode("ui-context-note", source.name));
     const award=components.award(form,'Recompensa',{...row,categoryId:row.categoryId||source.categoryId}),category=award.cat;
     const active=field(form,'Activa','checkbox',row.active??true);
     const evaluation=group(form,'Evaluación',{columns:2});
@@ -35,9 +36,9 @@ window.cutForge=(()=>{
     const limit=row.condition==='bedtime'?row.target:1410;
     const cutoff=field(evaluation,'Límite local de sueño','time',String(Math.floor(limit/60)).padStart(2,'0')+':'+String(limit%60).padStart(2,'0'));
     const timing=field(evaluation,'Momento','select',row.timing==='manual'?'immediate':row.timing||'immediate',[['immediate','Inmediato'],['close','Cierre'],['next','Día siguiente']]);
-    const splitOption=viewTemplates.node("cut-forge-rule-editor-split-option");splitOption.value='split';
+    const splitOption=viewTemplates.clone("forge-split-option");splitOption.value='split';
     if(type==='tracker'){
-      viewTemplates.place(timing, "cut-forge-rule-editor-content-append-2", "append", splitOption);
+      timing.append(splitOption);
       if(row.timing==='split'||!row.id&&cutData.splitSide(tracker,comparator.value))timing.value='split';
       timing.dispatchEvent(new Event('change'));
     }
@@ -67,7 +68,7 @@ window.cutForge=(()=>{
     });
   }
   function rewards(host,initial,source){
-    const section=viewTemplates.node("cut-forge-rewards-section");viewTemplates.place(host, "cut-forge-rewards-content-append", "append", section);
+    const section=viewTemplates.clone("forge-rewards");host.append(section);
     const refresh=async()=>draw(await store.readAll());
     function draw(rows){
       section.replaceChildren();
@@ -75,15 +76,15 @@ window.cutForge=(()=>{
       const add=!tracker||!['food','time','description'].includes(tracker.mode);
       heading(section,'Reglas y recompensas',add?button('Añadir recompensa',()=>ruleEditor({},source,rows,refresh),'Plus'):null);
       const rules=list(rows,'cutRule').filter(r=>r.sourceType===source.type&&r.sourceId===source.id);
-      if(!rules.length)viewTemplates.place(section, "cut-forge-rewards-section-append", "append", viewTemplates.node("cut-forge-draw-cut-context", { text: add?'Sin recompensas configuradas.':'Este tipo conserva su registro sin evaluación propia.' }));
+      if(!rules.length)section.append(textNode("ui-context-note", add?'Sin recompensas configuradas.':'Este tipo conserva su registro sin evaluación propia.'));
       for(const rule of rules){
-        const line=viewTemplates.node("cut-forge-draw-line"),label=categories().find(([id])=>id===rule.categoryId)?.[1]||rule.categoryId;
+        const line=viewTemplates.clone("ui-manager-row"),label=categories().find(([id])=>id===rule.categoryId)?.[1]||rule.categoryId;
         const edit=button(label,()=>ruleEditor(rule,source,rows,refresh));
-        viewTemplates.place(edit, "cut-forge-draw-content-replace-children", "replaceChildren", components.avatar(rule.categoryId),viewTemplates.node("cut-forge-draw-span", { text: label }));
-        if(!rule.active)viewTemplates.place(edit, "cut-forge-draw-content-append", "append", viewTemplates.node("cut-forge-draw-cut-context-2"));
+        edit.replaceChildren(components.avatar(rule.categoryId),textNode("forge-reward-name", label));
+        if(!rule.active)edit.append(viewTemplates.clone("forge-inactive-note"));
         cutUI.reward(edit,{...rule,categoryId:null},true);
-        viewTemplates.place(line, "cut-forge-draw-line-append", "append", edit,button('Eliminar recompensa',()=>confirm('Eliminar recompensa',label,async()=>{await remove('cutRule',rule.id);await refresh();}),'Trash2'));
-        viewTemplates.place(section, "cut-forge-rewards-section-append-2", "append", line);
+        line.append(edit,button('Eliminar recompensa',()=>confirm('Eliminar recompensa',label,async()=>{await remove('cutRule',rule.id);await refresh();}),'Trash2'));
+        section.append(line);
       }
     }
     draw(initial);
@@ -97,7 +98,7 @@ window.cutForge=(()=>{
     const measure=group(form,'Registro',{columns:2});
     const specialized=['food','expense'].includes(row.mode);
     const mode=specialized?null:field(measure,'Tipo','select',row.mode||'number',[['number','Numérico'],['boolean','Sí/No'],['event','Eventos'],['time','Hora de sueño'],['description','Descriptivo']]);
-    if(specialized)viewTemplates.place(measure, "cut-forge-tracker-editor-content-append", "append", viewTemplates.node("cut-forge-tracker-editor-cut-context", { text: 'Registro especializado: '+(row.mode==='food'?'Food Log':'Expenses') }));
+    if(specialized)measure.append(textNode("ui-context-note", 'Registro especializado: '+(row.mode==='food'?'Food Log':'Expenses')));
     const modeValue=()=>mode?.value||row.mode;
     const cat=field(measure,'Categoría','select',row.categoryId||'01',categories());
     const step=field(measure,'Incremento','number',row.step||1),unit=field(measure,'Unidad','text',row.unit);step.min='0.000001';
@@ -107,7 +108,7 @@ window.cutForge=(()=>{
     submit(form,'Guardar tracker',()=>saved('cutTracker',{...row,name:name.value.trim(),icon:pick(),mode:modeValue(),nature:nature.value,categoryId:cat.value,step:step.disabled?(row.step||1):step.valueAsNumber,unit:unit.value,order:row.order??Math.max(0,...list(rows,'cutTracker').map(r=>r.order))+1},refresh));
   }
   function gem(row,refresh){
-    const form=dialog('Umbral de gema normal',{glyph:'Gem'});viewTemplates.place(form, "cut-forge-gem-content-append", "append", viewTemplates.node("cut-forge-gem-strong", { text: categories().find(c=>c[0]===row.id)?.[1] }));const threshold=field(form,'Balance de gema normal','number',row.threshold);
+    const form=dialog('Umbral de gema normal',{glyph:'Gem'});form.append(textNode("forge-gem-name", categories().find(c=>c[0]===row.id)?.[1]));const threshold=field(form,'Balance de gema normal','number',row.threshold);
     submit(form,'Guardar umbral',()=>saved('cutCategory',{...row,threshold:threshold.valueAsNumber},refresh));
   }
   const developmentRoutes={
@@ -118,22 +119,20 @@ window.cutForge=(()=>{
   };
   async function mount(host){
     const [section,entry]=route(),[title,kind,glyph]=sections[section],params=new URLSearchParams(location.hash.split('?')[1]);
-    const root=viewTemplates.node("cut-forge-mount-root"),bar=viewTemplates.node("cut-forge-mount-bar"),panel=viewTemplates.node("cut-forge-mount-panel");
-    viewTemplates.place(bar, "cut-forge-mount-bar-append", "append", button('Volver',back,'ArrowLeft'),icon(glyph),viewTemplates.node("cut-forge-mount-h1", { text: title }),button('Menú',e=>toolsDrawer.open(e.currentTarget),'Menu'));
-    viewTemplates.place(root, "cut-forge-mount-root-append", "append", bar,panel);viewTemplates.place(host, "cut-forge-mount-content-replace-children", "replaceChildren", root);
+    const root=viewTemplates.clone("forge-manager-page"),panel=viewTemplates.hook(root,"panel"),bar=components.pageHeader(title,glyph,back);viewTemplates.hook(root,"header").replaceWith(bar);host.replaceChildren(root);
     async function refresh(){
       const rows=await store.readAll();if(!root.isConnected)return rows;
       panel.replaceChildren();bar.querySelector('.cut-manager-add')?.remove();
-      const show=(name,open)=>{const line=viewTemplates.node("cut-forge-show-line"),b=button(name,open);b.className='cut-manager-title';viewTemplates.place(line, "cut-forge-show-line-append", "append", b);viewTemplates.place(panel, "cut-forge-mount-panel-append", "append", line);return line;};
+      const show=(name,open)=>{const line=viewTemplates.clone("ui-manager-row"),b=button(name,open);b.className='cut-manager-title';line.append(b);panel.append(line);return line;};
       if(section==='objectives'){
         for(const [id,name] of dailyPlan.slots){
           const line=show(name,()=>dailyPlanUI.editDefaults(id,rows,refresh)),title=line.firstChild;
           line.classList.add('ui-block-item','cut-objective-manager-row');
           line.style.setProperty('--block-ink','var(--color-accent)');
           const rules=scoreEngine.activeRules(rows,cutData.today(),'objective',id);
-          const summary=viewTemplates.node("cut-forge-refresh-summary");
+          const summary=viewTemplates.clone("forge-objective-rewards");
           for(const rule of rules)cutUI.reward(summary,rule,true);
-          title.prepend(icon('Target'));viewTemplates.place(title, "cut-forge-refresh-content-append", "append", summary,icon('ChevronRight'));
+          title.prepend(icon('Target'));title.append(summary,icon('ChevronRight'));
         }
         return rows;
       }
@@ -153,8 +152,8 @@ window.cutForge=(()=>{
         const left=m=>m.next?m.requirements.filter(r=>!r.done).length:Infinity;
         for(const {id,name,model} of next.sort((a,b)=>left(a.model)-left(b.model))){
           const line=show(name,()=>developmentRoutes.evolution(id,refresh)),title=line.firstChild;
-          const copy=viewTemplates.node("cut-forge-refresh-copy");viewTemplates.place(copy, "cut-forge-refresh-copy-append", "append", viewTemplates.node("cut-forge-refresh-strong", { text: name+' · Nivel '+model.level }),viewTemplates.node("cut-forge-refresh-small", { text: characterEvolution.missing(model) }));
-          viewTemplates.place(title, "cut-forge-refresh-content-replace-children", "replaceChildren", components.avatar(id),copy);
+          const copy=viewTemplates.clone("forge-evolution-copy");viewTemplates.hook(copy,"name").textContent=name+' · Nivel '+model.level;viewTemplates.hook(copy,"requirements").textContent=characterEvolution.missing(model);
+          title.replaceChildren(components.avatar(id),copy);
         }
         return rows;
       }
@@ -171,11 +170,11 @@ window.cutForge=(()=>{
           if(section==='blocks'){
             line.style.setProperty('--block-ink',row.color);line.classList.add('ui-block-item');
             const actions=list(rows,'cutAction').filter(a=>a.blockId===row.id),count=actions.filter(a=>a.enabled!==false).length;line.dataset.enabled=String(row.enabled!==false);
-            viewTemplates.place(title, "cut-forge-refresh-content-append-2", "append", viewTemplates.node("cut-forge-refresh-small-2", { text: (row.enabled===false?'Inactivo · ':'')+count+'/'+actions.length+' activas' }));
+            title.append(textNode("forge-row-status", (row.enabled===false?'Inactivo · ':'')+count+'/'+actions.length+' activas'));
           }
           title.prepend(icon(row.icon));if(section==='blocks'){const toggle=button((row.enabled===false?'Activar ':'Desactivar ')+row.name,async()=>{await scoreEngine.changeConfiguration(all=>{const live=cutData.find(all,'cutBlock',row.id);if(!live)throw Error('Bloque no disponible');return {put:[{...live,enabled:live.enabled===false}]};});await refresh();},row.enabled===false?'Circle':'CheckCircle');toggle.classList.add('ui-enable-toggle');toggle.setAttribute('aria-pressed',String(row.enabled!==false));line.append(toggle);}
         }
-        if(section==='gems'){line.firstChild.prepend(components.avatar(row.id));viewTemplates.place(line, "cut-forge-refresh-content-append-3", "append", viewTemplates.node("cut-forge-refresh-small-3", { text: 'Umbral '+row.threshold }));continue;}
+        if(section==='gems'){line.firstChild.prepend(components.avatar(row.id));line.append(textNode("forge-row-status", 'Umbral '+row.threshold));continue;}
         line.append(button('Eliminar '+row.name,()=>section==='blocks'?blockEditor.erase(panel,row,rows,refresh):confirm('Eliminar '+row.name,'Se retira de la configuración vigente.',async()=>{
           await remove(kind,row.id);
           close();await refresh();return false;
@@ -185,7 +184,7 @@ window.cutForge=(()=>{
           sortableRows.moveElement(line,target,after);
         },onError:e=>showError(panel,e)});
       }
-      if(!items.length)viewTemplates.place(panel, "cut-forge-mount-panel-append-2", "append", viewTemplates.node("cut-forge-refresh-p"));
+      if(!items.length)panel.append(viewTemplates.clone("forge-empty"));
       return rows;
     }
     const rows=await refresh(),row=entry&&find(rows,kind,entry);

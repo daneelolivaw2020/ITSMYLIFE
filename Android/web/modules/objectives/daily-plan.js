@@ -44,8 +44,9 @@ window.dailyPlan=(()=>{
    if(patch.challengeId&&entry.challengeId!==patch.challengeId)throw Error('El objetivo ya no corresponde al desafío');
    for(const field of ['text','nextStep'])if(Object.hasOwn(patch,field))entry[field]=String(patch[field]);
    if(Object.hasOwn(patch,'value')){
-    if(typeof patch.value!=='boolean')throw Error('Estado inválido');
-    if(entry.completed!==patch.value)entry.completedAt=new Date().toISOString();
+    if(![null,true,false].includes(patch.value))throw Error('Estado inválido');
+    if(patch.value===null)delete entry.completedAt;
+    else if(entry.completed!==patch.value)entry.completedAt=new Date().toISOString();
     entry.completed=patch.value;
    }
    if(Object.hasOwn(patch,'rewards')){
@@ -56,7 +57,7 @@ window.dailyPlan=(()=>{
    validateDay(record);
    const due=all.find(row=>row.kind==='cutTask'&&row.objectiveOrigin?.role===role&&row.objectiveOrigin.day===day&&row.reserve?.day===day);
    return {put:[record,...(due&&entry.completed===true&&!due.done&&!due.deleted?[{...due,deleted:true}]:[])]};
-  }),{undo:patch.value===false||!Object.hasOwn(patch,'value')});
+  }),{undo:patch.value!==true});
  }
  async function saveDefaults(role,previous,rewards){
   if(!identity(role))throw Error('Campo inválido');
@@ -85,5 +86,6 @@ window.dailyPlan=(()=>{
    return {put,remove};
   });
  }
- return {slots,label,identity,recordFor,rewardsFor,newDay,dayKey,validateDay,write,validateRewards,saveDefaults};
+ const nextState=value=>value===true?false:value===false?null:true;
+ return {nextState,slots,label,identity,recordFor,rewardsFor,newDay,dayKey,validateDay,write,validateRewards,saveDefaults};
 })();

@@ -1,30 +1,19 @@
-<!-- forge-screen — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
-
-<!-- mount -->
-<template id="forge-screen-mount-content-replace-children" data-view-template>
-  <section data-view="forge-screen-mount-root" data-place="forge-screen-mount-content-replace-children:0" data-order="1" class="forge-screen">
-    <div data-view="forge-screen-mount-header" data-place="forge-screen-mount-root-append:0" data-order="2" class="forge-header">
-      <button data-view="forge-screen-mount-back-button" data-place="forge-screen-mount-header-append:0" data-order="3" type="button" aria-label="Volver a la vista de origen">
-        <template data-slot="glyph-arrow-left" data-place="forge-screen-mount-back-button-append:0" data-order="4"></template>
-      </button>
-      <template data-slot="glyph" data-place="forge-screen-mount-header-append:1" data-order="5"></template>
-      <h1 data-view="forge-screen-mount-h1" data-place="forge-screen-mount-header-append:2" data-order="6">The Forge</h1>
-      <template data-slot="button-ayuda-de-the-forge" data-place="forge-screen-mount-header-append-2:0" data-order="7"></template>
-      <template data-slot="button-men" data-place="forge-screen-mount-header-append-2:1" data-order="8"></template>
-    </div>
-    <ul data-view="forge-screen-mount-list" data-place="forge-screen-mount-root-append-2:0" data-order="9" class="forge-sections" aria-label="Secciones de The Forge">
-      <li data-view="forge-screen-mount-row" data-place="forge-screen-mount-list-append:0" data-order="10" class="forge-section">
-        <a data-view="forge-screen-mount-content" data-place="forge-screen-mount-row-append:0" data-order="11" class="forge-section-content">
-          <template data-slot="glyph" data-place="forge-screen-mount-content-append:0" data-order="12"></template>
-          <div data-view="forge-screen-mount-text" data-place="forge-screen-mount-content-append:1" data-order="13" class="forge-section-text">
-            <h2 data-view="forge-screen-mount-h2" data-place="forge-screen-mount-text-append:0" data-order="14"></h2>
-            <p data-view="forge-screen-mount-p" data-place="forge-screen-mount-text-append:1" data-order="15"></p>
-          </div>
-          <template data-slot="glyph-chevron-right" data-place="forge-screen-mount-content-append:2" data-order="16"></template>
-        </a>
-      </li>
-    </ul>
+<template id="forge-page">
+  <section class="forge-screen">
+    <template data-hook="header"></template>
+    <ul class="forge-sections" aria-label="Secciones de The Forge" data-hook="sections"></ul>
   </section>
+</template>
+
+<template id="forge-navigation-item">
+  <li class="forge-section">
+    <a class="forge-section-content" data-hook="link">
+      <template data-hook="icon"></template>
+      <div class="forge-section-text">
+        <h2 data-hook="title"></h2>
+        <p data-hook="description"></p>
+      </div>
+      <template data-hook="chevron"></template>
+    </a>
+  </li>
 </template>

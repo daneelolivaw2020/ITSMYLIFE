@@ -1,12 +1,4 @@
-.dev-overview,.dev-history,.dev-legacy {
-  background: var(--color-panel-light);
-  color: var(--color-ink);
-  border: 0;
-  border-radius: var(--radius-control);
-  box-shadow: var(--shadow-outset);
-}
-
-.dev-overview>summary,.dev-history>summary,.dev-legacy>summary {
+.dev-overview>summary,.dev-history>summary {
   cursor: pointer;
   padding: var(--space-xs) var(--space-sm);
   min-height: 31px;
@@ -49,7 +41,7 @@
   font-weight: var(--font-weight-bold);
 }
 
-.dev-history,.dev-legacy {
+.dev-history {
   padding: var(--space-2xs) var(--space-xs);
 }
 

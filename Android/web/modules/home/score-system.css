@@ -41,9 +41,7 @@
   font-weight: var(--font-weight-bold);
 }
 
-.daily-plan-row {
-  grid-template-columns: 34px minmax(0,1fr) auto 28px;
-}
+
 
 .plan-reward {
   display: block;

@@ -18,24 +18,11 @@ body[data-screen="backup"]>main {
 }
 
 .backup-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-xs) var(--space-md);
   height: 46px;
-  background: var(--color-header);
   border-bottom: 1px solid var(--color-gray-dark);
 }
 
-.backup-header h1 {
-  font-size: var(--text-lg);
-  margin: 0;
-}
 
-.backup-header svg {
-  width: 22px;
-  height: 22px;
-}
 
 .backup-screen button {
   border: 1px solid var(--color-gray);
@@ -48,13 +35,6 @@ body[data-screen="backup"]>main {
   cursor: pointer;
 }
 
-.backup-header button {
-  border: 0;
-  background: transparent;
-  padding: var(--space-sm);
-  display: grid;
-  place-items: center;
-}
 
 .backup-screen>button {
   display: block;

@@ -17,6 +17,20 @@ window.toolsDrawer = (() => {
     restoreTrigger();
     return true;
   }
+  function destinations(){
+    const tracker=id=>()=>cutHome.trackerLog(id,window.currentHomeDay()).catch(error=>cutUI.showError(document.querySelector('main'),error));
+    return {forge:()=>forgeScreen.open(),lists:()=>listScreen.open(),journal:()=>bulletJournal.open(),
+      'gem-hunting':()=>extraTools.open('gem-hunting'),backlog:()=>extraTools.open('backlog'),display:()=>displayScreen.open(),
+      campaigns:()=>campaignScreen.open(),challenges:()=>challengeScreen.open(),board:()=>periodBoard.open(),
+      review:()=>bulletJournal.open(cutData.shift(cutData.today(),-1),true),huawei:()=>huaweiScreen.open(),
+      expenses:tracker('expenses'),'food-log':tracker('food-log'),help:()=>helpCenter.open(),settings:()=>cutFeedback.openSettings()};
+  }
+  function homeBar(host){
+    const bar=viewTemplates.clone('home-tools-bar'),actions=destinations();
+    for(const marker of bar.querySelectorAll('[data-icon]'))marker.replaceWith(lucide.createElement(lucide[marker.dataset.icon],{'aria-hidden':'true',focusable:'false'}));
+    for(const item of bar.querySelectorAll('[data-action]'))item.onclick=()=>actions[item.dataset.action]();
+    host.append(bar);
+  }
   function ensureDialog() {
     if (dialog) return;
     dialog = viewTemplates.clone('tools-drawer-shell');
@@ -26,12 +40,7 @@ window.toolsDrawer = (() => {
       const name=marker.dataset.icon;
       marker.replaceWith(lucide.createElement(lucide[name]||lucide.Hammer,{'aria-hidden':'true',focusable:'false'}));
     }
-    const tracker=id=>()=>cutHome.trackerLog(id,window.currentHomeDay()).catch(error=>cutUI.showError(document.querySelector('main'),error));
-    const actions={forge:()=>forgeScreen.open(),lists:()=>listScreen.open(),journal:()=>bulletJournal.open(),
-      'gem-hunting':()=>extraTools.open('gem-hunting'),backlog:()=>extraTools.open('backlog'),display:()=>displayScreen.open(),
-      campaigns:()=>campaignScreen.open(),challenges:()=>challengeScreen.open(),board:()=>periodBoard.open(),
-      review:()=>bulletJournal.open(cutData.shift(cutData.today(),-1),true),huawei:()=>huaweiScreen.open(),
-      expenses:tracker('expenses'),'food-log':tracker('food-log'),help:()=>helpCenter.open(),settings:()=>cutFeedback.openSettings()};
+    const actions=destinations();
     for(const item of dialog.querySelectorAll('[data-action]')){
       const id=item.dataset.action;
       if(id==='home'){item.onclick=closeIfOpen;continue;}
@@ -64,5 +73,5 @@ window.toolsDrawer = (() => {
   }
   // A route change dismisses the transient layer, without adding a history entry.
   window.addEventListener('hashchange', closeIfOpen);
-  return { init:ensureDialog, open, closeIfOpen, get isOpen() { return Boolean(dialog?.open); } };
+  return { init:ensureDialog, homeBar, open, closeIfOpen, get isOpen() { return Boolean(dialog?.open); } };
 })();

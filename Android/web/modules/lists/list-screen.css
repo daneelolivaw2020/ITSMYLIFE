@@ -83,34 +83,12 @@ body[data-screen="lists"]>main {
   display: flex;
   overflow-x: auto;
   scrollbar-width: thin;
-  background: var(--color-panel);
-  border-bottom: 1px solid var(--color-overlay-light-border);
 }
 
 .lists-selector button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  flex: 0 0 85px;
-  min-height: 70px;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: transparent;
-  padding: var(--space-sm) var(--space-xs);
-  font-size: var(--text-xs);
-}
-
-.lists-selector button[aria-pressed="true"] {
-  background: var(--color-surface);
-  border-bottom-color: var(--list-color);
-}
-
-.lists-intro {
-  padding: var(--space-md) var(--space-md);
-  border-bottom: 1px solid var(--color-overlay-light-border);
-  color: var(--color-muted-dark);
 }
 
 .lists-intro p {
@@ -119,7 +97,6 @@ body[data-screen="lists"]>main {
 
 .lists-intro small {
   display: block;
-  font-size: var(--text-micro);
   margin-top: var(--space-2xs);
 }
 
@@ -128,7 +105,6 @@ body[data-screen="lists"]>main {
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-xs) var(--space-md);
-  border-bottom: 1px solid var(--color-overlay-light-border);
 }
 
 .lists-screen .lists-manager-edit {
@@ -156,39 +132,28 @@ body[data-screen="lists"]>main {
   display: flex;
   align-items: center;
   gap: var(--space-2xs);
-  min-height: 43px;
-  background: var(--color-white);
-  color: var(--color-ink);
-  border-bottom: 1px solid var(--color-muted-dark);
-  padding: var(--space-2xs) var(--space-xs);
 }
 
 .lists-entry button {
-  background: var(--color-white);
-  color: var(--color-ink);
   border: 0;
   flex-shrink: 0;
   padding: var(--space-xs);
-  min-height: 36px;
 }
 
 .lists-entry .lists-entry-text {
-  font-size: var(--text-sm);
   text-align: left;
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .lists-entry-date {
-  font-size: var(--text-micro);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.lists-entry .lists-check:disabled {
+.lists-entry .ui-completion:disabled {
   opacity: .45;
 }
 
@@ -217,7 +182,6 @@ body[data-screen="lists"]>main {
 
 .lists-undo {
   position: sticky;
-  bottom: 58px;
   background: var(--color-ink);
   color: var(--color-white);
   padding: var(--space-sm);
@@ -235,28 +199,16 @@ body[data-screen="lists"]>main {
   right: 0;
   z-index: 5;
   display: flex;
-  gap: 0;
-  background: var(--color-white);
-  padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--color-gray);
 }
 
 .lists-screen .lists-composer input {
   flex: 1;
   min-width: 0;
-  background: var(--color-white);
-  color: var(--color-ink);
-  border: 1px solid var(--color-muted-dark);
-  padding: var(--space-md);
   font: inherit;
-  border-radius: 0;
 }
 
 .lists-screen .lists-composer button {
-  background: var(--color-white);
-  color: var(--color-ink);
   border: 0;
-  width: 44px;
 }
 
 .lists-form {
@@ -364,7 +316,6 @@ body[data-screen="lists"]>main {
 }
 
 .lists-selector .lists-pending {
-  flex: 0 0 85px;
   display: grid;
   place-items: center;
   color: var(--color-gray-light);
@@ -383,7 +334,6 @@ body[data-screen="lists"] #visual-demo-label {
   background: var(--color-background);
   color: var(--color-ink);
   color-scheme: light;
-  padding-bottom: calc(38px + env(safe-area-inset-bottom));
 }
 
 .lists-screen[data-mode="use"] .lists-header {
@@ -408,16 +358,11 @@ body[data-screen="lists"] #visual-demo-label {
 }
 
 .lists-selector {
-  background: var(--color-panel);
   border-bottom: 0;
   min-height: 56px;
 }
 
 .lists-selector button {
-  background: var(--color-surface);
-  color: var(--color-white);
-  border-right: 1px solid var(--color-header);
-  border-bottom: 0;
   min-height: 56px;
   width: var(--size-lists-tab);
   min-width: var(--size-lists-tab);
@@ -440,12 +385,6 @@ body[data-screen="lists"] #visual-demo-label {
 .lists-selector button>svg {
   width: 22px;
   height: 22px;
-}
-
-.lists-selector button[aria-pressed="true"] {
-  background: var(--color-accent);
-  color: var(--color-white);
-  border-bottom: 0;
 }
 
 .lists-selector button[aria-pressed="true"]>span {
@@ -517,18 +456,8 @@ body[data-screen="lists"] #visual-demo-label {
   color: var(--color-neutral);
 }
 
-.lists-composer {
-  height: calc(42px + env(safe-area-inset-bottom));
-  padding: 0 0 env(safe-area-inset-bottom);
-  background: var(--color-field);
-  border-top: 1px solid var(--color-ink);
-}
-
 .lists-screen .lists-composer input {
-  border: 0;
-  border-radius: 0;
   padding: var(--space-md) var(--space-md);
-  background: var(--color-field);
   color: var(--color-ink);
   font-size: var(--text-md);
 }
@@ -537,18 +466,9 @@ body[data-screen="lists"] #visual-demo-label {
   width: 41px;
   height: 41px;
   min-height: 41px;
-  border-radius: 0;
   padding: var(--space-sm);
   background: var(--color-accent);
   color: var(--color-white);
-}
-
-.lists-screen[data-mode="use"] {
-  padding-bottom: calc(42px + env(safe-area-inset-bottom));
-}
-
-.lists-undo {
-  bottom: 42px;
 }
 
 .lists-undo>span {

@@ -1,21 +1,9 @@
-<!-- home-messages — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
-
-<!-- button -->
-<template id="home-messages-button-b" data-view-template>
-  <button data-view="home-messages-button-b" type="button">
-    <template data-slot="content" data-place="home-messages-button-b-append:0" data-order="1"></template>
-  </button>
-</template>
-
-<!-- refresh -->
-<template id="home-messages-refresh-content-replace-children" data-view-template>
-  <template data-slot="previous" data-place="home-messages-refresh-content-replace-children:0" data-order="2"></template>
-  <textarea data-view="home-messages-refresh-editor" data-place="home-messages-refresh-content-replace-children:1" data-order="3" class="hud-message-edit" rows="1"></textarea>
-  <template data-slot="add" data-place="home-messages-refresh-content-replace-children:2" data-order="4"></template>
-  <template data-slot="erase" data-place="home-messages-refresh-content-replace-children:3" data-order="5"></template>
-  <template data-slot="next" data-place="home-messages-refresh-content-replace-children:4" data-order="6"></template>
-  <small data-view="home-messages-refresh-count" data-place="home-messages-refresh-content-replace-children:5" data-order="7" class="hud-message-count"></small>
-  <small data-view="home-messages-refresh-status" data-place="home-messages-refresh-content-replace-children:6" data-order="8" class="hud-message-status" role="status"></small>
+<template id="home-message-content">
+  <template data-hook="previous"></template>
+  <textarea data-hook="editor" class="hud-message-edit" rows="1"></textarea>
+  <template data-hook="add"></template>
+  <template data-hook="erase"></template>
+  <template data-hook="next"></template>
+  <small data-hook="count" class="hud-message-count"></small>
+  <small data-hook="status" class="hud-message-status" role="status"></small>
 </template>

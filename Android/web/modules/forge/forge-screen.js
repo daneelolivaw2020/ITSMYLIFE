@@ -28,19 +28,23 @@ window.forgeScreen=(()=>{
    requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector('[data-tools-trigger]')?.focus({preventScroll:true});});
  }
  function mount(host){
-   const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-   const glyph=name=>lucide.createElement(lucide[name],{'aria-hidden':'true',focusable:'false'});
-   const root=viewTemplates.node("forge-screen-mount-root"),header=viewTemplates.node("forge-screen-mount-header"),backButton=viewTemplates.node("forge-screen-mount-back-button");viewTemplates.place(backButton, "forge-screen-mount-back-button-append", "append", glyph('ArrowLeft'));backButton.onclick=()=>appBack();
-   viewTemplates.place(header, "forge-screen-mount-header-append", "append", backButton,glyph(Array.isArray(lucide.Anvil)?'Anvil':'Hammer'),viewTemplates.node("forge-screen-mount-h1"));viewTemplates.place(header, "forge-screen-mount-header-append-2", "append", cutUI.button('Ayuda de The Forge',()=>helpCenter.contextual('forge'),'CircleHelp'),cutUI.button('Menú',e=>toolsDrawer.open(e.currentTarget),'Menu'));viewTemplates.place(root, "forge-screen-mount-root-append", "append", header);
-   const list=viewTemplates.node("forge-screen-mount-list");
+   const root=viewTemplates.clone('forge-page'),sections=viewTemplates.hook(root,'sections');
+   const header=components.pageHeader('The Forge',Array.isArray(lucide.Anvil)?'Anvil':'Hammer',()=>appBack(),[
+     cutUI.button('Ayuda de The Forge',()=>helpCenter.contextual('forge'),'CircleHelp')
+   ]);
+   const backButton=header.querySelector('button');backButton.setAttribute('aria-label','Volver a la vista de origen');
+   viewTemplates.hook(root,'header').replaceWith(header);
    for(const section of forgeRegistry){
-     const row=viewTemplates.node("forge-screen-mount-row"),content=viewTemplates.node("forge-screen-mount-content");row.dataset.forgeSection=section.id;
-     content.href=section.href;content.setAttribute('aria-label','Administrar '+section.label);
+     const row=viewTemplates.clone('forge-navigation-item'),hook=name=>viewTemplates.hook(row,name);
+     row.dataset.forgeSection=section.id;
+     const content=hook('link');content.href=section.href;content.setAttribute('aria-label','Administrar '+section.label);
      if(section.id==='campaigns')content.onclick=e=>{e.preventDefault();campaignScreen.open('',true);};
      if(section.id==='challenges')content.onclick=e=>{e.preventDefault();challengeScreen.open('forge');};
-     const text=viewTemplates.node("forge-screen-mount-text");viewTemplates.place(text, "forge-screen-mount-text-append", "append", viewTemplates.node("forge-screen-mount-h2", { text: section.label }),viewTemplates.node("forge-screen-mount-p", { text: section.description }));
-     viewTemplates.place(content, "forge-screen-mount-content-append", "append", glyph(section.icon),text,glyph('ChevronRight'));viewTemplates.place(row, "forge-screen-mount-row-append", "append", content);viewTemplates.place(list, "forge-screen-mount-list-append", "append", row);
-   }viewTemplates.place(root, "forge-screen-mount-root-append-2", "append", list);viewTemplates.place(host, "forge-screen-mount-content-replace-children", "replaceChildren", root);backButton.focus({preventScroll:true});
+     hook('icon').replaceWith(cutUI.icon(section.icon));
+     hook('title').textContent=section.label;hook('description').textContent=section.description;
+     hook('chevron').replaceWith(cutUI.icon('ChevronRight'));sections.append(row);
+   }
+   host.replaceChildren(root);backButton.focus({preventScroll:true});
  }
  return {open,back,restoreOrigin,isRoute,mount};
 })();

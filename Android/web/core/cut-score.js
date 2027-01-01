@@ -131,11 +131,11 @@ window.scoreEngine = (() => {
         if(override){
           for(const reward of [override.base,...override.additional]){
             const id=reward.id||'base';
-            own({id:'objective-'+role+'-'+id,sourceType:'objective',categoryId:reward.categoryId,points:reward.score,cap:reward.score,penalty:reward.penalty,normal:reward.gem==='normal',gold:reward.gem==='gold'?1:0,label:dailyPlan.label(role)},role,entry.completed===true,!entry.challengeId&&closed&&(incomplete||oldObjectivePolicy||defined)&&entry.completed!==true,{commit:!entry.challengeId&&scheduled&&defined});
+            own({id:'objective-'+role+'-'+id,sourceType:'objective',categoryId:reward.categoryId,points:reward.score,cap:reward.score,penalty:reward.penalty,normal:reward.gem==='normal',gold:reward.gem==='gold'?1:0,label:dailyPlan.label(role)},role,entry.completed===true,!entry.challengeId&&(entry.completed===false||closed&&(incomplete||oldObjectivePolicy||defined)&&entry.completed!==true),{commit:!entry.challengeId&&scheduled&&defined&&entry.completed===null});
           }
         }else for(const rule of rulesFor('objective',role)){
           const done=entry?.completed===true;
-          own(rule,role,done,closed&&(incomplete||(oldObjectivePolicy?(scheduled||entry?.completed===false):defined))&&!done,{commit:scheduled&&defined});
+          own(rule,role,done,(entry?.completed===false||closed&&(incomplete||(oldObjectivePolicy?(scheduled||entry?.completed===false):defined)))&&!done,{commit:scheduled&&defined&&entry?.completed!==false});
         }
       }
       const blocks=list(rows,'cutBlock').filter(b=>applies(b,day));
@@ -316,7 +316,7 @@ window.scoreEngine = (() => {
     return {day,rows:dailyPlan.slots.map(([role,name,help])=>{
       const record=dailyPlan.recordFor(rows,role,day);
       const {base,additional}=dailyPlan.rewardsFor(record)||defaultRewards(role,day,rows);
-      return {role,name,help,available:true,categoryId:base.categoryId,reward:base,additional,text:record?.text||'',nextStep:record?.nextStep||'',done:record?.completed===true,challengeId:record?.challengeId};
+      return {role,name,help,available:true,categoryId:base.categoryId,reward:base,additional,text:record?.text||'',nextStep:record?.nextStep||'',done:record?.completed===true,completed:record?.completed??null,challengeId:record?.challengeId};
     })};
   }
   async function homeModel(date,catalog){

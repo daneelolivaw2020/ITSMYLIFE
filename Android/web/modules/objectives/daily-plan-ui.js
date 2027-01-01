@@ -2,18 +2,18 @@
 window.dailyPlanUI=(()=>{
 
  const n=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;},icon=name=>lucide.createElement(lucide[name],{'aria-hidden':'true'});
- const button=(label,glyph,action)=>{const b=viewTemplates.node("daily-plan-ui-button-b");b.setAttribute('aria-label',label);viewTemplates.place(b, "daily-plan-ui-button-b-append", "append", glyph?icon(glyph):document.createTextNode(label));b.onclick=action;return b;};
+ const button=(label,glyph,action)=>{const control=cutUI.button(label,action,glyph);control.className='';return control;};
  function edit(row,{day,general=false,refresh}={}){
   const form=cutUI.dialog(row.name,{glyph:'Target'});
   form.dataset.objectiveScope=general?'general':'daily';
   let text,next;
-  if(general)viewTemplates.place(form, "daily-plan-ui-edit-content-append", "append", viewTemplates.node("daily-plan-ui-edit-plan-config-hint"));
+  if(general)form.append(viewTemplates.clone('objective-default-hint'));
   else{
    text=cutUI.field(form,'Texto','textarea',row.text);
    next=cutUI.field(form,'Next','textarea',row.nextStep);
   }
-  if(row.done)viewTemplates.place(form, "daily-plan-ui-edit-content-append-2", "append", viewTemplates.node("daily-plan-ui-edit-plan-config-hint-2"));
-  if(row.challengeId)viewTemplates.place(form, "daily-plan-ui-edit-content-append-3", "append", viewTemplates.node("daily-plan-ui-edit-plan-config-hint-3"));
+  if(row.done)form.append(viewTemplates.clone('objective-done-hint'));
+  if(row.challengeId)form.append(viewTemplates.clone('objective-challenge-hint'));
   if(!general&&!row.done){
   const pair=viewTemplates.clone('objective-discovery-actions');
   viewTemplates.hook(pair,'discovery').replaceWith(components.action('Discovery',()=>{
@@ -46,10 +46,40 @@ window.dailyPlanUI=(()=>{
   const [reward=scoreEngine.defaultRewards(role,cutData.today(),rows).base,...additional]=rules;
   edit({role,name:dailyPlan.label(role),reward,additional,rules},{general:true,refresh});
  }
- function rewardDisplay(parent,reward){const line=viewTemplates.node("daily-plan-ui-reward-display-line");viewTemplates.place(line, "daily-plan-ui-reward-display-line-append", "append", viewTemplates.node("daily-plan-ui-reward-display-plan-positive", { text: (reward.score>=0?'+':'')+reward.score }));if(reward.penalty)viewTemplates.place(line, "daily-plan-ui-reward-display-line-append-2", "append", viewTemplates.node("daily-plan-ui-reward-display-plan-negative", { text: '−'+reward.penalty }));if(['normal','gold'].includes(reward.gem)){const gem=icon('Gem');gem.dataset.rewardGem=reward.gem;gem.setAttribute('aria-label',reward.gem==='gold'?'Gema dorada':'Gema normal');gem.removeAttribute('aria-hidden');viewTemplates.place(line, "daily-plan-ui-reward-display-line-append-3", "append", gem);}viewTemplates.place(parent, "daily-plan-ui-reward-display-content-append", "append", line);}
+ function rewardDisplay(reward){
+  const line=viewTemplates.clone('objective-reward'),hook=name=>viewTemplates.hook(line,name);
+  hook('positive').textContent=(reward.score>=0?'+':'')+reward.score;
+  const negative=hook('negative');if(reward.penalty)negative.textContent='-'+reward.penalty;else negative.remove();
+  if(['normal','gold'].includes(reward.gem)){
+   const gem=icon('Gem');gem.dataset.rewardGem=reward.gem;gem.setAttribute('aria-label',reward.gem==='gold'?'Gema dorada':'Gema normal');gem.removeAttribute('aria-hidden');hook('gem').replaceWith(gem);
+  }else hook('gem').remove();
+  return line;
+ }
  function help(){helpCenter.contextual('objetivos');}
  function renderRows(host,plan,catalog){
-  const list=viewTemplates.node("daily-plan-ui-render-rows-list");viewTemplates.place(host, "daily-plan-ui-render-rows-content-append", "append", list);for(const row of plan.rows){const li=viewTemplates.node("daily-plan-ui-render-rows-li");li.dataset.role=row.role;li.dataset.done=String(row.done);const cat=catalog.categories.find(c=>c.id===row.categoryId),avatar=viewTemplates.node("daily-plan-ui-render-rows-avatar");if(cat){const image=viewTemplates.node("daily-plan-ui-render-rows-image");image.src=cat.avatar;viewTemplates.place(avatar, "daily-plan-ui-render-rows-avatar-append", "append", image);}else viewTemplates.place(avatar, "daily-plan-ui-render-rows-avatar-append-2", "append", icon('Target'));const content=viewTemplates.node("daily-plan-ui-render-rows-content"),editButton=button('Editar plan de '+row.name,null,()=>edit(row,plan));editButton.className='plan-edit';editButton.textContent=row.text;editButton.disabled=!row.available;viewTemplates.place(content, "daily-plan-ui-render-rows-content-append-2", "append", editButton);if(row.nextStep)viewTemplates.place(content, "daily-plan-ui-render-rows-content-append-3", "append", viewTemplates.node("daily-plan-ui-render-rows-plan-next", { text: row.nextStep }));rewardDisplay(avatar,row.reward);const extras=viewTemplates.node("daily-plan-ui-render-rows-extras");for(const extra of row.additional||[]){const target=catalog.categories.find(c=>c.id===extra.categoryId);const item=viewTemplates.node("daily-plan-ui-render-rows-item");if(target){const image=viewTemplates.node("daily-plan-ui-render-rows-image-2");image.src=target.avatar;image.alt=target.name;viewTemplates.place(item, "daily-plan-ui-render-rows-item-append", "append", image);}const image=item.querySelector('img');rewardDisplay(item,extra);if(image)viewTemplates.place(item, "daily-plan-ui-render-rows-item-append-2", "append", image);viewTemplates.place(extras, "daily-plan-ui-render-rows-extras-append", "append", item);}const toggle=button((row.done?'Desmarcar ':'Completar ')+row.name,'Check',async()=>{toggle.disabled=true;try{await dailyPlan.write(row.role,plan.day,{value:!row.done});}catch(e){toggle.disabled=false;viewTemplates.place(content, "daily-plan-ui-render-rows-content-append-4", "append", viewTemplates.node("daily-plan-ui-render-rows-callback-plan-status", { text: e.message }));}});toggle.className='plan-complete';toggle.disabled=!row.available;toggle.setAttribute('aria-pressed',String(row.done));editButton.setAttribute('aria-haspopup','dialog');viewTemplates.place(li, "daily-plan-ui-render-rows-li-append", "append", avatar,content,extras,toggle);viewTemplates.place(list, "daily-plan-ui-render-rows-list-append", "append", li);}
+  const list=viewTemplates.clone('objective-list');host.append(list);
+  for(const row of plan.rows){
+   const li=viewTemplates.clone('objective-row'),hook=name=>viewTemplates.hook(li,name);
+   li.dataset.role=row.role;li.dataset.done=String(row.done);li.dataset.state=row.completed===false?'failed':row.done?'done':'pending';
+   const cat=catalog.categories.find(c=>c.id===row.categoryId),avatar=hook('avatar');
+   if(cat)avatar.src=cat.avatar;else avatar.replaceWith(icon('Target'));
+   hook('reward').replaceWith(rewardDisplay(row.reward));
+   const editButton=button('Editar plan de '+row.name,null,()=>edit(row,plan));
+   editButton.className='plan-edit';editButton.textContent=row.text;editButton.disabled=!row.available;editButton.setAttribute('aria-haspopup','dialog');hook('edit').replaceWith(editButton);
+   const next=hook('next');if(row.nextStep)next.textContent=row.nextStep;else next.remove();
+   const errors=hook('errors'),extras=hook('extras');
+   for(const extra of row.additional||[]){
+    const target=catalog.categories.find(c=>c.id===extra.categoryId),item=viewTemplates.clone('objective-extra'),image=viewTemplates.hook(item,'avatar');
+    if(target){image.src=target.avatar;image.alt=target.name;}else image.remove();
+    viewTemplates.hook(item,'reward').replaceWith(rewardDisplay(extra));extras.append(item);
+   }
+   const toggle=components.completionButton((row.done?'Marcar fallido ':row.completed===false?'Dejar pendiente ':'Completar ')+row.name,li.dataset.state,async()=>{
+    toggle.disabled=true;
+    try{await dailyPlan.write(row.role,plan.day,{value:dailyPlan.nextState(row.completed)});}
+    catch(e){toggle.disabled=false;const status=viewTemplates.clone('objective-error');status.textContent=e.message;errors.before(status);}
+   },{disabled:!row.available});
+   hook('toggle').replaceWith(toggle);list.append(li);
+  }
  }
  async function editLinked(role,day){
   const plan=await scoreEngine.plan(day),row=plan.rows.find(r=>r.role===role);

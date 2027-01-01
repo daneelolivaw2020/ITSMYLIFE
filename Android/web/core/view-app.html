@@ -1,18 +1,9 @@
-<!-- app — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
-
-<!-- render -->
-<template id="app-render-content-append" data-view-template>
-  <p data-view="app-render-error" data-place="app-render-content-append:0" data-order="1" class="error"></p>
-</template>
-<template id="app-render-content-append-2" data-view-template>
-  <p data-view="app-render-loading" data-place="app-render-content-append-2:0" data-order="2" class="intro" role="status">Abriendo ficha…</p>
-</template>
-<template id="app-render-content-replace-children" data-view-template>
-  <div data-view="app-render-box" data-place="app-render-content-replace-children:0" data-order="3" class="error" role="alert">
-    <p data-view="app-render-p" data-place="app-render-box-append:0" data-order="4">No se pudo abrir esta ficha.</p>
-    <button data-view="app-render-retry" data-place="app-render-box-append-2:0" data-order="5" class="retry">Reintentar</button>
+<!-- Estados de carga y error de la aplicación. -->
+<template id="app-error"><p class="error"></p></template>
+<template id="app-loading"><p class="intro" role="status">Abriendo ficha.</p></template>
+<template id="app-retry">
+  <div class="error" role="alert">
+    <p>No se pudo abrir esta ficha.</p>
+    <button data-hook="retry" class="retry">Reintentar</button>
   </div>
 </template>
-

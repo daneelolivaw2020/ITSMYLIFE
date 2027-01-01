@@ -20,17 +20,16 @@ window.cutHome=(()=>{
     };
   }
   function subsection(id,title,glyph,color,done,total,purpose,help,settings){
-    const section=viewTemplates.node("cut-home-subsection-section"),body=viewTemplates.node("cut-home-subsection-body");
+    const section=viewTemplates.clone('home-section'),body=viewTemplates.hook(section,'body');
     components.homeDisclosure(section,id);
     components.disclosure(section,{title,glyph,color,done,total,settings,help:()=>{
       if(id==='block-DA'||id.startsWith('block-')||id==='trackers'||id==='todo'){
         helpCenter.contextual(id==='block-DA'?'daily-actions':id.startsWith('block-')?'bloques':id==='todo'?'tareas':'trackers');
         return;
       }
-      const form=dialog(title,{glyph:'CircleHelp'});viewTemplates.place(form, "cut-home-help-content-append", "append", viewTemplates.node("cut-home-help-p", { text: help }));
+      const form=dialog(title,{glyph:'CircleHelp'});const paragraph=viewTemplates.clone('home-help');paragraph.textContent=help;form.append(paragraph);
     }});
-    if(purpose)viewTemplates.place(body, "cut-home-subsection-body-append", "append", viewTemplates.node("cut-home-subsection-cut-purpose", { text: purpose }));
-    viewTemplates.place(section, "cut-home-subsection-section-append", "append", body);return {section,body};
+    const description=viewTemplates.hook(section,'purpose');if(purpose)description.textContent=purpose;else description.remove();return {section,body};
   }
   function actionHelp(control,description){
     if(!description)return;
@@ -49,7 +48,7 @@ window.cutHome=(()=>{
     const {section,body}=subsection('block-'+block.id,block.name,block.icon,block.color,model.completed,model.total,block.id==='DA'?'':block.purpose,
       block.help||'Toca una acción para marcarla. Mantén pulsado para consultar su descripción. Apply confirma el premio del bloque y Undo revierte la resolución.',
       ()=>{location.hash=cutForge.href('blocks',block.id)+'?from=home';});
-    const tiles=viewTemplates.node("cut-home-block-section-tiles");
+    const layout=viewTemplates.fragment('home-block-content'),hook=name=>viewTemplates.hook(layout,name),tiles=hook('tiles');
     for(const item of model.actions){
       const state=item.value===true?'done':item.value===false?'failed':'pending';
       const stateLabel={done:'Completada',failed:'Fallida',pending:'Pendiente'}[state];
@@ -59,43 +58,40 @@ window.cutHome=(()=>{
       });
       tile.onclick=busy(tile,tile.onclick);
       tile.className='cut-tile';tile.dataset.key='action-'+item.id;tile.dataset.name=item.name;tile.dataset.done=String(item.done);tile.dataset.state=state;
-      viewTemplates.place(tile, "cut-home-block-section-content-replace-children", "replaceChildren", viewTemplates.node("cut-home-block-section-cut-action-label", { text: item.name }));
+      const content=viewTemplates.fragment('home-action-content'),markerSlot=viewTemplates.hook(content,'state');viewTemplates.hook(content,'label').textContent=item.name;
       if(!item.deferred){
         const marker=icon({done:'Check',failed:'X',pending:'Circle'}[state]);marker.classList.add('cut-action-state');
-        tile.prepend(marker);
-      }
+        markerSlot.replaceWith(marker);
+      }else markerSlot.remove();
+      tile.replaceChildren(content);
       for(const rule of scoreEngine.activeRules(rows,day,'action',item.id))reward(tile,rule);
-      if(item.deferred){tile.disabled=true;if(!item.recorded)viewTemplates.place(tile, "cut-home-block-section-content-append", "append", viewTemplates.node("cut-home-block-section-small"));}
+      if(item.deferred){tile.disabled=true;if(!item.recorded)tile.append(viewTemplates.clone('home-action-unverified'));}
       actionHelp(tile,item.description);
       if(item.description)tile.setAttribute('aria-description','Mantén pulsado o usa F2 para consultar la descripción.');
-      viewTemplates.place(tiles, "cut-home-block-section-tiles-append", "append", tile);
+      tiles.append(tile);
     }
-    if(!model.actions.length)viewTemplates.place(tiles, "cut-home-block-section-tiles-append-2", "append", viewTemplates.node("cut-home-block-section-p"));
-    viewTemplates.place(body, "cut-home-block-section-content-append-2", "append", tiles);
+    if(!model.actions.length)tiles.append(viewTemplates.clone('home-block-empty'));
     if(model.conditions.length){
-      const row=viewTemplates.node("cut-home-block-section-row");
+      const row=hook('conditions');
       for(const cond of model.conditions){
         const checkbox=field(row,cond.label,'checkbox',cond.done);checkbox.disabled=model.state!=='pending'&&!model.automatic;
         checkbox.onchange=busy(checkbox,()=>routineEngine.setResolution(block.id,day,null,cond.id,checkbox.checked));
       }
-      viewTemplates.place(body, "cut-home-block-section-content-append-3", "append", row);
-    }
+    }else hook('conditions').remove();
     if(block.id!=='DA'){
-      const footer=viewTemplates.node("cut-home-block-section-footer"),label=viewTemplates.node("cut-home-block-section-label");
-      if(rules.length)viewTemplates.place(label, "cut-home-block-section-label-append", "append", viewTemplates.node("cut-home-block-section-span"));
+      const label=hook('rewards');if(!rules.length)hook('title').remove();
       for(const rule of rules)reward(label,rule);
-      viewTemplates.place(footer, "cut-home-block-section-footer-append", "append", label);
-      const controls=viewTemplates.node("cut-home-block-section-controls");
+
       if(model.state==='pending'||model.automatic){
-        if(model.automatic)viewTemplates.place(controls, "cut-home-block-section-controls-append", "append", viewTemplates.node("cut-home-block-section-small-2", { text: model.state==='applied'?'Applied · automático':'Denied · automático' }));
+        if(model.automatic)hook('automatic').textContent=model.state==='applied'?'Applied · automático':'Denied · automático';else hook('automatic').remove();
         const m=rules.reduce((tot,r)=>dailyEngine.add(tot,Math.min(r.points,r.cap)),0),r=rules.reduce((tot,r)=>dailyEngine.add(tot,r.penalty),0);
         const apply=button(m?'Apply +'+m:'Apply'),deny=button(r?'Deny −'+r:'Deny');
         apply.className='cut-apply';deny.className='cut-deny';
         apply.onclick=busy(apply,()=>routineEngine.setResolution(block.id,day,'applied'));
-        deny.onclick=busy(deny,()=>routineEngine.setResolution(block.id,day,'denied'));viewTemplates.place(controls, "cut-home-block-section-controls-append-2", "append", apply,deny);
-      }else viewTemplates.place(controls, "cut-home-block-section-controls-append-3", "append", viewTemplates.node("cut-home-block-section-strong", { text: model.state==='applied'?'Applied':'Denied' }),button('Undo',busy(null,()=>routineEngine.setResolution(block.id,day,'pending'))));
-      viewTemplates.place(footer, "cut-home-block-section-footer-append-2", "append", controls);viewTemplates.place(body, "cut-home-block-section-content-append-4", "append", footer);
-    }
+        deny.onclick=busy(deny,()=>routineEngine.setResolution(block.id,day,'denied'));hook('apply').replaceWith(apply);hook('deny').replaceWith(deny);hook('state').remove();hook('undo').remove();
+       }else{hook('automatic').remove();hook('apply').remove();hook('deny').remove();hook('state').textContent=model.state==='applied'?'Applied':'Denied';hook('undo').replaceWith(button('Undo',busy(null,()=>routineEngine.setResolution(block.id,day,'pending'))));}
+    }else hook('footer').remove();
+    body.append(layout);
     return section;
   }
   function trackerEdit(tracker,day,record,options={}){
@@ -115,33 +111,33 @@ window.cutHome=(()=>{
     }
     if(tracker.mode==='event')value.placeholder='Sin registro';
     const note=field(form,'Nota del día','textarea',record.record?.note);
-    const actions=viewTemplates.node("cut-home-tracker-edit-actions");
+    const actions=viewTemplates.clone('home-tracker-edit-actions'),hook=name=>viewTemplates.hook(actions,name);
     const fromHome=location.hash===''||location.hash==='#/';
     if(fromHome){
-      viewTemplates.place(actions, "cut-home-tracker-edit-actions-append", "append", button('Consultar registro',()=>trackerLog(tracker.id,day,true),'NotebookPen'),
-        button('Configurar en The Forge',()=>{location.hash=cutForge.href('trackers',tracker.id)+'?from=home';},'Settings'));
-    }
+      hook('log').replaceWith(button('Consultar registro',()=>trackerLog(tracker.id,day,true),'NotebookPen'));
+      hook('settings').replaceWith(button('Configurar en The Forge',()=>{location.hash=cutForge.href('trackers',tracker.id)+'?from=home';},'Settings'));
+    }else{hook('log').remove();hook('settings').remove();}
     if(record.value!==undefined||record.record?.note){
-      viewTemplates.place(actions, "cut-home-tracker-edit-actions-append-2", "append", button('Borrar registro',()=>confirm('Borrar registro',tracker.name,async()=>{
+      hook('delete').replaceWith(button('Borrar registro',()=>confirm('Borrar registro',tracker.name,async()=>{
         await localAction(day,()=>tracker.mode==='event'?cutData.clearEventDay(tracker.id,day):
           cutData.writeTracker(tracker.id,day,{value:null,note:null}),{undo:true});
         close();close();await options.refresh?.();return false;
       }),'Trash2'));
-    }
-    if(actions.childElementCount)viewTemplates.place(form, "cut-home-tracker-edit-content-append", "append", actions);
+    }else hook('delete').remove();
+    if(actions.childElementCount)form.append(actions);
     if(options.rules?.length){
-      const list=viewTemplates.node("cut-home-tracker-edit-list");
+      const list=viewTemplates.clone('home-tracker-rules');
       for(const rule of options.rules){
         if(rule.condition==='none')continue;
-        const line=viewTemplates.node("cut-home-tracker-edit-line");
+        const line=viewTemplates.clone('home-tracker-rule');
         const condition=rule.condition==='threshold'?rule.operator.replace('<=','≤').replace('>=','≥')+' '+rule.target:
           rule.condition==='units'?'Por unidad · tope '+rule.cap:'Al cumplir';
         const split=rule.timing==='split'?cutData.splitSide(tracker,rule.operator):null;
         const when=split==='minimum'?'Cumple ahora · incumple al cierre':split==='maximum'?'Exceso ahora · cumple al cierre':
           {immediate:'Inmediato',close:'Al cierre',next:'Día siguiente'}[rule.timing];
-        viewTemplates.place(line, "cut-home-tracker-edit-line-append", "append", viewTemplates.node("cut-home-tracker-edit-span", { text: condition+(when?' · '+when:'') }));reward(line,rule,true);viewTemplates.place(list, "cut-home-tracker-edit-list-append", "append", line);
+        viewTemplates.hook(line,'condition').textContent=condition+(when?' · '+when:'');reward(line,rule,true);list.append(line);
       }
-      if(list.childElementCount)viewTemplates.place(form, "cut-home-tracker-edit-content-append-2", "append", list);
+      if(list.childElementCount)form.append(list);
     }
     submit(form,'Guardar',async()=>{
       const data=value.value===''?null:type==='select'?value.value==='true':type==='number'?value.valueAsNumber:value.value.trim();
@@ -153,7 +149,7 @@ window.cutHome=(()=>{
     if(type==='number')value.focus();
   }
   function currency(value){return new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(value);}
-  function logTotal(tracker,record){const count=record.activeEvents.length;return tracker.mode==='expense'?currency(record.value??0):count+' '+(count===1?'registro':'registros');}
+  function logTotal(tracker,record){const count=record.activeEvents.length;return tracker.mode==='expense'?currency(record.value??0):count+' reg';}
   function eventEditor(tracker,day,event={},options={}){
     const form=dialog(event.id?'Editar '+tracker.name:'Registrar '+tracker.name,{glyph:tracker.icon,nested:options.nested});
     const layout=viewTemplates.fragment('record-editor-content'),hook=name=>viewTemplates.hook(layout,name);
@@ -172,16 +168,18 @@ window.cutHome=(()=>{
     if(!amount)amountField.remove();
     const necessary=tracker.mode==='expense'?cutUI.bindField(necessaryField,'Necessary','checkbox',event.necessary):null;
     if(!necessary)necessaryField.remove();
+    const trashField=hook('trash-food'),trashFood=tracker.mode==='food'?cutUI.bindField(trashField,'Trash Food','checkbox',event.trashFood):null;
+    if(!trashFood)trashField.remove();
     const consecutive=!event.id&&['expense','food'].includes(tracker.mode);
     const saved=hook('saved');if(!consecutive)saved.remove();
     form.append(layout);
     submit(form,consecutive?'Guardar':'Guardar evento',async keep=>{
       saved.textContent='';
       await localAction(day,()=>cutData.writeEvent(tracker.id,day,{id:event.id,time:clock.value,description:desc.value||tracker.name,
-        amount:amount?.valueAsNumber??0,necessary:necessary?.checked}),{undo:Boolean(event.id)});
+        amount:amount?.valueAsNumber??0,necessary:necessary?.checked,trashFood:trashFood?.checked}),{undo:Boolean(event.id)});
       if(!keep){await options.refresh?.();return;}
       clock.value=day===today()?time():'';desc.value='';
-      if(amount)amount.value='';if(necessary)necessary.checked=false;
+      if(amount)amount.value='';if(necessary)necessary.checked=false;if(trashFood)trashFood.checked=false;
       clock.focus();
       try{
         await options.refresh?.();
@@ -191,61 +189,70 @@ window.cutHome=(()=>{
     },undefined,consecutive?{label:'Siguiente'}:null);
   }
   function logTSV(mode,day,events){
-    const columns=mode==='expense'?['Fecha','Hora','Concepto','Importe MXN','Necessary']:['Fecha','Hora','Alimento y cantidad'];
+    const columns=mode==='expense'?['Fecha','Hora','Concepto','Importe MXN','Necessary']:['Fecha','Hora','Alimento y cantidad','Trash Food'];
     const table=events.filter(event=>event.day===day&&!event.voidedAt).map(event=>{
       const fields=[event.day,event.time,event.description];
-      if(mode==='expense')fields.push(event.amount,event.necessary?'Sí':'No');
+      if(mode==='expense')fields.push(event.amount,event.necessary?'Sí':'No');else fields.push(event.trashFood===undefined?'':event.trashFood?'Sí':'No');
       return fields;
     });
     return [columns,...table].map(row=>row.map(value=>String(value??'').replace(/[\t\r\n\u2028\u2029]+/g,' ')).join('\t')).join('\n');
   }
   function eventTracker(body,tracker,day,record,refresh=null){
-    const box=viewTemplates.node("cut-home-event-tracker-box"),heading=viewTemplates.node("cut-home-event-tracker-heading");
+    const box=viewTemplates.clone('home-event-tracker'),hook=name=>viewTemplates.hook(box,name),events=hook('events');
     const log=refresh&&['food','expense'].includes(tracker.mode);
     const addLabel=tracker.mode==='expense'?'Add Expense':tracker.mode==='food'?'Add Food':'Agregar evento';
     const add=()=>eventEditor(tracker,day,{}, {nested:Boolean(refresh),refresh,record});
     const history=()=>{location.hash='#/daily/history/'+encodeURIComponent(tracker.id)+'?'+new URLSearchParams({end:day,...(isLogRoute()?{from:logHash(tracker.id,day)}:{})});};
     const total=['food','expense'].includes(tracker.mode)?logTotal(tracker,record):record.value===undefined?'Sin registro':String(record.value);
-    viewTemplates.place(heading, "cut-home-event-tracker-heading-append", "append", icon(tracker.icon),viewTemplates.node("cut-home-event-tracker-strong", { text: tracker.name }),viewTemplates.node("cut-home-event-tracker-span", { text: total }));viewTemplates.place(box, "cut-home-event-tracker-box-append", "append", heading);
+    hook('icon').replaceWith(icon(tracker.icon));hook('name').textContent=tracker.name;hook('total').textContent=total;
     if(log){
-      const {action}=components,tools=viewTemplates.node("cut-home-event-tracker-tools"),feedback=viewTemplates.node("cut-home-event-tracker-feedback");
-
-      const copy=action('Copiar TSV',null,'Copy');
-      copy.disabled=!record.events.some(event=>event.day===day&&!event.voidedAt);
-      copy.onclick=busy(copy,async()=>{
-        await cutUI.copyText(logTSV(tracker.mode,day,record.events));
-        feedback.textContent='Copiado';
+      box.classList.add('daily-log-table');
+      const tools=viewTemplates.clone('home-event-tools'),toolHook=name=>viewTemplates.hook(tools,name),feedback=toolHook('feedback');
+      const tool=(label,fn,glyph,primary=false)=>{const control=button(label,fn,glyph);control.classList.add('ui-action',primary?'ui-action-primary':'ui-action-neutral','log-tool');control.title=label;return control;};
+      const copy=tool('Copiar TSV',null,'Copy');
+      copy.disabled=!record.activeEvents.length;
+      copy.onclick=busy(copy,async()=>{await cutUI.copyText(logTSV(tracker.mode,day,record.events));feedback.textContent='Copiado';});
+      const exportData=tool('Exportar todos los datos',run(tools,async()=>{await tabularExport.log(await store.readAll(),tracker.id);feedback.textContent='Exportación preparada';}),'Download');
+      toolHook('add').replaceWith(tool(addLabel,add,'Plus',true));toolHook('history').replaceWith(tool('Ver historial',history,'ChartLine'));toolHook('copy').replaceWith(copy);toolHook('export').replaceWith(exportData);hook('tools').replaceWith(tools);
+      const expense=tracker.mode==='expense',columns=expense?['Hora','Concepto','MXN','Nec.','']:['Hora','Alimento','Trash Food',''];
+      const rows=record.events.map(event=>{
+        const edit=button(event.description,()=>eventEditor(tracker,day,event,{nested:true,refresh,record}));edit.classList.add('log-description');edit.disabled=Boolean(event.voidedAt);
+        // Keep live toggles in the table as well as in the editor.
+        const check=document.createElement('input');check.type='checkbox';check.checked=expense?event.necessary:event.trashFood===true;
+        check.setAttribute('aria-label',(expense?'Necessary':'Trash Food')+' · '+event.description);
+        if(!expense&&event.trashFood===undefined)check.indeterminate=true;
+        check.onchange=busy(check,async()=>{await localAction(day,()=>cutData.writeEvent(tracker.id,day,{...event,...(expense?{necessary:check.checked}:{trashFood:check.checked})}),{undo:true});await refresh();});
+        const flag=event.voidedAt?'—':check;
+        const remove=event.voidedAt?'Anulado':tool('Eliminar evento',()=>confirm('Eliminar evento',event.description,async()=>{await localAction(day,()=>cutData.eraseEvent(event.id),{undo:true});await refresh();}),'Trash2');
+        return [event.time||'—',edit,...(expense?[currency(event.amount)]:[]),flag,remove];
       });
-      const exportData=action('Exportar todos los datos',run(tools,async()=>{
-        await tabularExport.log(await store.readAll(),tracker.id);feedback.textContent='Exportación preparada';
-      }),'Download');
-      viewTemplates.place(tools, "cut-home-event-tracker-tools-append", "append", action(addLabel,add,'SquarePen','primary'),action('Ver historial',history,'ChartLine'),copy,exportData,feedback);
-      viewTemplates.place(box, "cut-home-event-tracker-box-append-2", "append", tools);
-    }
-    for(const event of record.events){
-      const row=viewTemplates.node("cut-home-event-tracker-row"),label=(event.time||'Sin hora registrada')+' · '+event.description;
-      const edit=button(label,()=>eventEditor(tracker,day,event,{nested:Boolean(refresh),refresh,record}));edit.className='cut-event-name';viewTemplates.place(row, "cut-home-event-tracker-row-append", "append", edit);
-      viewTemplates.place(row, "cut-home-event-tracker-row-append-2", "append", viewTemplates.node("cut-home-event-tracker-span-2", { text: tracker.mode==='food'?'Pending':tracker.mode==='expense'?'$'+event.amount:event.voidedAt?'Anulado':event.reversedAmount?String(cutData.eventAmount(event))+' de '+event.amount:String(event.amount) }));
-      if(event.voidedAt){edit.disabled=true;viewTemplates.place(box, "cut-home-event-tracker-box-append-3", "append", row);continue;}
+      events.before(components.dataTable(tracker.name,columns,rows));
+    }else hook('tools').remove();
+    if(!log)for(const event of record.events){
+      const row=viewTemplates.clone('home-event-row'),rowHook=name=>viewTemplates.hook(row,name),label=(event.time||'Sin hora registrada')+' · '+event.description;
+      const edit=button(label,()=>eventEditor(tracker,day,event,{nested:Boolean(refresh),refresh,record}));edit.className='cut-event-name';rowHook('edit').replaceWith(edit);
+      rowHook('value').textContent=tracker.mode==='food'?(event.trashFood?'Trash Food':'—'):tracker.mode==='expense'?'$'+event.amount:event.voidedAt?'Anulado':event.reversedAmount?String(cutData.eventAmount(event))+' de '+event.amount:String(event.amount);
+      if(event.voidedAt){edit.disabled=true;rowHook('necessary').remove();rowHook('delete').remove();events.before(row);continue;}
       if(tracker.mode==='expense'){
         const necessary=field(row,'Necessary','checkbox',event.necessary);
         necessary.onchange=busy(necessary,async()=>{await localAction(day,()=>cutData.writeEvent(tracker.id,day,{...event,necessary:necessary.checked}),{silent:true});await refresh?.();});
-      }
-      viewTemplates.place(row, "cut-home-event-tracker-row-append-3", "append", button('Eliminar evento',()=>confirm('Eliminar evento',label,async()=>{await localAction(day,()=>cutData.eraseEvent(event.id),{undo:true});await refresh?.();}),'X'));
-      viewTemplates.place(box, "cut-home-event-tracker-box-append-4", "append", row);
+        rowHook('necessary').replaceWith(necessary.closest('.cut-field'));
+      }else rowHook('necessary').remove();
+      rowHook('delete').replaceWith(button('Eliminar evento',()=>confirm('Eliminar evento',label,async()=>{await localAction(day,()=>cutData.eraseEvent(event.id),{undo:true});await refresh?.();}),'X'));
+      events.before(row);
     }
-    if(tracker.mode==='event'&&record.legacyValue!==undefined)viewTemplates.place(box, "cut-home-event-tracker-box-append-5", "append", viewTemplates.node("cut-home-event-tracker-cut-context", { text: 'Registro Sí/No anterior · '+(record.legacyValue?'Sí':'No') }));
+    events.remove();if(tracker.mode==='event'&&record.legacyValue!==undefined)hook('legacy').textContent='Registro Sí/No anterior · '+(record.legacyValue?'Sí':'No');else hook('legacy').remove();
     if(tracker.mode==='event'&&record.record?.eventAdjustment!==undefined){
-      viewTemplates.place(box, "cut-home-event-tracker-box-append-6", "append", viewTemplates.node("cut-home-event-tracker-cut-context-2", { text: 'Corrección manual · '+scoreUI.formatBalance(record.record.eventAdjustment) }));
-    }
-    if(tracker.mode==='event'&&refresh)viewTemplates.place(box, "cut-home-event-tracker-box-append-7", "append", button('Editar total',()=>trackerEdit(tracker,day,record,{nested:true,refresh})));
-    if(refresh&&!log)viewTemplates.place(box, "cut-home-event-tracker-box-append-8", "append", button('Ver historial',history));
-    if(!log)viewTemplates.place(box, "cut-home-event-tracker-box-append-9", "append", button(addLabel,add));
+      hook('adjustment').textContent='Corrección manual · '+scoreUI.formatBalance(record.record.eventAdjustment);
+    }else hook('adjustment').remove();
+    if(tracker.mode==='event'&&refresh)hook('edit-total').replaceWith(button('Editar total',()=>trackerEdit(tracker,day,record,{nested:true,refresh})));else hook('edit-total').remove();
+    if(refresh&&!log)hook('history').replaceWith(button('Ver historial',history));else hook('history').remove();
+    if(!log)hook('add').replaceWith(button(addLabel,add));else hook('add').remove();
     if(tracker.mode==='expense'){
       const complete=field(box,record.events.length?'Confirmar registro completo':'Confirmar cero gastos','checkbox',record.record?.confirmed===true);
       complete.onchange=busy(complete,async()=>{await localAction(day,()=>cutData.writeTracker(tracker.id,day,{confirmed:complete.checked?true:null}),{undo:!complete.checked});await refresh?.();});
     }
-    viewTemplates.place(body, "cut-home-event-tracker-content-append", "append", box);
+    body.append(box);
   }
   async function trackerLog(id,initial=today(),nested=false){
     if(['expenses','food-log'].includes(id)){
@@ -256,8 +263,8 @@ window.cutHome=(()=>{
   }
   async function mountLog(main){
     const id=location.hash.split('?')[0].split('/')[2],day=new URLSearchParams(location.hash.split('?')[1]).get('day')||today();
-    const page=viewTemplates.node("cut-home-mount-log-page"),body=viewTemplates.node("cut-home-mount-log-body");
-    viewTemplates.place(page, "cut-home-mount-log-page-append", "append", components.pageHeader(id==='expenses'?'Expenses Log':'Food Log',id==='expenses'?'CircleDollarSign':'Utensils',logBack),body);viewTemplates.place(main, "cut-home-mount-log-content-replace-children", "replaceChildren", page);
+    const page=viewTemplates.clone('home-log-page'),body=viewTemplates.hook(page,'body');
+    viewTemplates.hook(page,'header').replaceWith(components.pageHeader(id==='expenses'?'Expenses Log':'Food Log',id==='expenses'?'CircleDollarSign':'Utensils',logBack));main.replaceChildren(page);
     await renderTrackerLog(id,day,body);
   }
   async function renderTrackerLog(id,initial,full=null,nested=false){
@@ -265,50 +272,46 @@ window.cutHome=(()=>{
     const lookup=(rows,day)=>find(scoreHistory.forDay(rows,day),'cutTracker',id);
     const tracker=lookup(all,initial)||find(all,'cutTracker',id);
     if(!tracker)return;
-    const panel=full||dialog('Registro · '+tracker.name,{glyph:'NotebookPen',nested}),bar=viewTemplates.node("cut-home-render-tracker-log-bar"),body=viewTemplates.node("cut-home-render-tracker-log-body");
+    const panel=full||dialog('Registro · '+tracker.name,{glyph:'NotebookPen',nested}),layout=viewTemplates.fragment('home-log-content'),bar=viewTemplates.hook(layout,'bar'),body=viewTemplates.hook(layout,'body');
     let selected=initial;
     function select(day){selected=day;if(full)history.replaceState(null,'',logHash(id,day));draw();}
-    viewTemplates.place(panel, "cut-home-render-tracker-log-content-append", "append", bar,body);
+    panel.append(layout);
     const draw=async()=>{
       if(!cutData.validDay(selected)||selected>today()||!panel.isConnected)return;
       const day=selected;
       const rows=await store.readAll(),local=lookup(rows,day);
       if(selected!==day||!panel.isConnected)return;
-      viewTemplates.place(bar, "cut-home-render-tracker-log-bar-replace-children", "replaceChildren", components.dateNavigator('Fecha',day,today(),select));
+      bar.replaceChildren(components.dateNavigator('Fecha',day,today(),select));
       body.replaceChildren();
-      if(!local){viewTemplates.place(body, "cut-home-render-tracker-log-body-append", "append", viewTemplates.node("cut-home-draw-cut-context"));return;}
+      if(!local){body.append(viewTemplates.clone('home-log-missing'));return;}
       const record=values(rows,local,day);
       if(['event','food','expense'].includes(local.mode)){
         eventTracker(body,local,day,record,draw);
-        if(!record.events.length)viewTemplates.place(body, "cut-home-render-tracker-log-body-append-2", "append", viewTemplates.node("cut-home-draw-cut-context-2"));
+        if(!record.events.length)body.append(viewTemplates.clone('home-log-empty'));
         return;
       }
       const value=record.value;
-      viewTemplates.place(body, "cut-home-render-tracker-log-body-append-3", "append", viewTemplates.node("cut-home-draw-p", { text: value===undefined?'Sin valor registrado':typeof value==='boolean'?value?'Sí':'No':String(value)+' '+(local.unit||'') }));
-      if(record.record?.at)viewTemplates.place(body, "cut-home-render-tracker-log-body-append-4", "append", viewTemplates.node("cut-home-draw-cut-context-3", { text: new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',timeStyle:'short'}).format(new Date(record.record.at)) }));
-      if(record.record?.note)viewTemplates.place(body, "cut-home-render-tracker-log-body-append-5", "append", viewTemplates.node("cut-home-draw-p-2", { text: record.record.note }));
-      const tools=viewTemplates.node("cut-home-draw-tools");
-      viewTemplates.place(tools, "cut-home-draw-tools-append", "append", button('Editar registro',()=>trackerEdit(local,day,record,{nested:true,refresh:draw}),'Pencil'),
-        button('Ver historial',()=>{location.hash='#/daily/history/'+encodeURIComponent(id)+'?end='+day;},'ChartLine'));
-      if(record.record)viewTemplates.place(tools, "cut-home-draw-tools-append-2", "append", button('Quitar registro',()=>confirm('Quitar registro',local.name,async()=>{
+      const content=viewTemplates.fragment('home-log-record'),hook=name=>viewTemplates.hook(content,name);hook('value').textContent=value===undefined?'Sin valor registrado':typeof value==='boolean'?value?'Sí':'No':String(value)+' '+(local.unit||'');
+      if(record.record?.at)hook('time').textContent=new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',timeStyle:'short'}).format(new Date(record.record.at));else hook('time').remove();
+      if(record.record?.note)hook('note').textContent=record.record.note;else hook('note').remove();
+      hook('edit').replaceWith(button('Editar registro',()=>trackerEdit(local,day,record,{nested:true,refresh:draw}),'Pencil'));hook('history').replaceWith(button('Ver historial',()=>{location.hash='#/daily/history/'+encodeURIComponent(id)+'?end='+day;},'ChartLine'));
+      if(record.record)hook('delete').replaceWith(button('Quitar registro',()=>confirm('Quitar registro',local.name,async()=>{
         await localAction(day,()=>cutData.writeTracker(id,day,{value:null,note:null}),{undo:true});await draw();
-      }),'Trash2'));
-      viewTemplates.place(body, "cut-home-render-tracker-log-body-append-6", "append", tools);
+      }),'Trash2'));else hook('delete').remove();
+      body.append(content);
     };
     await draw();
   }
   function quickRecords(rows,day){
-    const bar=viewTemplates.node("cut-home-quick-records-bar");
+    const bar=viewTemplates.clone('home-quick-records');
     bar.hidden=!displayPreferences.visible('trackers');
     for(const tracker of list(rows,'cutTracker').filter(row=>['food','expense'].includes(row.mode))){
       const record=values(rows,tracker,day),add=button(tracker.name,()=>eventEditor(tracker,day,{}, {record,quick:true}),tracker.icon);
-      const label=viewTemplates.node("cut-home-quick-records-span");
+      const label=viewTemplates.clone('home-quick-record-label');
       viewTemplates.hook(label,'name').textContent=tracker.name;
       viewTemplates.hook(label,'total').textContent=logTotal(tracker,record);
-      viewTemplates.place(add, "cut-home-quick-records-content-append", "append", label);
-      const group=viewTemplates.node("cut-home-quick-records-group");
-      viewTemplates.place(group, "cut-home-quick-records-group-append", "append", add,button('Consultar registro de '+tracker.name,()=>trackerLog(tracker.id,day),'NotebookPen'));
-      viewTemplates.place(bar, "cut-home-quick-records-bar-append", "append", group);
+      add.append(label);
+      const group=viewTemplates.clone('home-quick-record');viewTemplates.hook(group,'add').replaceWith(add);viewTemplates.hook(group,'log').replaceWith(button('Consultar registro de '+tracker.name,()=>trackerLog(tracker.id,day),'NotebookPen'));bar.append(group);
     }
     return bar;
   }
@@ -345,7 +348,7 @@ window.cutHome=(()=>{
     const side=goal?cutData.splitSide(tracker,goal.operator):null;
     const triggered=side==='minimum'&&result===true||side==='maximum'&&result===false||
       tracker.mode==='boolean'&&value===true;
-    const tile=viewTemplates.node("cut-home-tracker-tile-tile");
+    const tile=viewTemplates.clone('home-tracker'),hook=name=>viewTemplates.hook(tile,name);
     tile.dataset.tracker=tracker.id;tile.dataset.nature=tracker.nature;
     tile.dataset.intense=String(triggered);tile.dataset.recorded=String(value!==undefined);
     const edit=()=>trackerEdit(tracker,day,state,{rules});
@@ -358,7 +361,7 @@ window.cutHome=(()=>{
     center.className='tracker-center';center.dataset.key='tracker-'+tracker.id;
     center.style.setProperty('--tracker-progress',fraction*100+'%');
     center.dataset.ring=String(incremental&&target!==undefined);
-    const emblem=viewTemplates.node("cut-home-tracker-tile-emblem");viewTemplates.place(emblem, "cut-home-tracker-tile-emblem-append", "append", icon(tracker.icon));viewTemplates.place(center, "cut-home-tracker-tile-content-replace-children", "replaceChildren", emblem);
+    const emblem=viewTemplates.clone('home-tracker-emblem');viewTemplates.hook(emblem,'icon').replaceWith(icon(tracker.icon));center.replaceChildren(emblem);
     center.onclick=busy(center,()=>{
       if(incremental)return localAction(day,()=>cutData.bumpTracker(tracker.id,day,1),{enemy:tracker.nature==='negative'});
       if(tracker.mode==='boolean')return localAction(day,()=>cutData.writeTracker(tracker.id,day,{value:value!==true}));
@@ -369,12 +372,10 @@ window.cutHome=(()=>{
     }
     const number=value===undefined?'—':typeof value==='boolean'?(value?'Sí':'No'):
       tracker.mode==='description'?'Registrado':tracker.mode==='time'?String(value).slice(11,16):scoreUI.formatAmount(value);
-    const amount=viewTemplates.node("cut-home-tracker-tile-amount");
-    viewTemplates.place(amount, "cut-home-tracker-tile-amount-append", "append", viewTemplates.node("cut-home-tracker-tile-span", { text: number }));
-    if(incremental&&target!==undefined)viewTemplates.place(amount, "cut-home-tracker-tile-amount-append-2", "append", viewTemplates.node("cut-home-tracker-tile-tracker-target", { text: '/'+scoreUI.formatAmount(target) }));
+    const amount=hook('amount');hook('number').textContent=number;if(incremental&&target!==undefined)hook('target').textContent='/'+scoreUI.formatAmount(target);else hook('target').remove();
     tile.title=tracker.name+(tracker.unit?' · '+tracker.unit:'');
     amount.setAttribute('aria-label',value===undefined?'Sin registro'+(target===undefined?'':' · Umbral '+target):amount.textContent);
-    viewTemplates.place(tile, "cut-home-tracker-tile-tile-append", "append", label,decrement,center,amount);
+    hook('label').replaceWith(label);hook('decrement').replaceWith(decrement);hook('center').replaceWith(center);
     return tile;
   }
   function trackersSection(rows,day){
@@ -383,11 +384,11 @@ window.cutHome=(()=>{
       ()=>{location.hash='#/forge/trackers?from=home';});
     body.classList.add('trackers-body');body.append(quickRecords(rows,day));
     const trackers=list(rows,'cutTracker').filter(tracker=>!['food','expense'].includes(tracker.mode));
-    const grid=viewTemplates.node("cut-home-trackers-section-grid");
+    const grid=viewTemplates.clone('home-tracker-grid');
     for(const nature of ['positive','negative']){
-      for(const tracker of trackers.filter(item=>item.nature===nature))viewTemplates.place(grid, "cut-home-trackers-section-grid-append", "append", trackerTile(rows,tracker,day));
+      for(const tracker of trackers.filter(item=>item.nature===nature))grid.append(trackerTile(rows,tracker,day));
     }
-    if(grid.childElementCount)viewTemplates.place(body, "cut-home-trackers-section-content-append", "append", grid);
+    if(grid.childElementCount)body.append(grid);
     return section;
   }
   const taskText=task=>[task.name,task.description].filter(Boolean).join('\n');
@@ -401,14 +402,14 @@ window.cutHome=(()=>{
     const defaults=!task.id&&task.scope==='strategic'?[{categoryId:task.categoryId,points:5,penalty:0,normal:false,gold:1}]:[];
     const read=components.collection(form,(commit?task.reserveRewards||task.commitments?.[day]:null)||task.rewards||defaults,{locked:Boolean(task.optionalChallenge)});
     if(fromToday&&task.id){
-      const tools=viewTemplates.node("cut-home-todo-edit-tools");
-      if(!task.done)viewTemplates.place(tools, "cut-home-todo-edit-tools-append", "append", components.action('Move to Future Tasks',busy(null,async()=>{
+      const tools=viewTemplates.clone('home-todo-editor-tools'),hook=name=>viewTemplates.hook(tools,name);
+      if(!task.done)hook('move').replaceWith(components.action('Move to Future Tasks',busy(null,async()=>{
         await taskRecords.leaveToday(task.id,day,true);close();
-      }),'CalendarPlus'));
-      viewTemplates.place(tools, "cut-home-todo-edit-tools-append-2", "append", components.action('Eliminar tarea',()=>confirm('Eliminar tarea',task.name,async()=>{
+      }),'CalendarPlus'));else hook('move').remove();
+      hook('delete').replaceWith(components.action('Eliminar tarea',()=>confirm('Eliminar tarea',task.name,async()=>{
         await taskRecords.leaveToday(task.id,day);close();close();return false;
       }),'Trash2'));
-      viewTemplates.place(form, "cut-home-todo-edit-content-append", "append", tools);
+      form.append(tools);
     }
     submit(form,commit?'Confirmar':'Guardar tarea',async()=>{
       const text=name.value.trim();
@@ -423,7 +424,7 @@ window.cutHome=(()=>{
   function todo(rows,day){
     const resolved=list(rows,'cutTask').filter(item=>item.scope==='strategic'&&item.resolvedReserve&&item.completedDay===day&&!item.days?.includes(day));
     const tasks=[...taskRecords.dayTasks(rows,day),...resolved].filter(item=>!item.deleted&&!item.hiddenToday&&(item.scope!=='permanent'||fact(rows,'cutTaskDay',item.id,day)));
-    const roleRow=role=>({id:'role-'+role,role,name:dailyPlan.recordFor(rows,role,day)?.text||'',done:dailyPlan.recordFor(rows,role,day)?.completed===true});
+    const roleRow=role=>({id:'role-'+role,role,name:dailyPlan.recordFor(rows,role,day)?.text||'',done:dailyPlan.recordFor(rows,role,day)?.completed===true,completed:dailyPlan.recordFor(rows,role,day)?.completed??null});
     const [transformation,task1,task2]=roleTasks.map(roleRow);
     const orderRow=fact(rows,'cutReview','todo-order',day);
     const base=[{id:'morning',divider:true},transformation,task1,{id:'afternoon',divider:true},task2,{id:'anytime',divider:true},...tasks,{id:'done',divider:true}];
@@ -431,38 +432,34 @@ window.cutHome=(()=>{
     const {section,body}=subsection('todo',"Today's To-Do",'ListTodo','#1E90FF',base.filter(r=>r.done).length,base.filter(r=>!r.divider).length,'',
       'Arrastra tareas y divisores. Los tres objetivos enlazados conservan el mismo registro de Objectives.');
     body.classList.add('cut-todo-body');
-    const stack=viewTemplates.node("cut-home-todo-stack");
+    const layout=viewTemplates.fragment('home-todo-content'),stack=viewTemplates.hook(layout,'rows');
     for(const item of ordered){
-      const row=viewTemplates.node("cut-home-todo-row", { className: item.divider?'cut-divider':'cut-task lists-entry' });row.dataset.itemId=item.id;
+      const row=viewTemplates.clone(item.divider?'home-todo-divider':'ui-task-row'),hook=name=>viewTemplates.hook(row,name);row.dataset.itemId=item.id;
       if(item.divider){
         const [,label,glyph]=dividers.find(divider=>divider[0]===item.id);
-        const rule=viewTemplates.node("cut-home-todo-rule");
-        viewTemplates.place(row, "cut-home-todo-row-append", "append", icon(glyph),viewTemplates.node("cut-home-todo-strong", { text: label }),rule);
+        hook('icon').replaceWith(icon(glyph));hook('title').textContent=label;
       }
       else{
         row.dataset.done=String(item.done);
         const title=item.role?dailyPlan.label(item.role):item.name;
-        const toggle=button((item.done?'Desmarcar ':'Completar ')+title,null,'Check');
-        toggle.onclick=busy(toggle,()=>item.role?dailyPlan.write(item.role,day,{value:!item.done}):taskRecords.toggle(item.id,day,!item.done));
-        toggle.classList.add('lists-check','plan-complete');toggle.setAttribute('aria-pressed',String(item.done));
+        const failed=item.role&&item.completed===false;
+        row.dataset.state=failed?'failed':item.done?'done':'pending';
+        const toggle=components.completionButton((item.role?(item.done?'Marcar fallido ':failed?'Dejar pendiente ':'Completar '):(item.done?'Desmarcar ':'Completar '))+title,row.dataset.state,null,{className:'cut-icon'});
+        toggle.onclick=busy(toggle,()=>item.role?dailyPlan.write(item.role,day,{value:dailyPlan.nextState(item.completed)}):taskRecords.toggle(item.id,day,!item.done));
         const open=()=>{
           if(!item.role){todoEdit(day,item,null,item.scope==='strategic'&&!item.done&&day===today(),false,true);return;}
           document.querySelector('.daily-plan-block').open=true;
           document.querySelector('.daily-plan-row[data-role="'+item.role+'"] .plan-edit').click();
         };
         const label=item.role?[title,item.name].filter(Boolean).join(' · '):taskText(item);
-        const name=item.scope==='permanent'?viewTemplates.node("cut-home-todo-span", { text: label }):button(label,open);
+        const name=item.scope==='permanent'?viewTemplates.clone('home-task-name'):button(label,open);if(item.scope==='permanent')name.textContent=label;
         name.className='lists-entry-text cut-task-name';
-        viewTemplates.place(row, "cut-home-todo-row-append-2", "append", toggle,name);
-        const rewards=viewTemplates.node("cut-home-todo-rewards");
+        hook('toggle').replaceWith(toggle);hook('name').replaceWith(name);const rewards=hook('rewards');hook('restore').remove();hook('delete').remove();
         if(item.role){
           const r=dailyPlan.rewardsFor(dailyPlan.recordFor(rows,item.role,day))||scoreEngine.defaultRewards(item.role,day,rows);
           for(const entry of [r.base,...r.additional])reward(rewards,{...entry,points:entry.score,gold:entry.gem==='gold'?1:0,normal:entry.gem==='normal'},true);
         }else for(const entry of item.rewards)reward(rewards,entry,true);
-        viewTemplates.place(row, "cut-home-todo-row-append-3", "append", rewards);
-        if(!item.role&&item.scope!=='permanent'){
-          viewTemplates.place(row, "cut-home-todo-row-append-4", "append", button('Opciones de '+title,open,'Ellipsis'));
-        }
+        if(!item.role&&item.scope!=='permanent')hook('options').replaceWith(button('Opciones de '+title,open,'Ellipsis'));else hook('options').remove();
       }
       sortableRows.attach(row,{id:item.id,group:'todo',label:item.name||item.id,move:async(target,after,targetRow)=>{
         const arranged=sortableRows.relative(ordered,item.id,target,after);
@@ -470,43 +467,37 @@ window.cutHome=(()=>{
         ordered=arranged;
         sortableRows.moveElement(row,targetRow,after);
       },onError:e=>showError(body,e)});
-      viewTemplates.place(stack, "cut-home-todo-stack-append", "append", row);
+      stack.append(row);
     }
-    const tools=viewTemplates.node("cut-home-todo-tools"),add=addTaskButton(()=>todoEdit(day));
-    viewTemplates.place(tools, "cut-home-todo-tools-append", "append", add);viewTemplates.place(body, "cut-home-todo-content-append", "append", stack,tools);
+    viewTemplates.hook(layout,'add').replaceWith(addTaskButton(()=>todoEdit(day)));body.append(layout);
     return section;
   }
   function addTaskButton(action){
     const control=button('Add Task',action,'Plus');
-    control.classList.add('ui-add-task','neu-btn','neu-btn--blue');viewTemplates.place(control, "cut-home-add-task-button-content-prepend", "prepend", viewTemplates.node("cut-home-add-task-button-span"));
+    control.classList.add('ui-add-task','neu-btn','neu-btn--blue');control.prepend(viewTemplates.clone('home-task-add-label'));
     return control;
   }
   function reserveSection(rows,kind){
     const tasks=list(rows,'cutTask').filter(item=>item.reserve?.kind===kind&&!item.deleted&&!item.done);
-    const section=viewTemplates.node("cut-home-reserve-section-section"),body=viewTemplates.node("cut-home-reserve-section-body");
+    const section=viewTemplates.clone('home-reserve'),hook=name=>viewTemplates.hook(section,name),body=hook('body'),taskSlot=hook('tasks');
     const title=kind==='due'?'Due Tasks':'Future Tasks';
     components.homeDisclosure(section,kind+'-tasks');
     components.disclosure(section,{title,glyph:kind==='due'?'Clock':'CalendarPlus',
       color:kind==='due'?'var(--color-due-tasks)':'var(--color-future-tasks)',total:tasks.length,countOnly:true,
       help:()=>helpCenter.contextual(kind+'-tasks')});
     const day=today();
-    viewTemplates.place(section, "cut-home-reserve-section-section-append", "append", body);
     for(const task of tasks){
-      const row=viewTemplates.node("cut-home-reserve-section-row");row.dataset.itemId=task.id;
-      const done=button('Completar '+task.name,busy(null,()=>taskRecords.toggle(task.id,day,true)),'Check');done.className='lists-check plan-complete';done.setAttribute('aria-pressed','false');
+      const row=viewTemplates.clone('ui-task-row'),rowHook=name=>viewTemplates.hook(row,name);row.dataset.itemId=task.id;
+      const done=components.completionButton('Completar '+task.name,'pending',busy(null,()=>taskRecords.toggle(task.id,day,true)));
       const title=button(taskText(task),()=>todoEdit(day,task));title.className='cut-task-name lists-entry-text';
-      const awards=viewTemplates.node("cut-home-reserve-section-awards");
+      const awards=rowHook('rewards');
       for(const rule of task.reserveRewards||task.rewards)reward(awards,rule,true);
-      viewTemplates.place(row, "cut-home-reserve-section-row-append", "append", done,title,awards,button('Restablecer en Today',()=>todoEdit(day,task,null,true),'RotateCcw'),
-        button('Descartar',()=>confirm('Descartar tarea',task.name,()=>taskRecords.retire(task.id,day)),'X'));
+      rowHook('toggle').replaceWith(done);rowHook('name').replaceWith(title);rowHook('options').remove();rowHook('restore').replaceWith(button('Restablecer en Today',()=>todoEdit(day,task,null,true),'RotateCcw'));rowHook('delete').replaceWith(button('Descartar',()=>confirm('Descartar tarea',task.name,()=>taskRecords.retire(task.id,day)),'X'));
       sortableRows.attach(row,{id:task.id,group:kind,label:task.name,move:(target,after)=>taskRecords.reorder(tasks.map(t=>t.id),task.id,target,after).then(draw),
         onError:error=>showError(body,error)});
-      viewTemplates.place(body, "cut-home-reserve-section-body-append", "append", row);
+      taskSlot.before(row);
     }
-    if(kind==='future'){
-      const actions=viewTemplates.node("cut-home-reserve-section-actions");
-      viewTemplates.place(actions, "cut-home-reserve-section-actions-append", "append", addTaskButton(()=>todoEdit(day,{reserve:{kind:'future'}})));viewTemplates.place(body, "cut-home-reserve-section-body-append-2", "append", actions);
-    }
+    taskSlot.remove();if(kind==='future')hook('add').replaceWith(addTaskButton(()=>todoEdit(day,{reserve:{kind:'future'}})));else hook('tools').remove();
     return section;
   }
   async function draw(){
@@ -533,8 +524,8 @@ window.cutHome=(()=>{
     }
   }
   async function mountHome(host,{day}){
-    const root=viewTemplates.node("cut-home-mount-home-root");
-    const objectives=host.querySelector(':scope>.daily-modules');viewTemplates.place(host, "cut-home-mount-home-content-append", "append", root);if(objectives)viewTemplates.place(root, "cut-home-mount-home-root-append", "append", objectives);mount={root,day};await draw();
+    const root=viewTemplates.clone('home-root');
+    const objectives=host.querySelector(':scope>.daily-modules');host.append(root);if(objectives)root.append(objectives);mount={root,day};await draw();
   }
   window.addEventListener('gamify-daily-changed',()=>draw().catch(e=>showError(mount?.root||document.body,e)));
   window.addEventListener('gamify-challenges-changed',()=>draw().catch(e=>showError(mount?.root||document.body,e)));

@@ -1,77 +1,33 @@
-<!-- block-editor — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
+<template id="block-editor-page">
+  <div class="ui-block-page"><template data-hook="header"></template><form class="ui-block-form" data-hook="form"></form></div>
+</template>
 
-<!-- undo -->
-<template id="block-editor-undo-content-append" data-view-template>
-  <div data-view="block-editor-undo-toast" data-place="block-editor-undo-content-append:0" data-order="1" class="ui-undo" role="status">
-    <span data-view="block-editor-undo-span" data-place="block-editor-undo-toast-append:0" data-order="2"></span>
-    <template data-slot="button-deshacer" data-place="block-editor-undo-toast-append:1" data-order="3"></template>
-    <template data-slot="button-cerrar" data-place="block-editor-undo-toast-append:2" data-order="4"></template>
+<template id="block-editor-visual">
+  <div class="ui-visual">
+    <div class="cut-field" data-hook="icon">Icono</div>
+    <div class="ui-swatch" data-hook="swatches"></div>
   </div>
 </template>
 
-<!-- rule-list -->
-<template id="block-editor-rule-list-content-append" data-view-template>
-  <div data-view="block-editor-rule-list-group" data-place="block-editor-rule-list-content-append:0" data-order="5" class="ui-awards"></div>
+<template id="block-editor-preview">
+  <small>Vista previa</small>
+  <details class="cut-section ui-block-preview" aria-hidden="true" data-hook="preview"></details>
 </template>
 
-<!-- add -->
-<template id="block-editor-add-content-append" data-view-template>
-  <details data-view="block-editor-add-advanced" data-place="block-editor-add-content-append:0" data-order="6" class="ui-advanced">
-    <summary data-view="block-editor-add-summary" data-place="block-editor-add-advanced-append:0" data-order="7"></summary>
-  </details>
+<template id="block-editor-icon-label">
+  <template data-hook="icon"></template>
+  <span data-hook="label"></span>
+  <template data-hook="chevron"></template>
 </template>
 
-<!-- action-modal -->
-<template id="block-editor-action-modal-content-append" data-view-template>
-  <details data-view="block-editor-action-modal-links" data-place="block-editor-action-modal-content-append:0" data-order="8" class="ui-advanced">
-    <summary data-view="block-editor-action-modal-summary" data-place="block-editor-action-modal-links-append:0" data-order="9"></summary>
-  </details>
+<template id="block-editor-collection">
+  <div class="ui-edit-list"></div>
 </template>
 
-<!-- open -->
-<template id="block-editor-open-content-append" data-view-template>
-  <div data-view="block-editor-open-page" data-place="block-editor-open-content-append:0" data-order="10" class="ui-block-page">
-    <div data-view="block-editor-open-header" data-place="block-editor-open-page-append:0" data-order="11" class="forge-header">
-      <template data-slot="button-volver" data-place="block-editor-open-header-append:0" data-order="12"></template>
-      <template data-slot="icon-repeat" data-place="block-editor-open-header-append:1" data-order="13"></template>
-      <h1 data-view="block-editor-open-h1" data-place="block-editor-open-header-append:2" data-order="14"></h1>
-      <template data-slot="button-men" data-place="block-editor-open-header-append:3" data-order="15"></template>
-    </div>
-    <form data-view="block-editor-open-form" data-place="block-editor-open-page-append:1" data-order="16" class="ui-block-form">
-      <div data-view="block-editor-section-bar" data-place="block-editor-open-form-append:0" data-order="17" class="cut-section-title">
-        <template data-slot="icon" data-place="block-editor-section-bar-append:0" data-order="18"></template>
-        <h2 data-view="block-editor-section-h2" data-place="block-editor-section-bar-append:1" data-order="19"></h2>
-        <template data-slot="add" data-place="block-editor-section-bar-append-2:0" data-order="20"></template>
-      </div>
-      <div data-view="block-editor-open-visual" data-place="block-editor-open-form-append-2:0" data-order="21" class="ui-visual">
-        <div data-view="block-editor-open-icon-field" data-place="block-editor-open-visual-append:0" data-order="22" class="cut-field">Icono
-          <template data-slot="choose" data-place="block-editor-open-icon-field-append:0" data-order="23"></template>
-        </div>
-        <div data-view="block-editor-open-swatches" data-place="block-editor-open-visual-append:1" data-order="24" class="ui-swatch"></div>
-      </div>
-      <small data-view="block-editor-open-small" data-place="block-editor-open-form-append-3:0" data-order="25">Vista previa</small>
-      <details data-view="block-editor-open-preview" data-place="block-editor-open-form-append-3:1" data-order="26" class="cut-section ui-block-preview" aria-hidden="true"></details>
-      <div data-view="block-editor-collection-box" data-place="block-editor-open-form-append-4:0" data-order="27" class="ui-edit-list">
-        <div data-view="block-editor-draw-line" data-place="block-editor-collection-box-append:0" data-order="28" class="cut-manager-row">
-          <template data-slot="b" data-place="block-editor-draw-line-append:0" data-order="29"></template>
-          <template data-slot="button" data-place="block-editor-draw-line-append-2:0" data-order="30"></template>
-        </div>
-      </div>
-      <small data-view="block-editor-open-small-2" data-place="block-editor-open-form-append-5:0" data-order="31">Apply no requiere marcar las condiciones.</small>
-    </form>
-  </div>
+<template id="block-editor-action-name">
+  <span class="ui-action-name"></span>
 </template>
 
-<!-- paint -->
-<template id="block-editor-paint-content-replace-children" data-view-template>
-  <template data-slot="icon" data-place="block-editor-paint-content-replace-children:0" data-order="32"></template>
-  <span data-view="block-editor-paint-span" data-place="block-editor-paint-content-replace-children:1" data-order="33"></span>
-  <template data-slot="icon-chevron-down" data-place="block-editor-paint-content-replace-children:2" data-order="34"></template>
-</template>
-
-<!-- draw -->
-<template id="block-editor-draw-content-replace-children" data-view-template>
-  <span data-view="block-editor-draw-ui-action-name" data-place="block-editor-draw-content-replace-children:0" data-order="35" class="ui-action-name"></span>
+<template id="block-editor-apply-note">
+  <small>Apply no requiere marcar las condiciones.</small>
 </template>

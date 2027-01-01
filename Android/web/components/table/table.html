@@ -1,18 +1,12 @@
-<!-- Plantillas compartidas: table. Conserva id, data-hook, data-view y data-place. -->
-
-<template id="components-data-table-wrap" data-view-template>
-  <div data-view="components-data-table-wrap" class="ui-data-scroll" tabindex="0" role="region">
-    <table data-view="components-data-table-table" data-place="components-data-table-wrap-append:0" data-order="6" class="ui-data-table">
-      <thead data-view="components-data-table-head" data-place="components-data-table-table-append:0" data-order="7">
-        <tr data-view="components-data-table-title" data-place="components-data-table-head-append:0" data-order="8">
-          <th data-view="components-data-table-cell" data-place="components-data-table-title-append:0" data-order="9" scope="col"></th>
-        </tr>
-      </thead>
-      <tbody data-view="components-data-table-body" data-place="components-data-table-table-append:1" data-order="10">
-        <tr data-view="components-data-table-row" data-place="components-data-table-body-append:0" data-order="11">
-          <template data-slot="cell" data-place="components-data-table-row-append:0" data-order="12"></template>
-        </tr>
-      </tbody>
+<template id="ui-data-table">
+  <div class="ui-data-scroll ui-page-card" tabindex="0" role="region">
+    <table class="ui-data-table">
+      <thead><tr data-hook="columns"></tr></thead>
+      <tbody data-hook="rows"></tbody>
     </table>
   </div>
 </template>
+<template id="ui-data-table-header"><th scope="col"></th></template>
+<template id="ui-data-table-row"><tr></tr></template>
+<template id="ui-data-table-row-header"><th scope="row"></th></template>
+<template id="ui-data-table-cell"><td></td></template>

@@ -1,85 +1,71 @@
-<!-- cut-feedback — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
-
-<!-- change -->
-<template id="cut-feedback-change-notice" data-view-template>
-  <aside data-view="cut-feedback-change-notice" class="cut-point-feedback"></aside>
-</template>
-
-<!-- summarize-closure -->
-<template id="cut-feedback-summarize-closure-strip" data-view-template>
-  <aside data-view="cut-feedback-summarize-closure-strip" class="cut-closure-note" role="status">
-    <template data-slot="button" data-place="cut-feedback-summarize-closure-strip-append:0" data-order="1"></template>
-    <template data-slot="button-cerrar-resumen" data-place="cut-feedback-summarize-closure-strip-append:1" data-order="2"></template>
+<!-- Celebraciones, avisos y preferencias de sonido. -->
+<template id="feedback-points"><aside class="cut-point-feedback" role="status"></aside></template>
+<template id="feedback-point"><span></span></template>
+<template id="feedback-closure">
+  <aside class="cut-closure-note" role="status">
+    <template data-hook="summary"></template>
+    <template data-hook="close"></template>
   </aside>
 </template>
-
-<!-- takeover -->
-<template id="cut-feedback-takeover-content-append" data-view-template>
-  <div data-view="cut-feedback-takeover-header" data-place="cut-feedback-takeover-content-append:0" data-order="3" class="cut-feedback-head">
-    <template data-slot="icon" data-place="cut-feedback-takeover-header-append:0" data-order="4"></template>
-    <h2 data-view="cut-feedback-takeover-h2" data-place="cut-feedback-takeover-header-append:1" data-order="5"></h2>
-    <template data-slot="button-cerrar" data-place="cut-feedback-takeover-header-append:2" data-order="6"></template>
-  </div>
-</template>
-<template id="cut-feedback-takeover-content-append-2" data-view-template>
-  <div data-view="cut-feedback-takeover-cards" data-place="cut-feedback-takeover-content-append-2:0" data-order="7" class="cut-gem-cards">
-    <img data-view="cut-feedback-takeover-avatar" data-place="cut-feedback-takeover-cards-append:0" data-order="8" class="dev-celebration-avatar" alt="">
-    <template data-slot="icon-trending-up" data-place="cut-feedback-takeover-cards-append-2:0" data-order="9"></template>
-    <strong data-view="cut-feedback-takeover-strong" data-place="cut-feedback-takeover-cards-append-3:0" data-order="10"></strong>
-    <strong data-view="cut-feedback-takeover-strong-2" data-place="cut-feedback-takeover-cards-append-3:1" data-order="11"></strong>
-    <p data-view="cut-feedback-takeover-p" data-place="cut-feedback-takeover-cards-append-3:2" data-order="12"></p>
-    <p data-view="cut-feedback-takeover-p-2" data-place="cut-feedback-takeover-cards-append-4:0" data-order="13"></p>
-    <p data-view="cut-feedback-takeover-p-3" data-place="cut-feedback-takeover-cards-append-5:0" data-order="14"></p>
-    <p data-view="cut-feedback-takeover-p-4" data-place="cut-feedback-takeover-cards-append-6:0" data-order="15"></p>
-    <template data-slot="button-continue" data-place="cut-feedback-takeover-cards-append-7:0" data-order="16"></template>
-    <img data-view="cut-feedback-takeover-avatar-2" data-place="cut-feedback-takeover-cards-append-8:0" data-order="17" class="cut-gem-portrait" alt="">
-    <template data-slot="gem-art" data-place="cut-feedback-takeover-cards-append-9:0" data-order="18"></template>
-    <strong data-view="cut-feedback-takeover-ui-takeover-category" data-place="cut-feedback-takeover-cards-append-9:1" data-order="19" class="ui-takeover-category"></strong>
-    <strong data-view="cut-feedback-takeover-ui-takeover-change" data-place="cut-feedback-takeover-cards-append-9:2" data-order="20" class="ui-takeover-change"></strong>
-    <span data-view="cut-feedback-takeover-ui-takeover-balance" data-place="cut-feedback-takeover-cards-append-9:3" data-order="21" class="ui-takeover-balance"></span>
-    <h3 data-view="cut-feedback-takeover-cut-gem-group-label" data-place="cut-feedback-takeover-cards-append-10:0" data-order="22" class="cut-gem-group-label"></h3>
-    <div data-view="cut-feedback-takeover-card" data-place="cut-feedback-takeover-cards-append-11:0" data-order="23" class="cut-gem-card">
-      <div data-view="cut-feedback-takeover-art" data-place="cut-feedback-takeover-card-append:0" data-order="24" class="cut-gem-art">
-        <img data-view="cut-feedback-takeover-image" data-place="cut-feedback-takeover-art-append:0" data-order="25" alt="">
-      </div>
-      <div data-view="cut-feedback-takeover-detail" data-place="cut-feedback-takeover-card-append:1" data-order="26" class="cut-feedback-copy">
-        <strong data-view="cut-feedback-takeover-strong-3" data-place="cut-feedback-takeover-detail-append:0" data-order="27"></strong>
-        <small data-view="cut-feedback-takeover-small" data-place="cut-feedback-takeover-detail-append:1" data-order="28"></small>
-      </div>
-      <div data-view="cut-feedback-takeover-outcome" data-place="cut-feedback-takeover-card-append:2" data-order="29" class="cut-feedback-outcome">
-        <span data-view="cut-feedback-takeover-marker" data-place="cut-feedback-takeover-outcome-append:0" data-order="30" class="cut-feedback-glyph">
-          <template data-slot="content" data-place="cut-feedback-takeover-marker-append:0" data-order="31"></template>
-        </span>
-        <strong data-view="cut-feedback-takeover-strong-4" data-place="cut-feedback-takeover-outcome-append:1" data-order="32"></strong>
-        <small data-view="cut-feedback-takeover-small-2" data-place="cut-feedback-takeover-outcome-append-2:0" data-order="33"></small>
-      </div>
+<template id="feedback-takeover">
+  <dialog class="cut-takeover">
+    <div class="cut-feedback-head">
+      <template data-hook="icon"></template>
+      <h2 data-hook="title"></h2>
+      <template data-hook="close"></template>
     </div>
-    <p data-view="cut-feedback-takeover-movements" data-place="cut-feedback-takeover-cards-append-12:0" data-order="34" class="cut-gem-points"></p>
+    <div class="cut-gem-cards">
+      <template data-hook="content"></template>
+      <p data-hook="movements" class="cut-gem-points"></p>
+    </div>
+  </dialog>
+</template>
+<template id="feedback-level">
+  <img data-hook="avatar" class="dev-celebration-avatar" alt="">
+  <strong data-hook="character"></strong>
+  <strong data-hook="name"></strong>
+  <p data-hook="level"></p>
+  <p data-hook="description"></p>
+  <p data-hook="message"></p>
+  <template data-hook="results"></template>
+  <template data-hook="continue"></template>
+</template>
+<template id="feedback-single">
+  <img data-hook="avatar" class="cut-gem-portrait" alt="">
+  <template data-hook="art"></template>
+  <strong data-hook="category" class="ui-takeover-category"></strong>
+  <strong data-hook="change" class="ui-takeover-change"></strong>
+  <span data-hook="balance" class="ui-takeover-balance"></span>
+</template>
+<template id="feedback-group-label"><h3 class="cut-gem-group-label"></h3></template>
+<template id="feedback-gem-card">
+  <div class="cut-gem-card">
+    <div class="cut-gem-art"><img data-hook="avatar" alt=""></div>
+    <div class="cut-feedback-copy">
+      <strong data-hook="category"></strong>
+      <small data-hook="character"></small>
+    </div>
+    <div class="cut-feedback-outcome">
+      <span data-hook="glyph" class="cut-feedback-glyph"></span>
+      <strong data-hook="change"></strong>
+      <small data-hook="balance"></small>
+    </div>
   </div>
 </template>
-
-<!-- change -->
-<template id="cut-feedback-change-content-append" data-view-template>
-  <span data-view="cut-feedback-change-span" data-place="cut-feedback-change-content-append:0" data-order="35"></span>
-</template>
-
-<!-- mount-settings -->
-<template id="cut-feedback-mount-settings-content-replace-children" data-view-template>
-  <section data-view="cut-feedback-mount-settings-root" data-place="cut-feedback-mount-settings-content-replace-children:0" data-order="36" class="ui-page">
-    <template data-slot="page-header-settings" data-place="cut-feedback-mount-settings-root-append:0" data-order="37"></template>
-    <form data-view="cut-feedback-mount-settings-form" data-place="cut-feedback-mount-settings-root-append:1" data-order="38" class="ui-page-body ui-settings-panel">
-      <template data-slot="section-title-sonido" data-place="cut-feedback-mount-settings-form-append:0" data-order="39"></template>
-      <div data-view="cut-feedback-mount-settings-toolbar" data-place="cut-feedback-mount-settings-form-append-2:0" data-order="40" class="ui-toolbar">
-        <template data-slot="save" data-place="cut-feedback-mount-settings-toolbar-append:0" data-order="41"></template>
-        <p data-view="cut-feedback-mount-settings-status" data-place="cut-feedback-mount-settings-toolbar-append:1" data-order="42" class="ui-muted-text" role="status"></p>
+<template id="settings-page">
+  <section class="ui-page">
+    <template data-hook="header"></template>
+    <form data-hook="form" class="ui-page-body ui-settings-panel">
+      <template data-hook="sound-heading"></template>
+      <template data-hook="sound-enabled"></template>
+      <template data-hook="sound-volume"></template>
+      <div class="ui-toolbar">
+        <template data-hook="save"></template>
+        <p data-hook="status" class="ui-muted-text" role="status"></p>
       </div>
-      <template data-slot="nav-row-conexi-n-de-donna" data-place="cut-feedback-mount-settings-form-append-3:0" data-order="43"></template>
-      <template data-slot="nav-row-respaldo-local" data-place="cut-feedback-mount-settings-form-append-3:1" data-order="44"></template>
+      <template data-hook="donna"></template>
+      <template data-hook="backup"></template>
     </form>
   </section>
 </template>
-<template id="cut-feedback-mount-settings-content-append" data-view-template>
-  <output data-view="cut-feedback-mount-settings-amount" data-place="cut-feedback-mount-settings-content-append:0" data-order="45"></output>
-</template>
+<template id="settings-volume-output"><output></output></template>

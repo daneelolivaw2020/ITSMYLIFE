@@ -1,163 +1,46 @@
-<!-- development-ui — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
-
-<!-- label -->
-<template id="development-ui-label-content-append" data-view-template>
-  <span data-view="development-ui-label-span" data-place="development-ui-label-content-append:0" data-order="1"></span>
+<template id="dev-context"><p class="cut-context"></p></template>
+<template id="dev-condition"><div class="dev-edit-line"><template data-hook="field"></template><template data-hook="remove"></template></div></template>
+<template id="dev-history"><details class="dev-history ui-page-card"><summary data-hook="title"></summary><template data-hook="items"></template></details></template>
+<template id="dev-record">
+  <details class="dev-history ui-page-card"><summary data-hook="title"></summary><p data-hook="description"></p><template data-hook="details"></template><template data-hook="edit"></template><template data-hook="remove"></template></details>
 </template>
-
-<!-- empty -->
-<template id="development-ui-empty-content-append" data-view-template>
-  <p data-view="development-ui-empty-cut-context" data-place="development-ui-empty-content-append:0" data-order="2" class="cut-context"></p>
+<template id="dev-evolution">
+  <strong data-hook="title"></strong><p data-hook="description"></p>
+  <p class="dev-ready" role="status" data-hook="status">Evolución lista para confirmar</p>
+  <template data-hook="requirements"></template>
+  <div class="dev-inline" data-hook="controls"><template data-hook="edit"></template><template data-hook="evolve"></template></div>
 </template>
-
-<!-- add -->
-<template id="development-ui-add-content-append" data-view-template>
-  <div data-view="development-ui-add-line" data-place="development-ui-add-content-append:0" data-order="3" class="dev-edit-line">
-    <template data-slot="button-quitar-condici-n" data-place="development-ui-add-line-append:0" data-order="4"></template>
-  </div>
+<template id="dev-requirement"><p class="dev-requirement"></p></template>
+<template id="dev-option"><option></option></template>
+<template id="dev-evidence">
+  <p class="dev-note" data-hook="note"></p>
+  <a class="six-link" data-hook="link">Abrir enlace de evidencia</a>
+  <img class="dev-evidence" data-hook="image">
+  <template data-hook="download"></template><small data-hook="filename"></small>
 </template>
-
-<!-- history -->
-<template id="development-ui-history-content-append" data-view-template>
-  <details data-view="development-ui-history-details" data-place="development-ui-history-content-append:0" data-order="5" class="dev-history">
-    <summary data-view="development-ui-history-summary" data-place="development-ui-history-details-append:0" data-order="6"></summary>
-    <details data-view="development-ui-history-item" data-place="development-ui-history-details-append-2:0" data-order="7" class="dev-history">
-      <summary data-view="development-ui-history-summary-2" data-place="development-ui-history-item-append:0" data-order="8"></summary>
-      <p data-view="development-ui-history-p" data-place="development-ui-history-item-append-2:0" data-order="9"></p>
-    </details>
-  </details>
-</template>
-
-<!-- evolution -->
-<template id="development-ui-evolution-content-append" data-view-template>
-  <strong data-view="development-ui-evolution-strong" data-place="development-ui-evolution-content-append:0" data-order="10"></strong>
-</template>
-<template id="development-ui-evolution-content-append-2" data-view-template>
-  <p data-view="development-ui-evolution-p" data-place="development-ui-evolution-content-append-2:0" data-order="11"></p>
-</template>
-<template id="development-ui-evolution-content-append-3" data-view-template>
-  <p data-view="development-ui-evolution-status" data-place="development-ui-evolution-content-append-3:0" data-order="12" class="dev-ready" role="status">Evolución lista para confirmar</p>
-</template>
-<template id="development-ui-evolution-content-append-4" data-view-template>
-  <p data-view="development-ui-evolution-dev-requirement" data-place="development-ui-evolution-content-append-4:0" data-order="13" class="dev-requirement"></p>
-</template>
-<template id="development-ui-evolution-content-append-5" data-view-template>
-  <div data-view="development-ui-evolution-controls" data-place="development-ui-evolution-content-append-5:0" data-order="14" class="dev-inline">
-    <template data-slot="label-editar-evoluci-n" data-place="development-ui-evolution-controls-append:0" data-order="15"></template>
-    <template data-slot="label-evolve" data-place="development-ui-evolution-controls-append-2:0" data-order="16"></template>
-  </div>
-</template>
-
-<!-- branch-fields-callback-callback -->
-<template id="development-ui-branch-fields-callback-callback-content-append" data-view-template>
-  <option data-view="development-ui-branch-fields-callback-callback-option" data-place="development-ui-branch-fields-callback-callback-content-append:0" data-order="17"></option>
-</template>
-
-<!-- show-evidence -->
-<template id="development-ui-show-evidence-content-append" data-view-template>
-  <p data-view="development-ui-show-evidence-dev-note" data-place="development-ui-show-evidence-content-append:0" data-order="18" class="dev-note"></p>
-</template>
-<template id="development-ui-show-evidence-content-append-2" data-view-template>
-  <a data-view="development-ui-show-evidence-link" data-place="development-ui-show-evidence-content-append-2:0" data-order="19" class="six-link">Abrir enlace de evidencia</a>
-</template>
-<template id="development-ui-show-evidence-content-append-3" data-view-template>
-  <img data-view="development-ui-show-evidence-img" data-place="development-ui-show-evidence-content-append-3:0" data-order="20" class="dev-evidence">
-</template>
-<template id="development-ui-show-evidence-content-append-4" data-view-template>
-  <template data-slot="save" data-place="development-ui-show-evidence-content-append-4:0" data-order="21"></template>
-  <small data-view="development-ui-show-evidence-small" data-place="development-ui-show-evidence-content-append-4:1" data-order="22"></small>
-</template>
-
-<!-- win-editor -->
-<template id="development-ui-win-editor-content-append" data-view-template>
-  <template data-slot="label-adjuntar-imagen-o-pdf" data-place="development-ui-win-editor-content-append:0" data-order="23"></template>
-  <small data-view="development-ui-win-editor-selected-name" data-place="development-ui-win-editor-content-append:1" data-order="24"></small>
-</template>
-
-<!-- wins -->
-<template id="development-ui-wins-content-append" data-view-template>
-  <details data-view="development-ui-wins-entry" data-place="development-ui-wins-content-append:0" data-order="25" class="dev-history">
-    <summary data-view="development-ui-wins-summary" data-place="development-ui-wins-entry-append:0" data-order="26"></summary>
-    <p data-view="development-ui-wins-p" data-place="development-ui-wins-entry-append-2:0" data-order="27"></p>
-    <template data-slot="label-editar-win" data-place="development-ui-wins-entry-append-3:0" data-order="28"></template>
-    <template data-slot="button-retirar-win" data-place="development-ui-wins-entry-append-3:1" data-order="29"></template>
-  </details>
-</template>
-
-<!-- wins-manager -->
-<template id="development-ui-wins-manager-content-append" data-view-template>
-  <div data-view="development-ui-wins-manager-body" data-place="development-ui-wins-manager-content-append:0" data-order="30"></div>
-</template>
-
-<!-- tree-map -->
-<template id="development-ui-tree-map-content-append" data-view-template>
-  <small data-view="development-ui-tree-map-small" data-place="development-ui-tree-map-content-append:0" data-order="31"></small>
-</template>
-<template id="development-ui-tree-map-content-append-2" data-view-template>
-  <div data-view="development-ui-tree-map-stage" data-place="development-ui-tree-map-content-append-2:0" data-order="32" class="dev-tree-stage">
-    <div data-view="development-ui-tree-map-graph" data-place="development-ui-tree-map-stage-append:0" data-order="33" class="dev-tree-graph">
-      <template data-slot="svg" data-place="development-ui-tree-map-graph-append:0" data-order="34"></template>
-      <div data-view="development-ui-tree-map-root" data-place="development-ui-tree-map-graph-append:1" data-order="35" class="dev-tree-root">
-        <template data-slot="avatar" data-place="development-ui-tree-map-root-append:0" data-order="36"></template>
-        <strong data-view="development-ui-tree-map-strong" data-place="development-ui-tree-map-root-append:1" data-order="37"></strong>
-      </div>
-      <div data-view="development-ui-tree-map-columns" data-place="development-ui-tree-map-graph-append:2" data-order="38" class="dev-tree-columns">
-        <section data-view="development-ui-tree-map-column" data-place="development-ui-tree-map-columns-append:0" data-order="39" class="dev-tree-branch">
-          <strong data-view="development-ui-tree-map-title" data-place="development-ui-tree-map-column-append:0" data-order="40"></strong>
-          <template data-slot="tile" data-place="development-ui-tree-map-column-append-2:0" data-order="41"></template>
-        </section>
-      </div>
+<template id="dev-attachment"><template data-hook="pick"></template><small data-hook="name"></small></template>
+<template id="dev-manager-content"><div></div></template>
+<template id="dev-tree">
+  <div class="dev-tree-stage">
+    <div class="dev-tree-graph" data-hook="graph">
+      <svg xmlns="http://www.w3.org/2000/svg" class="dev-tree-lines" aria-hidden="true" data-hook="lines"></svg>
+      <div class="dev-tree-root" data-hook="root"><template data-hook="avatar"></template><strong data-hook="character"></strong></div>
+      <div class="dev-tree-columns" data-hook="columns"></div>
     </div>
   </div>
 </template>
-
-<!-- tree-manager -->
-<template id="development-ui-tree-manager-content-append" data-view-template>
-  <div data-view="development-ui-tree-manager-body" data-place="development-ui-tree-manager-content-append:0" data-order="42" class="dev-tree-body">
-    <div data-view="development-ui-refresh-actions" data-place="development-ui-tree-manager-body-append:0" data-order="43" class="dev-inline">
-      <template data-slot="label" data-place="development-ui-refresh-actions-append:0" data-order="44"></template>
-      <template data-slot="button-alejar" data-place="development-ui-refresh-actions-append-2:0" data-order="45"></template>
-      <template data-slot="button-acercar" data-place="development-ui-refresh-actions-append-2:1" data-order="46"></template>
-      <template data-slot="label-ajustar" data-place="development-ui-refresh-actions-append-2:2" data-order="47"></template>
-      <template data-slot="label-a-adir-rama" data-place="development-ui-refresh-actions-append-2:3" data-order="48"></template>
-    </div>
-    <div data-view="development-ui-refresh-branch-list" data-place="development-ui-tree-manager-body-append-2:0" data-order="49"></div>
-    <div data-view="development-ui-refresh-node-list" data-place="development-ui-tree-manager-body-append-3:0" data-order="50"></div>
-    <div data-view="development-ui-refresh-selection" data-place="development-ui-tree-manager-body-append-4:0" data-order="51" class="dev-tree-selection">
-      <strong data-view="development-ui-select-strong" data-place="development-ui-refresh-selection-replace-children:0" data-order="52"></strong>
-      <p data-view="development-ui-select-p" data-place="development-ui-refresh-selection-append:0" data-order="53"></p>
-      <template data-slot="label" data-place="development-ui-refresh-selection-append-2:0" data-order="54"></template>
-    </div>
-  </div>
+<template id="dev-tree-branch"><section class="dev-tree-branch"><strong data-hook="title"></strong><template data-hook="nodes"></template></section></template>
+<template id="dev-tree-node"><button type="button" data-component="button"><template data-hook="name"></template><small data-hook="state"></small></button></template>
+<template id="dev-tree-manager"><div class="dev-tree-body"></div></template>
+<template id="dev-tree-admin">
+  <div class="dev-inline"><template data-hook="mode"></template></div>
+  <template data-hook="branches-heading"></template><div data-hook="branches"></div>
+  <template data-hook="nodes-heading"></template><div data-hook="nodes"></div>
 </template>
-
-<!-- adds -->
-<template id="development-ui-adds-content-append" data-view-template>
-  <div data-view="development-ui-adds-line" data-place="development-ui-adds-content-append:0" data-order="55" class="cut-manager-row">
-    <template data-slot="button" data-place="development-ui-adds-line-append:0" data-order="56"></template>
-    <template data-slot="button" data-place="development-ui-adds-line-append:1" data-order="57"></template>
-  </div>
+<template id="dev-tree-view">
+  <div class="dev-inline"><template data-hook="mode"></template><template data-hook="zoom-out"></template><template data-hook="zoom-in"></template><template data-hook="fit"></template><template data-hook="add"></template></div>
+  <template data-hook="map"></template><template data-hook="legend"></template><div class="dev-tree-selection" data-hook="selection"></div>
 </template>
-
-<!-- overview -->
-<template id="development-ui-overview-content-append" data-view-template>
-  <div data-view="development-ui-overview-bar" data-place="development-ui-overview-content-append:0" data-order="58" class="dev-overview-tools">
-    <template data-slot="button-configurar-bloques" data-place="development-ui-overview-bar-append:0" data-order="59"></template>
-  </div>
-</template>
-<template id="development-ui-overview-content-append-2" data-view-template>
-  <details data-view="development-ui-overview-details" data-place="development-ui-overview-content-append-2:0" data-order="60" class="dev-overview cut-section">
-    <template data-slot="content" data-place="development-ui-overview-details-append:0" data-order="61"></template>
-  </details>
-</template>
-
-<!-- overview-editor -->
-<template id="development-ui-overview-editor-content-append" data-view-template>
-  <div data-view="development-ui-overview-editor-body" data-place="development-ui-overview-editor-content-append:0" data-order="62">
-    <div data-view="development-ui-redraw-row" data-place="development-ui-overview-editor-body-append:0" data-order="63" class="cut-manager-row">
-      <template data-slot="content" data-place="development-ui-redraw-row-append:0" data-order="64"></template>
-    </div>
-  </div>
-</template>
+<template id="dev-tree-detail"><strong data-hook="title"></strong><p data-hook="note"></p><template data-hook="open"></template><template data-hook="items"></template></template>
+<template id="dev-overview-tools"><div class="dev-overview-tools"><template data-hook="configure"></template></div></template>
+<template id="dev-overview-section"><details class="dev-overview cut-section ui-page-card"><template data-hook="content"></template></details></template>

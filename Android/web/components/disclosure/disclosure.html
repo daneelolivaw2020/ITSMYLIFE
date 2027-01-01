@@ -1,14 +1,11 @@
-<!-- Plantillas compartidas: disclosure. Conserva id, data-hook, data-view y data-place. -->
-
-<template id="components-disclosure-content-prepend" data-view-template>
-  <summary data-view="components-disclosure-summary" data-place="components-disclosure-content-prepend:0" data-order="23" class="ui-disclosure-head">
-    <template data-slot="icon" data-place="components-disclosure-summary-append:0" data-order="24"></template>
-    <strong data-view="components-disclosure-text" data-place="components-disclosure-summary-append:1" data-order="25"></strong>
-    <span data-view="components-disclosure-cut-count" data-place="components-disclosure-summary-append-2:0" data-order="26" class="cut-count"></span>
-    <progress data-view="components-disclosure-progress" data-place="components-disclosure-summary-append-3:0" data-order="27"></progress>
-    <span data-view="components-disclosure-cut-count-2" data-place="components-disclosure-summary-append-3:1" data-order="28" class="cut-count"></span>
-    <template data-slot="control" data-place="components-disclosure-summary-append-4:0" data-order="29"></template>
-    <template data-slot="content" data-place="components-disclosure-summary-append-4:1" data-order="30"></template>
-    <template data-slot="chevron" data-place="components-disclosure-summary-append-5:0" data-order="31"></template>
+<template id="ui-disclosure">
+  <summary class="ui-disclosure-head">
+    <template data-hook="icon"></template>
+    <strong data-hook="title"></strong>
+    <progress data-hook="progress"></progress>
+    <span data-hook="count" class="cut-count"></span>
+    <template data-hook="settings"></template>
+    <template data-hook="help"></template>
+    <template data-hook="chevron"></template>
   </summary>
 </template>

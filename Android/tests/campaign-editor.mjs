@@ -126,8 +126,46 @@ export async function checkCampaignEditor({page,click:rawClick,dialog,open,captu
  await page.waitForFunction(async id=>cutData.find(await cutData.store.readAll(),'cutAction',id)?.enabled===false,activation.action.id);
  assert(await page.evaluate(async ({block,action})=>!routineEngine.projectDay(await cutData.store.readAll(),cutData.today()).find(b=>b.id===block.id).actions.some(a=>a.id===action.id),activation));
  await page.getByRole('button',{name:activation.block.name,exact:true}).click();await click('Activar '+activation.action.name);await click('Guardar bloque');await page.waitForFunction(async id=>cutData.find(await cutData.store.readAll(),'cutAction',id)?.enabled===true,activation.action.id);
- await click('Desactivar '+activation.block.name);await page.waitForFunction(async id=>cutData.find(await cutData.store.readAll(),'cutBlock',id)?.enabled===false,activation.block.id);assert(await page.evaluate(async id=>!routineEngine.projectDay(await cutData.store.readAll(),cutData.today()).some(b=>b.id===id),activation.block.id));await click('Activar '+activation.block.name);await page.waitForFunction(async id=>cutData.find(await cutData.store.readAll(),'cutBlock',id)?.enabled===true,activation.block.id);
- await page.evaluate(async()=>{await listEngine.initialize();await listEngine.saveEntry('observatory-ideas',{title:'Idea sintética comprobable',body:''});});await open('/lists/observatory-ideas','.lists-screen');await click('Marcar Idea sintética comprobable');await page.getByRole('button',{name:'Desmarcar Idea sintética comprobable',exact:true}).waitFor();assert.equal(await page.locator('.lists-check').first().evaluate(el=>getComputedStyle(el).width),'20px');await click('Desmarcar Idea sintética comprobable');
+ await click('Desactivar '+activation.block.name);await page.waitForFunction(async id=>{const rows=await cutData.store.readAll();return cutData.find(rows,'cutBlock',id)?.enabled===false&&!routineEngine.projectDay(rows,cutData.today()).some(b=>b.id===id);},activation.block.id);await click('Activar '+activation.block.name);await page.waitForFunction(async id=>cutData.find(await cutData.store.readAll(),'cutBlock',id)?.enabled===true,activation.block.id);
+ await page.evaluate(async()=>{await listEngine.initialize();await listEngine.saveEntry('observatory-ideas',{title:'Idea sintética comprobable',body:''});});await open('/lists/observatory-ideas','.lists-screen');await click('Marcar Idea sintética comprobable');await page.getByRole('button',{name:'Desmarcar Idea sintética comprobable',exact:true}).waitFor();assert.equal(await page.locator('.ui-completion').first().evaluate(el=>getComputedStyle(el).width),'20px');await click('Desmarcar Idea sintética comprobable');
+
+ // Objectives: do, fail, return to pending, and evaluate pending at closure.
+ const cycle=await page.evaluate(async()=>{
+   const day=cutData.today(),role='intention',reward={base:{categoryId:'01',score:5,penalty:3,gem:'gold'},additional:[]};
+   await dailyPlan.write(role,day,{text:'Objetivo de prueba',rewards:reward,value:null});
+   const read=async(close=false)=>{const rows=await cutData.store.readAll(),entry=dailyPlan.recordFor(rows,role,day),result=scoreEngine.resultFor(rows,day,close?cutData.shift(day,1):day),items=result.rewards.filter(r=>r.sourceId===role&&r.sourceKind==='objective');return {state:entry.completed,score:items.reduce((sum,r)=>sum+r.score,0),gold:items.reduce((sum,r)=>sum+(r.gem==='gold'?1:0),0),pending:result.pending};};
+   await dailyPlan.write(role,day,{value:true});const done=await read();
+   await dailyPlan.write(role,day,{value:false});const failed=await read();
+   await dailyPlan.write(role,day,{value:null});const pending=await read(),closed=await read(true);
+   return {done,failed,pending,closed};
+ });
+ assert.equal(cycle.done.state,true);assert.equal(cycle.done.score,5);assert.equal(cycle.done.gold,1);
+ assert.equal(cycle.failed.state,false);assert.equal(cycle.failed.score,-3);assert.equal(cycle.failed.gold,0);
+ assert.equal(cycle.pending.state,null);assert.equal(cycle.pending.score,0);assert.equal(cycle.closed.score,-3);
+ const food=await page.evaluate(async()=>{const day=cutData.today(),event=await cutData.writeEvent('food-log',day,{time:'09:00',description:'Registro sintético',amount:0,trashFood:true});const before=event.trashFood;const after=await cutData.writeEvent('food-log',day,{...event,trashFood:false});return {before,after:after.trashFood,exported:tabularExport.logs(await cutData.store.readAll(),'food-log')['food-log.csv'].includes('Trash Food')};});
+ assert.deepEqual(food,{before:true,after:false,exported:true});
+ await open('/','.home-tools-bar');assert.equal(await page.locator('.home-tools-bar button').count(),9);
+
+ // UI: same three-state source in Objectives and its linked Today row.
+ const expand=async id=>{const block=page.locator('[data-module="'+id+'"]');if(!await block.evaluate(el=>el.open))await block.locator('summary').click();};
+ const objective=page.locator('.daily-plan-row[data-role=transformation]'),linked=page.locator('[data-item-id=role-transformation]');
+ await page.evaluate(async()=>dailyPlan.write('transformation',cutData.today(),{value:null,text:'Objetivo enlazado de prueba'}));
+ await objective.locator('.ui-completion[data-state=pending]').waitFor({state:'attached'});await expand('objectives');
+ await objective.locator('.ui-completion').click();await linked.locator('.ui-completion[data-state=done]').waitFor({state:'attached'});
+ await expand('todo');
+ assert(await linked.locator('.ui-completion').evaluate(el=>getComputedStyle(el.querySelector('svg')).visibility==='visible'&&getComputedStyle(el.querySelector('svg')).color==='rgb(255, 255, 255)'));
+ await linked.locator('.ui-completion').click();await objective.locator('.ui-completion[data-state=failed]').waitFor({state:'attached'});
+ await expand('objectives');await objective.locator('.ui-completion').click();await linked.locator('.ui-completion[data-state=pending]').waitFor({state:'attached'});
+ await expand('todo');
+ assert(await linked.locator('.ui-completion').evaluate(el=>getComputedStyle(el.querySelector('svg')).visibility==='hidden'&&getComputedStyle(el).backgroundColor===getComputedStyle(document.querySelector('.daily-plan-row[data-role=transformation] .ui-completion')).backgroundColor));
+ const homeProgress=await page.locator('[data-module=campaigns] .campaign-progress-row').first().evaluate(el=>({label:el.getAttribute('aria-label'),value:el.querySelector('.campaign-list-progress').textContent}));
+ await open('/campaigns','.campaign-progress-row');
+ const listProgress=await page.locator('.campaign-progress-row').evaluateAll((els,label)=>els.find(el=>el.getAttribute('aria-label')===label)?.querySelector('.campaign-list-progress').textContent,homeProgress.label);
+ assert.equal(listProgress,homeProgress.value);
+ await open('/','.home-tools-bar');
+ await page.getByRole('button',{name:'Abrir Food Log',exact:true}).click();
+ await page.locator('.daily-log-table .ui-data-table').waitFor();assert(await page.getByRole('columnheader',{name:'Trash Food'}).isVisible());
+ console.log('Objetivos: ciclo de tres estados, cierre y reversión; Food Log: bandera y tabla; accesos de Inicio.');
  // Reset only this isolated test database, after all other scenarios.
  const beforeReset=await page.evaluate(async()=>{
    const rows=await cutData.store.readAll(),id='demo-health-v2-2027';

@@ -234,9 +234,9 @@ window.donna=(()=>{
  }
  function mount(main,{preserveSelection=false}={}){
   const previousScroll=preserveSelection?bodyScroll?.scrollTop||0:0;
-  const screen=viewTemplates.node("donna-mount-screen");
+  const screen=viewTemplates.clone('donna-page');
   const header=components.pageHeader('Donna','MessageCircle',back,[button('Ayuda de Donna',()=>helpCenter.contextual('donna'),'CircleHelp')]);
-  host=viewTemplates.node("donna-mount-host");viewTemplates.place(screen, "donna-mount-screen-append", "append", header,host);viewTemplates.place(main, "donna-mount-content-replace-children", "replaceChildren", screen);
+  host=viewTemplates.hook(screen,'host');viewTemplates.hook(screen,'header').replaceWith(header);main.replaceChildren(screen);
   if(!preserveSelection)selected=null;shown=null;bodyScroll=null;update();
   if(previousScroll)requestAnimationFrame(()=>{if(bodyScroll)bodyScroll.scrollTop=previousScroll;});perform('read');
  }
@@ -258,34 +258,28 @@ window.donna=(()=>{
   const at=items.indexOf(active);
   selected=active?.id;
   const focused=host.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
-  const controls=viewTemplates.node("donna-draw-controls");
+  const {clone,fragment,hook}=viewTemplates,chrome=fragment('donna-chrome'),operations=[];
   for(const kind of ['read','write']){
-   const unit=viewTemplates.node("donna-draw-unit");
-   const label=kind==='read'?'Read':'Write';
+   const unit=clone('donna-operation'),label=kind==='read'?'Read':'Write';
    const task=action(label,null,()=>perform(kind,{manual:true}),!ready||!configured()||busy[kind]||kind==='write'&&!connection.enabled&&!connection.pausePending);
    task.className='ui-action ui-action-field';
    const text=feedback[kind]?.text||(kind==='write'&&connection.pausePending?'Pausa pendiente en Notion.':'');
-   const stamp=fmt(meta[kind])==='—'?'—':compactClock.format(new Date(meta[kind]));
-   const time=viewTemplates.node("donna-draw-time", { text: stamp });
-   time.setAttribute('aria-label',(kind==='read'?'Última lectura: ':'Última escritura: ')+fmt(meta[kind]));
-   viewTemplates.place(unit, "donna-draw-unit-append", "append", task,time);
-   if(text){const note=viewTemplates.node("donna-draw-note", { text: text });viewTemplates.place(unit, "donna-draw-unit-append-2", "append", note);}
-   viewTemplates.place(controls, "donna-draw-controls-append", "append", unit);
+   const stamp=Number.isFinite(Date.parse(meta[kind]))?compactClock.format(new Date(meta[kind])):'—';
+   const time=hook(unit,'time');time.textContent=stamp;time.setAttribute('aria-label',(kind==='read'?'Ultima lectura: ':'Ultima escritura: ')+fmt(meta[kind]));
+   hook(unit,'task').replaceWith(task);const note=hook(unit,'note');if(text)note.textContent=text;else note.remove();operations.push(unit);
   }
-  viewTemplates.place(controls, "donna-draw-controls-append-2", "append", action('Conexión de Donna','Settings',()=>settings()));
-  const bar=viewTemplates.node("donna-draw-bar"),center=viewTemplates.node("donna-draw-center");
-  viewTemplates.place(center, "donna-draw-center-append", "append", viewTemplates.node("donna-draw-strong", { text: active?fmt(active.createdAt):'Sin mensajes' }),viewTemplates.node("donna-draw-span", { text: active?source(active)+' · '+(at+1)+'/'+items.length:'0/0' }));
-  viewTemplates.place(bar, "donna-draw-bar-append", "append", action('Mensaje anterior','ChevronLeft',()=>select(items[at-1].id),at<=0),center,
-   action('Mensaje siguiente','ChevronRight',()=>select(items[at+1].id),at<0||at>=items.length-1));
-  const actions=viewTemplates.node("donna-draw-actions"),list=action('Índice','List',index,!items.length);
-  viewTemplates.place(list, "donna-draw-content-append", "append", viewTemplates.node("donna-draw-span-2"));
-  viewTemplates.place(actions, "donna-draw-actions-append", "append", list,action('Copiar','Copy',async()=>{
+  hook(chrome,'operations').replaceWith(...operations);hook(chrome,'settings').replaceWith(action('Conexión de Donna','Settings',()=>settings()));
+  hook(chrome,'date').textContent=active?fmt(active.createdAt):'Sin mensajes';hook(chrome,'position').textContent=active?source(active)+' · '+(at+1)+'/'+items.length:'0/0';
+  hook(chrome,'previous').replaceWith(action('Mensaje anterior','ChevronLeft',()=>select(items[at-1].id),at<=0));hook(chrome,'next').replaceWith(action('Mensaje siguiente','ChevronRight',()=>select(items[at+1].id),at<0||at>=items.length-1));
+  const list=action('Indice','List',index,!items.length);list.append(clone('donna-index-label'));hook(chrome,'index').replaceWith(list);
+  hook(chrome,'copy').replaceWith(action('Copiar','Copy',async()=>{
    try{
     await copyText([active.title,fmt(active.createdAt)+' · '+source(active),active.sourcePublishedAt?'Datos del '+fmt(active.sourcePublishedAt):null,
      active.body,...active.suggestions.map(s=>s.text)].filter(Boolean).join('\n\n'));
     feedback.read={text:'Mensaje copiado.'};update();
    }catch(error){feedback.read={error:true,text:error.message};update();}
-  },!active),action('Eliminar','Trash2',()=>{
+  },!active));
+  hook(chrome,'delete').replaceWith(action('Eliminar','Trash2',()=>{
    confirm('Eliminar mensaje','Se eliminará este mensaje de Donna.',async()=>{
     selected=(items[at+1]||items[at-1])?.id;
     await changeInbox(row=>{
@@ -294,36 +288,40 @@ window.donna=(()=>{
     });
    });
   },!active));
-  if(!bodyScroll)bodyScroll=viewTemplates.node("donna-draw-body-scroll");
+  if(!bodyScroll)bodyScroll=clone('donna-reading');
   if(shown!==active?.id||!bodyScroll.childNodes.length){
    bodyScroll.replaceChildren();bodyScroll.scrollTop=0;shown=active?.id;
    if(active){
-    const article=viewTemplates.node("donna-draw-article");
-    if(active.title)viewTemplates.place(article, "donna-draw-article-append", "append", viewTemplates.node("donna-draw-h2", { text: active.title }));
-    if(active.sourcePublishedAt)viewTemplates.place(article, "donna-draw-article-append-2", "append", viewTemplates.node("donna-draw-donna-meta", { text: 'Datos del '+fmt(active.sourcePublishedAt)+
-     (active.day!==cutData.today()||Date.now()-Date.parse(active.sourcePublishedAt)>6*3600000?' · Pueden estar desactualizados.':'') }));
+    const article=clone('donna-article'),title=hook(article,'title'),meta=hook(article,'meta');
+    if(active.title)title.textContent=active.title;else title.remove();
+    if(active.sourcePublishedAt)meta.textContent='Datos del '+fmt(active.sourcePublishedAt)+(active.day!==cutData.today()||Date.now()-Date.parse(active.sourcePublishedAt)>6*3600000?' · Pueden estar desactualizados.':'');else meta.remove();
+    const structured=hook(article,'structured'),body=hook(article,'body');
     if(active.sections?.length){
-     const structured=viewTemplates.node("donna-draw-structured");viewTemplates.place(article, "donna-draw-article-append-3", "append", structured);
-     cutData.store.readAll().then(rows=>{
+     body.remove();cutData.store.readAll().then(rows=>{
       if(!structured.isConnected)return;
-      for(const section of active.sections){const group=viewTemplates.node("donna-draw-callback-group");viewTemplates.place(group, "donna-draw-callback-group-append", "append", viewTemplates.node("donna-draw-callback-h3", { text: donnaFeedback.sections[section.kind] }));
-       for(const item of section.items){const unit=viewTemplates.node("donna-draw-callback-unit");if(item.title)viewTemplates.place(unit, "donna-draw-callback-unit-append", "append", viewTemplates.node("donna-draw-callback-h4", { text: item.title }));viewTemplates.place(unit, "donna-draw-callback-unit-append-2", "append", markdownFragment(item.body));donnaFeedback.editor(unit,donnaFeedback.itemTarget(active,section,item),donnaFeedback.rowOf(rows));viewTemplates.place(group, "donna-draw-callback-group-append-2", "append", unit);}viewTemplates.place(structured, "donna-draw-structured-append", "append", group);}
-     }).catch(()=>viewTemplates.place(structured, "donna-draw-structured-append-2", "append", viewTemplates.node("donna-draw-callback-p", { text: active.body })));
-    }else viewTemplates.place(article, "donna-draw-article-append-4", "append", markdownFragment(active.body));
-    for(const s of active.suggestions)viewTemplates.place(article, "donna-draw-article-append-5", "append", viewTemplates.node("donna-draw-p", { text: s.text }));
-    if(active.challengeProposalId)viewTemplates.place(article, "donna-draw-article-append-6", "append", components.action('Abrir propuesta Discovery',()=>challengeScreen.open('item/'+active.challengeProposalId),'Compass'));
-    viewTemplates.place(bodyScroll, "donna-draw-content-append-2", "append", article);
-    if(!active.read)markRead(active.id);
-   }else viewTemplates.place(bodyScroll, "donna-draw-content-append-3", "append", viewTemplates.node("donna-draw-ui-reading-copy", { text: configured()?'Aún no hay mensajes de Donna.':'Configura la conexión privada para recibir mensajes.' }));
+      for(const section of active.sections){
+       const group=clone('donna-intelligence'),units=[];hook(group,'title').textContent=donnaFeedback.sections[section.kind];
+       for(const item of section.items){
+        const unit=clone('donna-contribution'),title=hook(unit,'title');if(item.title)title.textContent=item.title;else title.remove();
+        hook(unit,'body').replaceWith(markdownFragment(item.body));const feedbackHost=document.createDocumentFragment();donnaFeedback.editor(feedbackHost,donnaFeedback.itemTarget(active,section,item),donnaFeedback.rowOf(rows));hook(unit,'feedback').replaceWith(feedbackHost);units.push(unit);
+       }
+       hook(group,'contributions').replaceWith(...units);structured.append(group);
+      }
+     }).catch(()=>{const note=clone('ui-note');note.textContent=active.body;structured.append(note);});
+    }else{structured.remove();body.replaceWith(markdownFragment(active.body));}
+    hook(article,'suggestions').replaceWith(...active.suggestions.map(s=>{const note=clone('ui-note');note.textContent=s.text;return note;}));
+    const proposal=hook(article,'proposal');if(active.challengeProposalId)proposal.replaceWith(components.action('Abrir propuesta Discovery',()=>challengeScreen.open('item/'+active.challengeProposalId),'Compass'));else proposal.remove();
+    bodyScroll.append(article);if(!active.read)markRead(active.id);
+   }else{const note=clone('ui-note');note.className='ui-reading-copy';note.textContent=configured()?'Aún no hay mensajes de Donna.':'Configura la conexión privada para recibir mensajes.';bodyScroll.append(note);}
   }
   if(bodyScroll.parentNode===host){
-   [...host.children].slice(0,-1).forEach(el=>el.remove());viewTemplates.place(host, "donna-draw-content-prepend", "prepend", controls,bar,actions);
-  }else viewTemplates.place(host, "donna-draw-content-replace-children", "replaceChildren", controls,bar,actions,bodyScroll);
+   [...host.children].filter(el=>el!==bodyScroll).forEach(el=>el.remove());host.prepend(chrome);
+  }else host.replaceChildren(chrome,bodyScroll);
   if(focused)[...host.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===focused)?.focus({preventScroll:true});
  }
  function settings(nested=false){
   const form=dialog('Conexión privada de Donna',{glyph:'Settings',nested});
-  const hint=viewTemplates.node("donna-settings-hint", { text: status() });viewTemplates.place(form, "donna-settings-content-append", "append", hint);
+  const hint=viewTemplates.clone('ui-context-note');hint.textContent=status();form.append(hint);
   form.append(components.action(configured()?'Cambiar credencial':'Guardar credencial en Android',async()=>{
    if(!native()){hint.textContent='La integración privada se configura en Android.';return;}
    if(connection.enabled||connection.pausePending){hint.textContent='Confirma la pausa en Notion antes de cambiar la credencial.';return;}
@@ -338,7 +336,7 @@ window.donna=(()=>{
    ['health','Resumen diario de salud'],
    ['logs','Totales diarios de comidas y gastos']
   ].map(([id,label])=>[id,field(extra,label,'checkbox',connection.options[id])]);
-  viewTemplates.place(form, "donna-settings-content-append-2", "append", viewTemplates.node("donna-settings-cut-context"));
+  form.append(viewTemplates.clone('donna-settings-privacy'));
   submit(form,'Guardar',async()=>{
    if(enable.checked&&(!configured()||connection.pausePending))throw Error('Guarda la credencial o espera a que se confirme la pausa.');
    try{

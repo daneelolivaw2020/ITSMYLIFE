@@ -30,23 +30,22 @@ window.extraTools=(()=>{
       .sort((a,b)=>(b.occurrence?.local||'').localeCompare(a.occurrence?.local||'')||a.id.localeCompare(b.id)));
   }
   function goldenLegacy(host,rows,categoryId,day,notify,history){
-    const section=viewTemplates.node("extra-tools-golden-legacy-section"),bar=viewTemplates.node("extra-tools-golden-legacy-bar");
-    viewTemplates.place(bar, "extra-tools-golden-legacy-bar-append", "append", icon('Gem'),viewTemplates.node("extra-tools-golden-legacy-h2"),button('Conceder dorada',()=>goldEditor(day,categoryId,null,notify),'Plus'));viewTemplates.place(section, "extra-tools-golden-legacy-section-append", "append", bar);
-    const items=goldHistory(rows,categoryId,history);
+    const {clone,hook}=viewTemplates,section=clone('tool-gold-section');
+    hook(section,'icon').replaceWith(icon('Gem'));
+    hook(section,'grant').replaceWith(button('Conceder dorada',()=>goldEditor(day,categoryId,null,notify),'Plus'));
+    const items=goldHistory(rows,categoryId,history),lines=[];
     for(const item of items){
-      const row=viewTemplates.node("extra-tools-golden-legacy-row");
-      const gem=icon('Gem');gem.classList.add('six-gold');
-      const detail=viewTemplates.node("extra-tools-golden-legacy-detail"),when=item.day+' · '+(item.occurrence?.local.slice(11,16)||'Hora no registrada');
-      viewTemplates.place(detail, "extra-tools-golden-legacy-detail-append", "append", viewTemplates.node("extra-tools-golden-legacy-strong", { text: item.description }),viewTemplates.node("extra-tools-golden-legacy-small", { text: when+' · '+(item.sourceName||item.sourceKind) }));
-      viewTemplates.place(row, "extra-tools-golden-legacy-row-append", "append", gem,detail);
+      const row=clone('tool-gold-row'),gem=icon('Gem');gem.classList.add('six-gold');
+      hook(row,'gem').replaceWith(gem);
+      const when=item.day+' · '+(item.occurrence?.local.slice(11,16)||'Hora no registrada');
+      hook(row,'description').textContent=item.description;hook(row,'source').textContent=when+' · '+(item.sourceName||item.sourceKind);
       const manual=find(rows,'cutManualGold',item.id);
-      if(manual){
-        viewTemplates.place(row, "extra-tools-golden-legacy-row-append-2", "append", button('Corregir dorada',()=>goldEditor(item.day,categoryId,manual,notify),'Pencil'),button('Retirar dorada',()=>confirm('Retirar gema dorada',item.description,async()=>{await manualGold(item.day,{id:manual.id,withdrawn:true});notify();},'Retirar'),'Trash2'));
-      }
-      viewTemplates.place(section, "extra-tools-golden-legacy-section-append-2", "append", row);
+      const actions=hook(row,'actions');
+      if(manual)actions.replaceWith(button('Corregir dorada',()=>goldEditor(item.day,categoryId,manual,notify),'Pencil'),button('Retirar dorada',()=>confirm('Retirar gema dorada',item.description,async()=>{await manualGold(item.day,{id:manual.id,withdrawn:true});notify();},'Retirar'),'Trash2'));
+      else actions.remove();
+      lines.push(row);
     }
-    if(!items.length)viewTemplates.place(section, "extra-tools-golden-legacy-section-append-3", "append", viewTemplates.node("extra-tools-golden-legacy-six-muted"));
-    viewTemplates.place(host, "extra-tools-golden-legacy-content-append", "append", section);
+    hook(section,'rows').replaceWith(...lines);if(items.length)hook(section,'empty').remove();host.append(section);
   }
   const opportunities=scoreInsights.forecast;
   function normalStatus(category,result,threshold){
@@ -55,19 +54,18 @@ window.extraTools=(()=>{
     return {balance,threshold,missing,label:balance.normal?'Normal obtenida':missing===1?'Falta 1 punto':'Faltan '+missing+' puntos'};
   }
   function opportunityList(host,result){
-    if(!result.length){viewTemplates.place(host, "extra-tools-opportunity-list-content-append", "append", viewTemplates.node("extra-tools-opportunity-list-six-muted"));return;}
-    const path=result.find(r=>r.path)?.path;if(path)viewTemplates.place(host, "extra-tools-opportunity-list-content-append-2", "append", viewTemplates.node("extra-tools-opportunity-list-ui-forecast", { text: 'Ruta posible · '+path }));
+    const {clone,hook}=viewTemplates;
+    if(!result.length){host.append(clone('tool-opportunity-empty'));return;}
+    const path=result.find(r=>r.path)?.path;if(path){const note=clone('ui-note');note.className='ui-forecast';note.textContent='Ruta posible · '+path;host.append(note);}
     for(const [deferred,title] of [[false,'Disponibles'],[true,'Diferidas']]){
       const entries=result.filter(r=>r.deferred===deferred);
       if(!entries.length)continue;
-      viewTemplates.place(host, "extra-tools-opportunity-list-content-append-3", "append", viewTemplates.node("extra-tools-opportunity-list-cut-opportunity-group", { text: title }));
+      const heading=clone('tool-opportunity-group');heading.textContent=title;host.append(heading);
       for(const rule of entries){
-        const row=viewTemplates.node("extra-tools-opportunity-list-row", { className: 'six-line cut-opportunity'+(rule.risk?' ui-risk':'') }),text=viewTemplates.node("extra-tools-opportunity-list-text");
-        viewTemplates.place(text, "extra-tools-opportunity-list-text-append", "append", viewTemplates.node("extra-tools-opportunity-list-strong", { text: rule.label }));
-        if(rule.availability)viewTemplates.place(text, "extra-tools-opportunity-list-text-append-2", "append", viewTemplates.node("extra-tools-opportunity-list-small", { text: rule.availability }));
-        viewTemplates.place(row, "extra-tools-opportunity-list-row-append", "append", text);
-        cutUI.reward(row,{...rule,points:Math.min(rule.points,rule.remaining??rule.cap??rule.points)});
-        viewTemplates.place(host, "extra-tools-opportunity-list-content-append-4", "append", row);
+        const row=clone('tool-opportunity-row');row.classList.toggle('ui-risk',Boolean(rule.risk));hook(row,'label').textContent=rule.label;
+        const availability=hook(row,'availability');if(rule.availability)availability.textContent=rule.availability;else availability.remove();
+        const rewards=document.createDocumentFragment();cutUI.reward(rewards,{...rule,points:Math.min(rule.points,rule.remaining??rule.cap??rule.points)});hook(row,'reward').replaceWith(rewards);
+        host.append(row);
       }
     }
   }
@@ -77,19 +75,18 @@ window.extraTools=(()=>{
       if(!grouped.has(opportunity.categoryId))grouped.set(opportunity.categoryId,[]);
       grouped.get(opportunity.categoryId).push(opportunity);
     }
-    const header=heading(host,'Jornada · '+day),summary=viewTemplates.node("extra-tools-hunting-summary");
+    const header=heading(host,'Jornada · '+day),summary=viewTemplates.clone('ui-context-note');
     summary.textContent='Proyección si se cumplen las condiciones. Los resultados diferidos pueden cambiar. ◆ Normal · '+result.normalGems+' / '+catalog.categories.length+' normales · '+result.goldenGems+' doradas';
     header.after(summary);
     for(const category of catalog.categories){
       const status=normalStatus(category.id,result,find(rows,'cutCategory',category.id)?.threshold??5);
-      const entries=grouped.get(category.id)||[],section=viewTemplates.node("extra-tools-hunting-section"),bar=viewTemplates.node("extra-tools-hunting-bar");
-      section.dataset.categoryId=category.id;
-      const avatar=viewTemplates.node("extra-tools-hunting-avatar");avatar.src=category.avatar;
-      const text=viewTemplates.node("extra-tools-hunting-text");viewTemplates.place(text, "extra-tools-hunting-text-append", "append", viewTemplates.node("extra-tools-hunting-strong", { text: category.id+' · '+category.name }),
-        viewTemplates.node("extra-tools-hunting-small", { text: 'Neto '+status.balance.net+' / '+status.threshold+' · '+status.label }));
-      viewTemplates.place(bar, "extra-tools-hunting-bar-append", "append", avatar,text,viewTemplates.node("extra-tools-hunting-cut-hunt-count", { text: String(entries.filter(x=>!x.risk).length) }),icon('ChevronDown'));
-      const body=viewTemplates.node("extra-tools-hunting-body");viewTemplates.place(body, "extra-tools-hunting-body-append", "append", button('Explicar resultados',()=>scoreInsights.show(day,category.id)));opportunityList(body,entries);
-      viewTemplates.place(section, "extra-tools-hunting-section-append", "append", bar,body);viewTemplates.place(host, "extra-tools-hunting-content-append", "append", section);
+      const entries=grouped.get(category.id)||[],{clone,hook}=viewTemplates,section=clone('tool-hunt-category');
+      section.dataset.categoryId=category.id;hook(section,'avatar').src=category.avatar;
+      hook(section,'label').textContent=category.id+' · '+category.name;
+      hook(section,'balance').textContent='Neto '+status.balance.net+' / '+status.threshold+' · '+status.label;
+      hook(section,'count').textContent=String(entries.filter(x=>!x.risk).length);hook(section,'chevron').replaceWith(icon('ChevronDown'));
+      hook(section,'explain').replaceWith(button('Explicar resultados',()=>scoreInsights.show(day,category.id)));
+      const opportunitiesHost=document.createDocumentFragment();opportunityList(opportunitiesHost,entries);hook(section,'opportunities').replaceWith(opportunitiesHost);host.append(section);
     }
   }
   function editBacklog(item,draw){
@@ -129,8 +126,8 @@ window.extraTools=(()=>{
     });
   }
   async function mount(host){
-    const name=route()==='#/backlog'?'Backlog':'Gem Hunting',root=viewTemplates.node("extra-tools-mount-root"),bar=viewTemplates.node("extra-tools-mount-bar"),panel=viewTemplates.node("extra-tools-mount-panel");
-    viewTemplates.place(bar, "extra-tools-mount-bar-append", "append", button('Volver',back,'ArrowLeft'),icon(name==='Backlog'?'Inbox':'Gem'),viewTemplates.node("extra-tools-mount-h1", { text: name }),button('Menú',e=>toolsDrawer.open(e.currentTarget),'Menu'));viewTemplates.place(root, "extra-tools-mount-root-append", "append", bar,panel);viewTemplates.place(host, "extra-tools-mount-content-replace-children", "replaceChildren", root);
+    const {clone,hook}=viewTemplates,name=route()==='#/backlog'?'Backlog':'Gem Hunting',root=clone('tool-page'),panel=hook(root,'panel');
+    const bar=components.pageHeader(name,name==='Backlog'?'Inbox':'Gem',back);bar.classList.add('journal-header');hook(root,'header').replaceWith(bar);host.replaceChildren(root);
     if(name==='Backlog')await listEngine.initialize();
     async function draw(){
       const rows=await store.readAll();if(!root.isConnected)return;
@@ -144,11 +141,12 @@ window.extraTools=(()=>{
       if(!bar.querySelector('.ui-plus'))bar.lastChild.before(button('Capturar asunto',()=>editBacklog(null,draw),'Plus'));
       const items=rows.filter(r=>r.kind==='cutBacklog').sort((a,b)=>a.at.localeCompare(b.at));
       for(const item of items){
-        const line=viewTemplates.node("extra-tools-draw-line");viewTemplates.place(line, "extra-tools-draw-line-append", "append", viewTemplates.node("extra-tools-draw-span", { text: item.text }),button('Editar asunto',()=>editBacklog(item,draw),'Pencil'),
-          button('Procesar asunto',()=>convert(item,rows,draw),'ArrowRight'),button('Eliminar asunto',()=>confirm('Eliminar asunto',item.text,async()=>{await store.change(()=>({remove:[item.key]}));await draw();}),'Trash2'));
-        viewTemplates.place(panel, "extra-tools-mount-panel-append", "append", line);
+        const line=clone('tool-backlog-row');hook(line,'text').textContent=item.text;
+        hook(line,'edit').replaceWith(button('Editar asunto',()=>editBacklog(item,draw),'Pencil'));
+        hook(line,'process').replaceWith(button('Procesar asunto',()=>convert(item,rows,draw),'ArrowRight'));
+        hook(line,'delete').replaceWith(button('Eliminar asunto',()=>confirm('Eliminar asunto',item.text,async()=>{await store.change(()=>({remove:[item.key]}));await draw();}),'Trash2'));panel.append(line);
       }
-      if(!items.length)viewTemplates.place(panel, "extra-tools-mount-panel-append-2", "append", viewTemplates.node("extra-tools-draw-six-muted"));
+      if(!items.length)panel.append(clone('tool-backlog-empty'));
     }
     await draw();
     if(name==='Gem Hunting')huntingView={root,draw};

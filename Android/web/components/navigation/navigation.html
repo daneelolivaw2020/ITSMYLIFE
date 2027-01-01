@@ -1,10 +1,12 @@
-<!-- Plantillas compartidas: navigation. Conserva id, data-hook, data-view y data-place. -->
-
-<template id="components-nav-row-content-replace-children" data-view-template>
-  <template data-slot="icon" data-place="components-nav-row-content-replace-children:0" data-order="33"></template>
-  <span data-view="components-nav-row-text" data-place="components-nav-row-content-replace-children:1" data-order="34" class="ui-nav-label">
-    <strong data-view="components-nav-row-strong" data-place="components-nav-row-text-append:0" data-order="35"></strong>
-    <small data-view="components-nav-row-small" data-place="components-nav-row-text-append-2:0" data-order="36"></small>
+<!-- El orden de los elementos se define aqui. -->
+<template id="ui-nav-row-content">
+  <template data-hook="icon"></template>
+  <span class="ui-nav-label">
+    <strong data-hook="label"></strong>
+    <small data-hook="description"></small>
   </span>
-  <template data-slot="icon-chevron-right" data-place="components-nav-row-content-replace-children:2" data-order="37"></template>
+  <template data-hook="trailing"></template>
+  <template data-hook="chevron"></template>
 </template>
+
+<template id="ui-manager-row"><div class="cut-manager-row"></div></template>

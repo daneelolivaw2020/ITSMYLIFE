@@ -1,9 +1,9 @@
-<!-- Plantillas compartidas: header. Conserva id, data-hook, data-view y data-place. -->
+<!-- Plantillas compartidas: header. Conserva id y data-hook. -->
 
-<template id="components-section-title-head" data-view-template>
-  <div data-view="components-section-title-head" class="ui-section-heading">
-    <template data-slot="icon" data-place="components-section-title-head-append:0" data-order="1"></template>
-    <h2 data-view="components-section-title-h2" data-place="components-section-title-head-append:1" data-order="2"></h2>
+<template id="ui-section-title">
+  <div class="ui-section-heading">
+    <template data-hook="icon"></template>
+    <h2 data-hook="title"></h2>
   </div>
 </template>
 

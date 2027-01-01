@@ -127,22 +127,7 @@
   color: var(--color-muted-light);
 }
 
-.plan-complete {
-  align-self: center;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-
-.plan-complete svg {
-  width: 23px;
-  height: 23px;
-  color: var(--color-neutral);
-}
-
-.daily-plan-row[data-done="true"] .plan-complete svg,.cut-todo .cut-task[data-done="true"] .plan-complete svg {
-  color: var(--color-momentum);
-}
+.daily-plan-row .ui-completion, .cut-task .ui-completion { align-self: center; }
 
 .plan-dialog {
   width: calc(100% - 24px);

@@ -1,116 +1,35 @@
-<!-- category-six — estructura visual. data-view conecta datos y acciones; data-place identifica zonas dinámicas.
-     Edita etiquetas, clases, texto fijo y orden de los elementos dentro de cada grupo.
-     Las plantillas data-slot reciben componentes o datos dinámicos; no elimines sus conexiones. -->
-
-<!-- overview -->
-<template id="category-six-overview-direction" data-view-template>
-  <section data-view="category-six-overview-direction" class="cut-overview-section">
-    <template data-slot="markdown-fragment" data-place="category-six-overview-direction-append:0" data-order="1"></template>
-    <p data-view="category-six-overview-six-muted" data-place="category-six-overview-direction-append-2:0" data-order="2" class="six-muted">Consulta la ficha de esta categoría.</p>
+<template id="six-overview-direction">
+  <section class="cut-overview-section"><template data-hook="text"></template><p class="six-muted" data-hook="empty">Consulta la ficha de esta categoría.</p></section>
+</template>
+<template id="six-overview-daily">
+  <section class="cut-overview-section">
+    <p class="cut-context" data-hook="day"></p>
+    <dl class="cut-metrics" data-hook="balance"></dl>
+    <p class="cut-context" data-hook="status"></p>
+    <template data-hook="explain"></template>
+    <details class="cut-overview-hunt" data-hook="opportunities"><summary data-hook="title"></summary></details>
   </section>
 </template>
-<template id="category-six-overview-daily" data-view-template>
-  <section data-view="category-six-overview-daily" class="cut-overview-section">
-    <p data-view="category-six-overview-cut-context" data-place="category-six-overview-daily-append:0" data-order="3" class="cut-context"></p>
-    <dl data-view="category-six-overview-balance" data-place="category-six-overview-daily-append-2:0" data-order="4" class="cut-metrics"></dl>
-    <p data-view="category-six-overview-cut-context-2" data-place="category-six-overview-daily-append-2:1" data-order="5" class="cut-context"></p>
-    <template data-slot="button-explicar-resultados" data-place="category-six-overview-daily-append-2:2" data-order="6"></template>
-    <details data-view="category-six-overview-opportunities" data-place="category-six-overview-daily-append-3:0" data-order="7" class="cut-overview-hunt">
-      <summary data-view="category-six-overview-summary" data-place="category-six-overview-opportunities-append:0" data-order="8"></summary>
-    </details>
-  </section>
+<template id="six-overview-next">
+  <section class="cut-overview-section"><ul class="cut-overview-tasks" data-hook="tasks"></ul><p class="six-muted" data-hook="empty">Sin tareas estratégicas pendientes.</p></section>
 </template>
-<template id="category-six-overview-next" data-view-template>
-  <section data-view="category-six-overview-next" class="cut-overview-section">
-    <ul data-view="category-six-overview-list" data-place="category-six-overview-next-append:0" data-order="9" class="cut-overview-tasks">
-      <li data-view="category-six-overview-item" data-place="category-six-overview-list-append:0" data-order="10">
-        <template data-slot="open" data-place="category-six-overview-item-append:0" data-order="11"></template>
-      </li>
-    </ul>
-    <p data-view="category-six-overview-six-muted-2" data-place="category-six-overview-next-append-2:0" data-order="12" class="six-muted">Sin tareas estratégicas pendientes.</p>
-  </section>
-</template>
-<template id="category-six-overview-gold" data-view-template>
-  <section data-view="category-six-overview-gold" class="cut-overview-section">
-    <p data-view="category-six-overview-p" data-place="category-six-overview-gold-append:0" data-order="13"></p>
-    <p data-view="category-six-overview-p-2" data-place="category-six-overview-gold-append:1" data-order="14"></p>
-  </section>
-</template>
-<template id="category-six-overview-evolution" data-view-template>
-  <section data-view="category-six-overview-evolution" class="cut-overview-section"></section>
-</template>
-<template id="category-six-overview-tree" data-view-template>
-  <section data-view="category-six-overview-tree" class="cut-overview-section"></section>
-</template>
-
-<!-- line -->
-<template id="category-six-line-content-append" data-view-template>
-  <div data-view="category-six-line-row" data-place="category-six-line-content-append:0" data-order="15" class="six-line">
-    <span data-view="category-six-line-span" data-place="category-six-line-row-append:0" data-order="16"></span>
-    <strong data-view="category-six-line-strong" data-place="category-six-line-row-append:1" data-order="17"></strong>
-  </div>
-</template>
-
-<!-- link -->
-<template id="category-six-link-content-append" data-view-template>
-  <a data-view="category-six-link-a" data-place="category-six-link-content-append:0" data-order="18" class="six-link"></a>
-</template>
-
-<!-- labeled-button -->
-<template id="category-six-labeled-button-content-append" data-view-template>
-  <span data-view="category-six-labeled-button-span" data-place="category-six-labeled-button-content-append:0" data-order="19"></span>
-</template>
-
-<!-- metric -->
-<template id="category-six-metric-content-append" data-view-template>
-  <div data-view="category-six-metric-item" data-place="category-six-metric-content-append:0" data-order="20" class="cut-metric">
-    <dt data-view="category-six-metric-dt" data-place="category-six-metric-item-append:0" data-order="21"></dt>
-    <dd data-view="category-six-metric-dd" data-place="category-six-metric-item-append:1" data-order="22"></dd>
-  </div>
-</template>
-
-<!-- actions -->
-<template id="category-six-actions-content-append" data-view-template>
-  <p data-view="category-six-actions-six-muted" data-place="category-six-actions-content-append:0" data-order="23" class="six-muted">Sin acciones ni trackers en esta categoría.</p>
-</template>
-<template id="category-six-actions-content-append-3" data-view-template>
-  <details data-view="category-six-actions-section" data-place="category-six-actions-content-append-3:0" data-order="24" class="six-action">
-    <summary data-view="category-six-actions-summary" data-place="category-six-actions-section-append:0" data-order="25" class="six-line">
-      <div data-view="category-six-actions-label" data-place="category-six-actions-summary-append:0" data-order="26" class="cut-row-copy">
-        <strong data-view="category-six-actions-strong" data-place="category-six-actions-label-append:0" data-order="27"></strong>
-        <small data-view="category-six-actions-small" data-place="category-six-actions-label-append:1" data-order="28"></small>
-      </div>
-      <span data-view="category-six-actions-state" data-place="category-six-actions-summary-append:1" data-order="29" class="cut-entry-state"></span>
-      <template data-slot="icon-chevron-down" data-place="category-six-actions-summary-append:2" data-order="30"></template>
+<template id="six-overview-task"><li><template data-hook="open"></template><template data-hook="rewards"></template></li></template>
+<template id="six-overview-gold"><section class="cut-overview-section"><p data-hook="totals"></p><p data-hook="recent"></p></section></template>
+<template id="six-overview-section"><section class="cut-overview-section"></section></template>
+<template id="six-line"><div class="six-line ui-page-card"><span data-hook="label"></span><strong data-hook="value"></strong></div></template>
+<template id="six-link"><a class="six-link"></a></template>
+<template id="six-metric"><div class="cut-metric"><dt data-hook="label"></dt><dd data-hook="value"></dd></div></template>
+<template id="six-actions-empty"><p class="six-muted">Sin acciones ni trackers en esta categoría.</p></template>
+<template id="six-action">
+  <details class="six-action">
+    <summary class="six-line ui-page-card">
+      <div class="cut-row-copy"><strong data-hook="title"></strong><small data-hook="source"></small></div>
+      <span class="cut-entry-state" data-hook="state"></span><template data-hook="chevron"></template>
     </summary>
-    <div data-view="category-six-actions-content" data-place="category-six-actions-section-append-2:0" data-order="31" class="six-section">
-      <p data-view="category-six-actions-p" data-place="category-six-actions-content-append-2:0" data-order="32"></p>
-    </div>
+    <div class="six-section" data-hook="content"><p data-hook="description"></p></div>
   </details>
 </template>
-
-<!-- todo -->
-<template id="category-six-todo-content-append" data-view-template>
-  <div data-view="category-six-todo-pending" data-place="category-six-todo-content-append:0" data-order="33" class="six-tasks">
-    <div data-view="category-six-todo-row" data-place="category-six-todo-pending-append:0" data-order="34" class="cut-task lists-entry strategic-task">
-      <template data-slot="toggle" data-place="category-six-todo-row-append:0" data-order="35"></template>
-      <template data-slot="edit" data-place="category-six-todo-row-append:1" data-order="36"></template>
-      <div data-view="category-six-todo-rewards" data-place="category-six-todo-row-append:2" data-order="37" class="cut-task-rewards"></div>
-      <template data-slot="attach" data-place="category-six-todo-row-append-2:0" data-order="38"></template>
-      <template data-slot="button-eliminar" data-place="category-six-todo-row-append-3:0" data-order="39"></template>
-      <template data-slot="attach" data-place="category-six-todo-row-append-4:0" data-order="40"></template>
-    </div>
-    <p data-view="category-six-todo-six-muted" data-place="category-six-todo-pending-append-2:0" data-order="41" class="six-muted">Sin tareas pendientes.</p>
-  </div>
-</template>
-<template id="category-six-todo-content-append-2" data-view-template>
-  <details data-view="category-six-todo-completed" data-place="category-six-todo-content-append-2:0" data-order="42" class="six-section">
-    <summary data-view="category-six-todo-summary" data-place="category-six-todo-completed-append:0" data-order="43">Completadas</summary>
-    <template data-slot="row" data-place="category-six-todo-completed-append-2:0" data-order="44"></template>
-  </details>
-</template>
-
-<!-- evolution -->
-<template id="category-six-evolution-content-append" data-view-template>
-  <section data-view="category-six-evolution-section" data-place="category-six-evolution-content-append:0" data-order="45" class="six-section"></section>
-</template>
+<template id="six-tasks"><div class="six-tasks"></div></template>
+<template id="six-tasks-completed"><details class="six-section"><summary>Completadas</summary><template data-hook="rows"></template></details></template>
+<template id="six-tasks-empty"><p class="six-muted">Sin tareas pendientes.</p></template>
+<template id="six-section"><section class="six-section"></section></template>
